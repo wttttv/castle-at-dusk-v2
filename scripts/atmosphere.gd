@@ -12,12 +12,18 @@ func _ready() -> void:
 	_chapter = get_parent().chapter
 	add_child(_atmosphere)
 	_atmosphere.draw.connect(_draw_air)
-	set_process(DisplayServer.get_name() != "headless")
+	CastleSave.settings_changed.connect(_motion)
+	CastleScreen.layout_changed.connect(_atmosphere.queue_redraw)
+	_motion()
+
+
+func _motion() -> void:
+	set_process(CastleSave.settings.motion and DisplayServer.get_name() != "headless")
+	_atmosphere.queue_redraw()
 
 
 func _process(delta: float) -> void:
-	if CastleSave.settings.motion:
-		_time += delta
+	_time += delta
 	_atmosphere.queue_redraw()
 
 

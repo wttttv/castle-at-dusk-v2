@@ -42,8 +42,26 @@ func _run() -> void:
 	current_scene.player.take_damage(15)
 	_check(hud._trim._trails.is_empty() and hud.health_bar.value == current_scene.player.health,
 			"Reduced motion hides trails without delaying health")
+	change_scene_to_file("res://scenes/levels/10_storm_roofs.tscn")
+	await scene_changed
+	var lantern := current_scene.get_node("Decor/Lantern134")
+	var rain := current_scene.get_node("Decor/Rain")
+	var sky := current_scene.get_node("Sky")
+	await _frames(8)
+	_check(not rain.visible and lantern._time == 0 and sky._wind == 0 and not current_scene._beacon.is_processing(),
+			"Weather, lanterns and beacon stop while motion is off")
+	root.get_node("CastleSave").set_option("motion", true)
+	await _frames(8)
+	_check(rain.visible and lantern._time > 0 and sky._wind > 0 and current_scene._beacon.is_processing(),
+			"Effects resume without changing scenes")
+	root.get_node("CastleSave").set_option("motion", false)
+	change_scene_to_file("res://scenes/levels/13_star_clock.tscn")
+	await scene_changed
+	var start: Vector2 = current_scene.pendulum(0)
+	await _frames(12)
+	_check(start.distance_to(current_scene.pendulum(0)) > 2, "Dangerous pendulums keep moving")
 	if not _failed:
-		print("Feedback passed: starting HP, damage, healing, sunrise, boss and reduced motion.")
+		print("Feedback passed: damage, sunrise, boss, reduced motion and legible threats.")
 	quit(int(_failed))
 
 

@@ -51,7 +51,8 @@ func _process(_delta: float) -> void:
 	var camera := get_viewport().get_camera_2d()
 	if camera:
 		var scroll: Vector2 = get_node("/root/CastleScreen").view().position
-		_distant.position = Vector2(fposmod(scroll.x * 0.18, BAY), scroll.y * 0.94).round()
+		var factor := Vector2(0.18, 0.94) if get_node("/root/CastleSave").settings.motion else Vector2.ONE
+		_distant.position = Vector2(fposmod(scroll.x * factor.x, BAY), scroll.y * factor.y).round()
 
 
 func _draw() -> void:

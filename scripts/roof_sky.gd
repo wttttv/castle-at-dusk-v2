@@ -13,8 +13,14 @@ func _ready() -> void:
 	_sky.set_shader_parameter("world_origin", position)
 	_sky.set_shader_parameter("bastion", preload("res://assets/game/dusk/spires.png"))
 	_sky.set_shader_parameter("storm", get_parent().chapter == 10)
+	CastleSave.settings_changed.connect(_motion)
+	_motion()
 	CastleClock.light_changed.connect(_update_light)
 	_update_light(CastleClock.night)
+
+
+func _motion() -> void:
+	_sky.set_shader_parameter("parallax", CastleSave.settings.motion)
 
 
 func _process(delta: float) -> void:

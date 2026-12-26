@@ -18,7 +18,10 @@ var _frame := 0
 
 
 func _ready() -> void:
-	set_process(not Engine.is_editor_hint() and kind != Kind.POST)
+	set_process(false)
+	if not Engine.is_editor_hint() and kind != Kind.POST:
+		get_node("/root/CastleSave").settings_changed.connect(_motion)
+		_motion()
 	if kind == Kind.KILN:
 		var glow := PointLight2D.new()
 		glow.texture = preload("res://assets/game/castle/lantern_glow.tres")
@@ -30,6 +33,12 @@ func _ready() -> void:
 		glow.range_z_max = 5
 		add_child(glow)
 	_ticks = fposmod(position.x, 79.0)
+
+
+func _motion() -> void:
+	set_process(get_node("/root/CastleSave").settings.motion)
+	if kind == Kind.RAIN:
+		visible = is_processing()
 
 
 func _process(delta: float) -> void:

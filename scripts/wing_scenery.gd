@@ -19,6 +19,7 @@ var _front: Node2D
 var _realm: int
 var _time := 0.0
 var _view: Rect2
+var _scroll: Vector2
 
 
 func _ready() -> void:
@@ -36,6 +37,7 @@ func _process(_delta: float) -> void:
 		_time = _wing.wing_time
 	_view = CastleScreen.view()
 	_view.position = _view.position.round()
+	_scroll = _view.position if CastleSave.settings.motion else Vector2.ZERO
 	queue_redraw()
 	_front.queue_redraw()
 
@@ -75,20 +77,22 @@ func _garden() -> void:
 	var tint := Color("f5f0d7").lerp(Color("8795c3"), night)
 	draw_rect(_view.grow(4), Color("0c142a"))
 	for i in 2:
-		var x := start.x - fposmod(roundf(start.x * 0.21), 1024) + i * 1024
+		var x := start.x - fposmod(roundf(_scroll.x * 0.21), 1024) + i * 1024
 		draw_texture_rect(PINE, Rect2(x, start.y - 16, 1024, _view.size.y + 28), false, tint)
-	var sun := start + Vector2(514 - 94 * cos(start.x * 0.001), 135).round()
+	var sun := start + Vector2(514 - 94 * cos(_scroll.x * 0.001), 135).round()
 	draw_texture_rect(HALO, Rect2(sun - Vector2.ONE * 163, Vector2.ONE * 326), false,
 		Color("fff7a18e").lerp(Color("aae3ff6a"), night))
 	draw_circle(sun, 27, Color("fff3bf8a").lerp(Color("dcffffa9"), night))
 	for i in 5:
-		var x := start.x - fposmod(roundf(start.x * 0.78), 268) + i * 268
-		var y := start.y - 54 - roundf(start.y * 0.1)
+		var x := start.x - fposmod(roundf(_scroll.x * 0.78), 268) + i * 268
+		var y := start.y - 54 - roundf(_scroll.y * 0.1)
 		draw_texture_rect(ARCADE, Rect2(x, y, 270, 616), false, Color("86bfcbae"))
 		draw_texture_rect(BOWER, Rect2(x, start.y - 28, 269, 291), false, Color("cadff7"))
+	if not CastleSave.settings.motion:
+		return
 	for i in 21:
 		var phase := fposmod(i * 0.477 + _time * 0.08, 1)
-		var x := fposmod(i * i * 141 + phase * 167 + 35 * sin(phase * TAU + i) - start.x * 0.88, 790)
+		var x := fposmod(i * i * 141 + phase * 167 + 35 * sin(phase * TAU + i) - _scroll.x * 0.88, 790)
 		var pos := start + Vector2(x - 10, phase * (_view.size.y + 8)).round()
 		draw_rect(Rect2(pos, Vector2(2, 3)), Color("ff909c", sin(PI * phase) * 0.93))
 
@@ -97,11 +101,11 @@ func _observatory() -> void:
 	var start := _view.position
 	draw_rect(_view.grow(4), Color("14152d"))
 	for i in 5:
-		var x := start.x - fposmod(roundf(start.x * 0.58), 256) + i * 256
+		var x := start.x - fposmod(roundf(_scroll.x * 0.58), 256) + i * 256
 		draw_texture_rect(GLASS, Rect2(x, start.y - 39, 256, maxf(528, _view.size.y + 43)), false, Color("948dc068"))
 	for i in 65:
-		var xy := Vector2(fposmod(i * i * 113 - start.x * 0.53, 777),
-			fposmod(i * 347 - start.y * 0.38, _view.size.y + 5))
+		var xy := Vector2(fposmod(i * i * 113 - _scroll.x * 0.53, 777),
+			fposmod(i * 347 - _scroll.y * 0.38, _view.size.y + 5))
 		var pos := start + xy.round()
 		var tint := Color("adcaff", 0.38 + sin(i + _time * 1.8) * 0.27)
 		draw_rect(Rect2(pos, Vector2(2, 2)), tint)
@@ -109,8 +113,8 @@ func _observatory() -> void:
 			draw_rect(Rect2(pos - Vector2(0, 3), Vector2(1, 8)), tint)
 			draw_rect(Rect2(pos - Vector2(2, 0), Vector2(6, 1)), tint)
 	for i in 3:
-		var x := start.x - fposmod(roundf(start.x * 0.78 + 58), 650) + i * 650 + 270
-		var center := Vector2(x, start.y + 174 + roundf(62 * sin(x * 0.011 + start.y * 0.011)))
+		var x := start.x - fposmod(roundf(_scroll.x * 0.78 + 58), 650) + i * 650 + 270
+		var center := Vector2(x, start.y + 174 + roundf(62 * sin((x - start.x + _scroll.x + _scroll.y) * 0.011)))
 		draw_texture_rect(HALO, Rect2(center - Vector2.ONE * 273, Vector2.ONE * 546), false, Color("ba6ef831"))
 		draw_texture_rect(WHEEL, Rect2(center - Vector2.ONE * 149, Vector2.ONE * 298), false, Color("bbaaff7d"))
 		for j in 2:
@@ -151,7 +155,9 @@ func _chevrons(origin: Vector2, axis: Vector2, color: Color) -> void:
 func _roost() -> void:
 	var start := _view.position
 	draw_rect(_view.grow(4), Color("1d104336"))
-	var flock := Vector2(fposmod(_time * 47 - start.x * 0.3, 1060) - 140, 112)
+	if not CastleSave.settings.motion:
+		return
+	var flock := Vector2(fposmod(_time * 47 - _scroll.x * 0.3, 1060) - 140, 112)
 	for i in 9:
 		var beat := sin(_time * 5.0 + i * 0.64)
 		var at := start + flock + Vector2(i * 22, absf(4 - i) * 10 + sin(1.7 * i + _time) * 9).round()
@@ -160,8 +166,8 @@ func _roost() -> void:
 			draw_line(at, elbow, INK, 2)
 			draw_line(elbow, at + Vector2(10 * s, -3 + roundf(beat * 6)), INK, 1)
 	for i in 12:
-		var pos := start + Vector2(fposmod(-i * i * 37 + _time * 105 - start.x * 0.76, 860) - 64,
-			fposmod(i * 107 + 9 * sin(i + _time * 1.6) - start.y * 0.63, 426)).round()
+		var pos := start + Vector2(fposmod(-i * i * 37 + _time * 105 - _scroll.x * 0.76, 860) - 64,
+			fposmod(i * 107 + 9 * sin(i + _time * 1.6) - _scroll.y * 0.63, 426)).round()
 		draw_line(pos, pos - Vector2(25 + i * 3, 4), Color("c1e6ff47"), 1)
 
 

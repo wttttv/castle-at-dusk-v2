@@ -11,6 +11,8 @@ static func shadow(actor: Node2D, width: int) -> void:
 
 
 static func burst(origin: Node2D, offset: Vector2, tint: Color, ground := false) -> void:
+	if not origin.get_node("/root/CastleSave").settings.motion:
+		return
 	# Sparks outlive a slain guard. Keep them out of Enemies and in world space.
 	var layer := origin.get_tree().current_scene as Node2D
 	if not layer:

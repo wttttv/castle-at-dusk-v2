@@ -15,11 +15,26 @@ var _flicker := 0.0
 
 
 func _ready() -> void:
-	set_process(not Engine.is_editor_hint())
+	set_process(false)
+	if not Engine.is_editor_hint():
+		get_node("/root/CastleSave").settings_changed.connect(_motion)
+		_motion()
+
+
+func _motion() -> void:
+	set_process(get_node("/root/CastleSave").settings.motion)
+	if not is_processing():
+		_flicker = 0.0
+		light.energy = _steady_energy * 0.6
+		light.position = _flame_position
+	queue_redraw()
 
 
 func _process(delta: float) -> void:
 	_time += delta
+	var field: Rect2 = get_node("/root/CastleScreen").field
+	if not field.grow(140).has_point(get_global_transform_with_canvas().origin):
+		return
 	var drift := sin(_time * 3.2 + _phase)
 	_flicker = 0.62 * sin(_time * 9.1 + _phase * 2.0) + 0.38 * sin(_time * 17.3 + _phase)
 	light.energy = _steady_energy * (0.6 + 0.13 * drift + 0.09 * _flicker)
@@ -36,6 +51,8 @@ func _draw() -> void:
 	draw_texture_rect(HALO, Rect2(-79, -79, 158, 158), false, glow)
 	draw_texture_rect_region(LAMP, Rect2(-13, -20, 26, 40),
 		Rect2(frame * 32, 0, 32, 48), Color(1.24, 1.27, 1.3))
+	if not is_processing():
+		return
 	for j in 3:
 		var y := fposmod(_time * 16 + j * 11 + _phase * 10, 34)
 		var at := Vector2(roundf(6 * sin(y * 0.2 + j)), -13 - roundf(y))

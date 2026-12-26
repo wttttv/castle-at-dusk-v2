@@ -3,6 +3,7 @@ render_mode unshaded;
 
 uniform sampler2D bastion : filter_nearest, repeat_enable;
 uniform bool storm = false;
+uniform bool parallax = true;
 uniform sampler2D clouds : filter_nearest, repeat_enable;
 uniform sampler2D mountains : filter_nearest, repeat_enable;
 uniform sampler2D treeline : filter_nearest, repeat_enable;
@@ -24,7 +25,12 @@ vec3 layer(vec3 background, vec4 art, vec3 day_tint, vec3 night_tint, float stre
 
 void fragment() {
 	vec2 p = world_origin + floor(UV * world_size * 0.5) * 2.0;
-	vec2 sky = p - camera_offset * vec2(0.93, 0.955);
+	vec2 scroll = camera_offset;
+	if (!parallax) {
+		p -= floor(scroll);
+		scroll = vec2(0.0);
+	}
+	vec2 sky = p - scroll * vec2(0.93, 0.955);
 	float horizon = smoothstep(22.0, 381.0, sky.y);
 	vec3 day_sky = mix(vec3(0.17, 0.15, 0.33), vec3(1.0, 0.49, 0.37), horizon);
 	vec3 night_sky = mix(vec3(0.055, 0.081, 0.19), vec3(0.26, 0.31, 0.46), horizon);
@@ -52,17 +58,17 @@ void fragment() {
 	cloud.a *= 1.0 - smoothstep(155.0, 267.0, cloud_p.y);
 	color = layer(color, cloud, vec3(1.02, 0.82, 0.99), vec3(0.28, 0.51, 0.92), 0.36);
 
-	vec2 ridge_p = p - camera_offset * vec2(0.68, 0.64) - vec2(270.0, 235.0);
+	vec2 ridge_p = p - scroll * vec2(0.68, 0.64) - vec2(270.0, 235.0);
 	vec4 distant_ridge = landscape(mountains, ridge_p + vec2(390.0, 10.0), vec2(760.0, 317.0));
 	color = layer(color, distant_ridge, vec3(0.81, 0.66, 0.95), vec3(0.35, 0.68, 1.04), 0.46);
 	vec4 main_ridge = landscape(mountains, ridge_p - vec2(12.0, 39.0), vec2(1110.0, 435.0));
 	color = layer(color, main_ridge, vec3(0.77, 0.55, 0.83), vec3(0.32, 0.55, 0.90), 0.85);
 
-	vec2 trees_p = p - camera_offset * vec2(0.49, 0.59) - vec2(56.0, 269.0);
+	vec2 trees_p = p - scroll * vec2(0.49, 0.59) - vec2(56.0, 269.0);
 	color = layer(color, landscape(treeline, trees_p, vec2(795.0, 310.0)), vec3(0.92, 0.91, 1.09), vec3(0.41, 0.66, 0.97), 0.91);
-	vec2 forest_p = p - camera_offset * vec2(0.30, 0.35) - vec2(172.0, 437.0);
+	vec2 forest_p = p - scroll * vec2(0.30, 0.35) - vec2(172.0, 437.0);
 	color = layer(color, landscape(forest, forest_p, vec2(585.0, 310.0)), vec3(0.72, 0.80, 0.93), vec3(0.38, 0.59, 0.79), 1.0);
-	vec2 skyline = p - camera_offset * vec2(0.74, 0.86) - vec2(0.0, 74.0);
+	vec2 skyline = p - scroll * vec2(0.74, 0.86) - vec2(0.0, 74.0);
 	color = layer(color, landscape(bastion, skyline, vec2(1008.0, 354.0)),
 		vec3(1.15, 0.89, 1.0), vec3(0.68, 0.83, 1.04), 0.78);
 	if (storm) {
