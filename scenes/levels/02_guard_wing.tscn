@@ -85,14 +85,14 @@ size = Vector2(536, 130)
 [sub_resource type="RectangleShape2D" id="Ground_164_144"]
 size = Vector2(164, 144)
 
-[sub_resource type="RectangleShape2D" id="Ground_76_28"]
-size = Vector2(76, 28)
+[sub_resource type="RectangleShape2D" id="Ground_164_28"]
+size = Vector2(164, 28)
 
 [sub_resource type="RectangleShape2D" id="Ground_85_48"]
 size = Vector2(85, 48)
 
-[sub_resource type="RectangleShape2D" id="Ground_300_160"]
-size = Vector2(300, 160)
+[sub_resource type="RectangleShape2D" id="Ground_211_160"]
+size = Vector2(211, 160)
 
 [sub_resource type="RectangleShape2D" id="Ground_286_240"]
 size = Vector2(286, 240)
@@ -100,8 +100,8 @@ size = Vector2(286, 240)
 [sub_resource type="RectangleShape2D" id="Ground_208_192"]
 size = Vector2(208, 192)
 
-[sub_resource type="RectangleShape2D" id="Ground_114_32"]
-size = Vector2(114, 32)
+[sub_resource type="RectangleShape2D" id="Ground_138_32"]
+size = Vector2(138, 32)
 
 [sub_resource type="RectangleShape2D" id="Ground_154_196"]
 size = Vector2(154, 196)
@@ -330,13 +330,13 @@ position = Vector2(2714, 295)
 
 [node name="CollapseRubble" type="Node2D" parent="Decor" unique_id=1618911164]
 material = SubResource("ShaderMaterial_7fhfl")
-position = Vector2(902, 512)
+position = Vector2(949, 472)
 script = ExtResource("4_prop")
 kind = 8
 
 [node name="FarCollapseRubble" type="Node2D" parent="Decor" unique_id=1430734988]
 material = SubResource("ShaderMaterial_swwjd")
-position = Vector2(1039, 480)
+position = Vector2(1123, 480)
 script = ExtResource("4_prop")
 kind = 8
 
@@ -393,16 +393,16 @@ position = Vector2(82, 72)
 shape = SubResource("Ground_164_144")
 
 [node name="Debris" type="StaticBody2D" parent="Terrain" unique_id=1955803334]
-position = Vector2(873, 512)
+position = Vector2(873, 472)
 script = ExtResource("3_stone")
-size = Vector2(76, 28)
+size = Vector2(164, 28)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Terrain/Debris" unique_id=1330416963]
-position = Vector2(38, 14)
-shape = SubResource("Ground_76_28")
+position = Vector2(82, 14)
+shape = SubResource("Ground_164_28")
 
 [node name="BrokenEdge" type="StaticBody2D" parent="Terrain" unique_id=406397546]
-position = Vector2(995, 480)
+position = Vector2(1084, 480)
 script = ExtResource("3_stone")
 size = Vector2(85, 48)
 
@@ -411,13 +411,13 @@ position = Vector2(42.5, 24)
 shape = SubResource("Ground_85_48")
 
 [node name="EastPassage" type="StaticBody2D" parent="Terrain" unique_id=1309177439]
-position = Vector2(1080, 480)
+position = Vector2(1169, 480)
 script = ExtResource("3_stone")
-size = Vector2(300, 160)
+size = Vector2(211, 160)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Terrain/EastPassage" unique_id=1059325363]
-position = Vector2(150, 80)
-shape = SubResource("Ground_300_160")
+position = Vector2(105.5, 80)
+shape = SubResource("Ground_211_160")
 
 [node name="GalleryStairs" type="StaticBody2D" parent="Terrain" unique_id=650006750]
 position = Vector2(1380, 480)
@@ -458,11 +458,11 @@ shape = SubResource("Ground_208_192")
 [node name="BridgePier" type="StaticBody2D" parent="Terrain" unique_id=2011863153]
 position = Vector2(2220, 430)
 script = ExtResource("3_stone")
-size = Vector2(114, 32)
+size = Vector2(138, 32)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Terrain/BridgePier" unique_id=368246195]
-position = Vector2(57, 16)
-shape = SubResource("Ground_114_32")
+position = Vector2(69, 16)
+shape = SubResource("Ground_138_32")
 
 [node name="EastRampart" type="StaticBody2D" parent="Terrain" unique_id=1150219678]
 position = Vector2(2398, 444)
@@ -497,8 +497,8 @@ position = Vector2(105, 440)
 [node name="Enemies" type="Node2D" parent="." unique_id=649584277]
 
 [node name="EastPassageHuntress" parent="Enemies" unique_id=1270053650 instance=ExtResource("9_huntress")]
-position = Vector2(1230, 480)
-patrol_radius = 96.0
+position = Vector2(1280, 480)
+patrol_radius = 60.0
 
 [node name="UpperCorridorHuntress" parent="Enemies" unique_id=2042828662 instance=ExtResource("9_huntress")]
 position = Vector2(1684, 400)
