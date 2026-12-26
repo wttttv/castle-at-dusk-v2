@@ -5,6 +5,11 @@ var _tint: Color
 var _ground: bool
 
 
+static func shadow(actor: Node2D, width: int) -> void:
+	for i in 3:
+		actor.draw_rect(Rect2(-width + i * 3, -1 - i, width * 2 - i * 6, 2 + i * 2), Color("0704194f"))
+
+
 static func burst(origin: Node2D, offset: Vector2, tint: Color, ground := false) -> void:
 	var spark := new()
 	spark._ground = ground

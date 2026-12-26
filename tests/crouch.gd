@@ -51,8 +51,8 @@ func _run() -> void:
 		poses[player.sprite.frame] = true
 	Input.action_release(&"move_right")
 	await _frames(8)
-	if not _check(poses.size() == 2 and poses.has_all([16, 17])
-			and player.sprite.frame == idle_pose, "Use only the two upright crouch poses, then hold still"):
+	if not _check(poses.size() == 8 and poses.has_all(Player.FRAMES.crouch)
+			and player.sprite.frame == idle_pose, "Cycle all eight low crouch poses, then hold still"):
 		return
 	feet = player.position
 	var roof := StaticBody2D.new()

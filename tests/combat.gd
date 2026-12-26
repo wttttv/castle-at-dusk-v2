@@ -1,7 +1,7 @@
 extends SceneTree
 
-const LEVELS := ["01_basement", "02_guard_wing", "03_grand_gallery", "04_upper_tower", "05_throne_room"]
-const COUNTS := [6, 8, 11, 8, 7]
+const LEVELS := ["01_basement", "02_guard_wing", "03_grand_gallery", "04_outer_walk", "05_throne_room"]
+const COUNTS := [6, 8, 11, 6, 7]
 const Player := preload("res://scripts/player.gd")
 const Enemy := preload("res://scripts/melee_enemy.gd")
 
@@ -37,7 +37,7 @@ func _run() -> void:
 	var start := hunter.position.x
 	player.position = hunter.position + Vector2(-96, 0)
 	var sprite: Sprite2D = hunter.get_node("Sprite")
-	var winding_up := func() -> bool: return sprite.texture.resource_path.ends_with("/attack.png")
+	var winding_up := func() -> bool: return sprite.frame_coords.y == Enemy.Pose.STRIKE
 	if not _expect(await _until(winding_up, 95) and hunter.position.x < start and player.health == initial_health,
 		"The huntress approaches and winds up before dealing damage"):
 		return
@@ -61,7 +61,7 @@ func _run() -> void:
 	await _frames(14)
 	_click(false)
 	if not _expect(hunter.health == hunter.max_health - Player.ATTACK_DAMAGE
-		and absf(sprite.rotation) > 0.07 and sprite.texture.resource_path.ends_with("/hurt.png"),
+		and absf(sprite.rotation) > 0.07 and sprite.frame_coords.y == Enemy.Pose.RECOIL,
 		"The vampire's sword damages and interrupts the huntress"):
 		return
 	for _strike in range(ceili(float(hunter.health) / Player.ATTACK_DAMAGE)):
@@ -70,7 +70,7 @@ func _run() -> void:
 		_click(true)
 		await _frames(14)
 		_click(false)
-	if not _expect(hunter.health == 0 and hunter.collision_layer == 0 and sprite.texture.resource_path.ends_with("/death.png"),
+	if not _expect(hunter.health == 0 and hunter.collision_layer == 0 and sprite.frame_coords.y == Enemy.Pose.ASH,
 		"The final sword hit defeats the huntress and disables her hitbox"):
 		return
 
@@ -95,7 +95,7 @@ func _run() -> void:
 	if not _expect(current_scene.get("chapter") == 1 and player.health == initial_health and bar.value == initial_health,
 		"The basement restarts with its configured HP"):
 		return
-	print("Combat passed: 40 placements, patrols, pursuit up a step and over a gap, damage and restart.")
+	print("Combat passed: 38 placements, patrols, pursuit up a step and over a gap, damage and restart.")
 	quit(0)
 
 
@@ -206,7 +206,7 @@ func _check_knight() -> bool:
 	var player: Player = current_scene.get_node("Vampire")
 	player.position = knight.position + Vector2(-44, 0)
 	var sword := knight.get_node("Sprite") as Sprite2D
-	var winding_up := func() -> bool: return sword.texture == knight.attack_texture
+	var winding_up := func() -> bool: return sword.frame_coords.y == Enemy.Pose.STRIKE
 	if not _expect(knight.health == 75 and await _until(winding_up, 25), "Knight readies his own sword animation"):
 		return false
 	player.position = knight.position + Vector2(43, 0)
@@ -214,7 +214,7 @@ func _check_knight() -> bool:
 	if not _expect(player.health == 100, "Moving behind the knight during windup avoids his swing"):
 		return false
 	if not _expect(await _until(func() -> bool: return player.health < 100, 128)
-		and player.health == 75 and sword.frame == 2, "The knight deals 25 HP on the contact frame"):
+		and player.health == 75 and sword.frame_coords == Vector2i(4, Enemy.Pose.STRIKE), "The knight deals 25 HP on the contact frame"):
 		return false
 	player.position = knight.position + Vector2(-38, 0)
 	knight._cooldown = 10.0

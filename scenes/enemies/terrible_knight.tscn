@@ -1,12 +1,7 @@
-[gd_scene load_steps=10 format=3]
+[gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/melee_enemy.gd" id="1"]
-[ext_resource type="Texture2D" path="res://assets/game/terrible_knight/idle.png" id="2"]
-[ext_resource type="Texture2D" path="res://assets/game/terrible_knight/run.png" id="3"]
-[ext_resource type="Texture2D" path="res://assets/game/terrible_knight/attack.png" id="4"]
-[ext_resource type="Texture2D" path="res://assets/game/terrible_knight/hurt.png" id="5"]
-[ext_resource type="Texture2D" path="res://assets/game/terrible_knight/jump.png" id="6"]
-[ext_resource type="Texture2D" path="res://assets/game/terrible_knight/jump_attack.png" id="7"]
+[ext_resource type="Texture2D" path="res://assets/game/dusk/knight.png" id="2"]
 [ext_resource type="Texture2D" path="res://assets/game/terrible_knight/ground_impact.png" id="8"]
 
 [sub_resource type="CapsuleShape2D" id="Capsule_knight"]
@@ -28,24 +23,17 @@ attack_start_reach = 48.0
 strike_reach = 57.0
 recovery = 0.60
 armored = true
-idle_texture = ExtResource("2")
-run_texture = ExtResource("3")
-attack_texture = ExtResource("4")
-hurt_texture = ExtResource("5")
-jump_texture = ExtResource("6")
-jump_attack_texture = ExtResource("7")
+wind_up = 0.40
+swing_duration = 0.74
 ground_impact_texture = ExtResource("8")
-frame_width = 128.0
-attack_fps = 6.5
-contact_frame = 2
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 position = Vector2(0, -23)
 shape = SubResource("Capsule_knight")
 
 [node name="Sprite" type="Sprite2D" parent="."]
-position = Vector2(0, -81.2)
-scale = Vector2(1.68, 1.68)
+position = Vector2(0, -40)
 texture = ExtResource("2")
 flip_h = true
-hframes = 4
+hframes = 8
+vframes = 8

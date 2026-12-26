@@ -63,9 +63,12 @@ func _run() -> void:
 			"A sword hit interrupts the cast and leaves the mage drainable"):
 		return
 	mage.finish_drain()
-	await _frames(60)
-	if not _check(mage.health == 0 and mage.collision_layer == 0 and not current_scene.has_node("Fireball"),
-			"Defeated mages cannot fire"):
+	await _frames(2)
+	if not _check(mage.health == 0 and mage.collision_layer == 0, "Finishing the bite removes the mage hitbox"):
+		return
+	await _frames(58)
+	if not _check(not is_instance_valid(mage) and not current_scene.has_node("Fireball"),
+			"Defeated mages turn to ash and cannot fire"):
 		return
 
 	await _load_gallery()

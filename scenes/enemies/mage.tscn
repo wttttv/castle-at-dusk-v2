@@ -1,10 +1,7 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/mage.gd" id="1"]
-[ext_resource type="Texture2D" path="res://assets/game/mage/idle.png" id="2"]
-[ext_resource type="Texture2D" path="res://assets/game/mage/cast.png" id="3"]
-[ext_resource type="Texture2D" path="res://assets/game/mage/hurt.png" id="4"]
-[ext_resource type="Texture2D" path="res://assets/game/mage/death.png" id="5"]
+[ext_resource type="Texture2D" path="res://assets/game/dusk/magus.png" id="2"]
 
 [sub_resource type="CapsuleShape2D" id="MageBody"]
 radius = 10.0
@@ -22,21 +19,17 @@ max_health = 35
 attack_damage = 12
 attack_start_reach = 340.0
 recovery = 0.85
-idle_texture = ExtResource("2")
-run_texture = ExtResource("2")
-attack_texture = ExtResource("3")
-hurt_texture = ExtResource("4")
-death_texture = ExtResource("5")
-frame_width = 64.0
-attack_fps = 6.0
-contact_frame = 3
+wind_up = 0.50
+swing_duration = 1.0
+spellcaster = true
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 position = Vector2(0, -21)
 shape = SubResource("MageBody")
 
 [node name="Sprite" type="Sprite2D" parent="."]
-position = Vector2(0, -31)
+position = Vector2(0, -40)
 texture = ExtResource("2")
 flip_h = true
-hframes = 4
+hframes = 8
+vframes = 6

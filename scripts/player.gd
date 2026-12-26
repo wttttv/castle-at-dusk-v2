@@ -19,7 +19,7 @@ const THROW_OFF_SPEED := 290.0
 const THROW_OFF_LIFT := 400.0
 const GRAVITY := 1320.0
 const JUMP_GRACE := 0.10
-const STEP_STRIDE := 56.0
+const STEP_STRIDE := 42.0
 const MAX_HEALTH := 100
 const DAY_MAX_HEALTH := 85
 const DAY_FEED_HEAL := 8
@@ -36,30 +36,35 @@ const DASH_DURATION := 0.16
 const DASH_SPEED := 738.0
 const DASH_DAMAGE := 10
 const DASH_HEAL_PER_HIT := 3
+const GUARD_GRACE := 0.42
+const PARRY_WINDOW := 0.135
 const FALL_DAMAGE := 15
 const FALL_INVULNERABILITY := 0.5
 const FALL_REAPPEAR_DURATION := 0.18
 const PLAYER_LAYER := 2
 const ENEMY_LAYER := 3
-const DASH_FRAMES := [5, 6, 11]
+const DASH_FRAMES := [56, 57, 58, 59, 60, 61, 62, 63]
 const ATTACK_DAMAGE := 20
-const ATTACK_FPS := 13.0
-const ATTACK_MOVE_FACTOR := 0.55
-const ATTACK_RECOVERY := 0.30
-const ATTACK_BUFFER := 0.08
-const FIRST_STRIKE_FRAME := 2
+const ATTACK_FPS := 24.0
+const ATTACK_MOVE_FACTOR := 0.62
+const ATTACK_RECOVERY := 0.20
+const ATTACK_BUFFER := 0.14
+const FIRST_STRIKE_FRAME := 3
+const LAST_STRIKE_FRAME := 5
 const ATTACK_REACH := 29.0
-const BRACE_FRAME := 8
-const HURT_FRAME := 20
-const DEFEAT_FPS := 7.0
+const BRACE_FRAME := 24
+const HURT_FRAME := 32
+const DEFEAT_FPS := 13.0
 const FRAMES := {
-	"idle": [0, 1, 2, 3, 2, 1],
-	"run": [4, 5, 6, 7],
-	"jump": [12, 13, 14],
-	"fall": [14, 15],
-	"attack": [8, 9, 10, 11],
-	"crouch": [17, 16],
-	"defeat": [20, 21, 22, 23],
+	"idle": [0, 1, 2, 3, 4, 5, 6, 7],
+	"run": [8, 9, 10, 11, 12, 13, 14, 15],
+	"attack": [16, 17, 18, 19, 20, 21, 22, 23],
+	"jump": [24, 25, 26, 27],
+	"fall": [28, 29, 30, 31],
+	"defeat": [40, 41, 42, 43, 44, 45, 46, 47],
+	"crouch": [48, 49, 50, 51, 52, 53, 54, 55],
+	"feed": [64, 65, 66, 67, 68, 69, 70, 71],
+	"riposte": [72, 73, 74, 75, 76, 77, 78, 79],
 }
 
 signal health_delta(amount: int)
@@ -67,6 +72,7 @@ signal health_changed(current: int, maximum: int)
 signal defeated
 signal dash_ability_unlocked
 signal blood_empowered
+signal parried
 
 var health := MAX_HEALTH
 var max_health := MAX_HEALTH
@@ -87,7 +93,15 @@ var _facing := 1
 var _attack_time := -1.0
 var _attack_recovery := 0.0
 var _attack_buffer := 0.0
+var _attack_held := false
+var _hit_grace := 0.0
+var _guard_time := 0.0
+var _on_ground := false
 var _swing_played := false
+var _return_swing := false
+var _chain_window := 0.0
+var _feeding_buffer := 0.0
+var _leading_foot := 0
 var _move_hits := {}
 var _step_distance := 0.0
 var _hit_reaction := HitReaction.new()
@@ -125,6 +139,11 @@ func _input(event: InputEvent) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	_hit_grace = maxf(0.0, _hit_grace - delta)
+	_guard_time = maxf(0.0, _guard_time - delta)
+	if _on_ground != is_on_floor():
+		_on_ground = is_on_floor()
+		queue_redraw()
 	_fall_invulnerability = maxf(0.0, _fall_invulnerability - delta)
 	_fall_reappear = maxf(0.0, _fall_reappear - delta)
 	if _dash_time < 0.0:
@@ -144,7 +163,11 @@ func _physics_process(delta: float) -> void:
 		_update_dash(delta)
 		return
 	_update_crouch()
-	if _feed_time >= 0.0 or (not crouching and Input.is_action_just_pressed(&"feed") and _try_start_feed()):
+	# A bite queued during the follow-through takes priority over a held sword.
+	var wants_feed := Input.is_action_just_pressed(&"feed")
+	_feeding_buffer = 0.24 if wants_feed and _attack_time >= 0.0 else maxf(0.0, _feeding_buffer - delta)
+	if _feed_time >= 0.0 or (not crouching and (wants_feed or _feeding_buffer > 0) and _try_start_feed()):
+		_feeding_buffer = 0
 		_update_feed(delta)
 		return
 	var was_grounded := is_on_floor()
@@ -183,6 +206,7 @@ func _physics_process(delta: float) -> void:
 		_step_distance += absf(get_position_delta().x)
 		if _step_distance >= stride:
 			_step_distance -= stride
+			_leading_foot = 1 - _leading_foot
 			_audio.play_at(global_position, Sound.STEPS.pick_random(), -29.0 if crouching else -23.0)
 	else:
 		_step_distance = 0.0
@@ -193,8 +217,9 @@ func _physics_process(delta: float) -> void:
 	if _attack_time >= 0.0:
 		var frame_index := floori(_attack_time * ATTACK_FPS)
 		if frame_index < FRAMES["attack"].size():
-			_show_frame(FRAMES["attack"][frame_index], delta)
-			if frame_index >= FIRST_STRIKE_FRAME:
+			var swing := "riposte" if _return_swing else "attack"
+			_show_frame(FRAMES[swing][frame_index], delta)
+			if frame_index >= FIRST_STRIKE_FRAME and frame_index <= LAST_STRIKE_FRAME:
 				if not _swing_played:
 					_swing_played = true
 					_audio.play_at(global_position, Sound.LIGHT_SWINGS.pick_random(), -21.0)
@@ -203,6 +228,7 @@ func _physics_process(delta: float) -> void:
 			return
 		_attack_time = -1.0
 		_attack_recovery = ATTACK_RECOVERY
+		_chain_window = ATTACK_RECOVERY + 0.34
 		_animation = ""
 	_animate(delta)
 
@@ -242,14 +268,23 @@ func _move_axis() -> float:
 
 
 func _update_attack_input(axis: float, delta: float) -> void:
+	_chain_window = maxf(0.0, _chain_window - delta)
 	_attack_recovery = maxf(0.0, _attack_recovery - delta)
-	_attack_buffer = ATTACK_BUFFER if Input.is_action_just_pressed(&"attack") else maxf(0.0, _attack_buffer - delta)
+	var down := Input.is_action_pressed(&"attack")
+	var fresh := Input.is_action_just_pressed(&"attack") or (down and not _attack_held)
+	_attack_held = down
+	_attack_buffer = ATTACK_BUFFER if fresh else maxf(0.0, _attack_buffer - delta)
 	if _attack_time >= 0.0:
 		return
 	if axis != 0.0:
 		_facing = 1 if axis > 0.0 else -1
-	if crouching or _attack_recovery > 0.0 or _attack_buffer == 0.0:
+	if crouching or _attack_recovery > 0.0:
 		return
+	if _attack_buffer <= 0.0 and not down:
+		return
+	# Only a deliberate press guards. Repeating swings by holding never auto-parry.
+	_guard_time = PARRY_WINDOW if _attack_buffer > 0.0 else 0.0
+	_return_swing = not _return_swing and _chain_window > 0.0
 	_attack_time = 0.0
 	_attack_buffer = 0.0
 	_swing_played = false
@@ -272,8 +307,13 @@ func dash_readiness() -> float:
 
 
 func _try_start_dash(axis: float) -> bool:
-	if not dash_unlocked() or dash_cooldown_remaining > 0.0 or _attack_time >= 0.0:
+	if not dash_unlocked() or dash_cooldown_remaining > 0.0:
 		return false
+	if _attack_time >= 0.0:
+		if _attack_time * ATTACK_FPS <= LAST_STRIKE_FRAME:
+			return false
+		_attack_time = -1.0
+		_attack_recovery = ATTACK_RECOVERY
 	if axis != 0.0:
 		_facing = 1 if axis > 0.0 else -1
 	_dash_time = 0.0
@@ -291,6 +331,7 @@ func _try_start_dash(axis: float) -> bool:
 
 
 func _update_dash(delta: float) -> void:
+	_chain_window = maxf(0.0, _chain_window - delta)
 	_attack_recovery = maxf(0.0, _attack_recovery - delta)
 	# A moving cast can miss enemies the vampire is already touching.
 	_dash_strike.position = _dash_strike_anchor
@@ -402,6 +443,27 @@ func set_daylight(exposed: bool) -> void:
 	health_changed.emit(health, max_health)
 
 
+func can_parry(source_x: float) -> bool:
+	return (_guard_time > 0 and _attack_time >= 0 and _dash_time < 0 and health > 0
+		and (source_x - global_position.x) * _facing > 0)
+
+
+func parry() -> void:
+	_guard_time = 0.0
+	_hit_grace = 0.24
+	Flash.burst(self, Vector2(18 * _facing, -33), Color("8cfcff"))
+	_audio.play_at(global_position, Sound.BLADE_CLASH, -12, 1.15)
+	parried.emit()
+
+
+func receive_hit(amount: int, direction: float) -> void:
+	# Two enemies landing together count as one hit. Falls and rituals use their own rules.
+	if _hit_grace > 0 or _dash_time >= 0 or _fall_invulnerability > 0 or health <= 0:
+		return
+	_hit_grace = GUARD_GRACE
+	take_damage(amount, direction)
+
+
 func take_damage(amount: int, direction := 0.0) -> void:
 	if _fall_invulnerability > 0.0:
 		return
@@ -496,7 +558,8 @@ func _update_feed(delta: float) -> void:
 		var healing := DAY_FEED_HEAL if max_health == DAY_MAX_HEALTH else roundi(MAX_HEALTH * FEED_HEAL_FRACTION)
 		_restore_health(healing + (EXTRA_HEAL if blood_drinks >= BLOOD_TO_EMPOWER else 0))
 	else:
-		_show_frame(BRACE_FRAME, delta)
+		var index := mini(7, floori(8.0 * _feed_time / FEED_DURATION))
+		_show_frame(FRAMES.feed[index], delta)
 		queue_redraw()
 
 
@@ -512,16 +575,22 @@ func _end_feed() -> void:
 
 
 func _draw() -> void:
+	if _on_ground and health > 0:
+		Flash.shadow(self, 15)
 	if _dash_time >= 0.0:
 		_draw_dash_trail()
 	if not is_instance_valid(_feed_target):
 		return
 	var source := to_local(_feed_target.global_position) + Vector2(0, -30)
-	var mouth := Vector2(_facing * 7, -34)
-	for index in range(5):
-		var travel := fposmod(_feed_time * 4.0 + index * 0.2, 1.0)
-		var point := source.lerp(mouth, travel) + Vector2(0, -sin(travel * PI) * 9)
-		draw_rect(Rect2(point, Vector2(3, 3)), Color("da4a62"))
+	var mouth := Vector2(_facing * 8, -40)
+	for index in 12:
+		var travel := fposmod(_feed_time * 3.2 + index / 12.0, 1.0)
+		var dy := sin(travel * PI) * (-14 if index % 2 == 0 else 8)
+		var point := (source.lerp(mouth, travel) + Vector2(0, dy)).round()
+		draw_texture_rect(preload("res://assets/game/dusk/halo.png"),
+			Rect2(point - Vector2(12, 12), Vector2(24, 24)), false, Color("ef134582"))
+		draw_rect(Rect2(point, Vector2(3, 3)), Color("ff2b57"))
+		draw_rect(Rect2(point, Vector2(2, 1)), Color("ffe0b9"))
 
 
 func _draw_dash_trail() -> void:
@@ -575,17 +644,17 @@ func _animate(delta: float) -> void:
 	if state != _animation:
 		_animation = state
 		_animation_time = 0.0
-	var rate := lerpf(0.6, 1.0, minf(absf(velocity.x) / SPEED, 1.0)) if state == "run" else 1.0
-	_animation_time += delta * rate
-	var fps := 6.0 if state == "idle" else 9.0
+	_animation_time += delta
 	var frames: Array = FRAMES[state]
-	var index := floori(_animation_time * fps)
+	var index := floori(_animation_time * 7) % frames.size()
 	if crouching:
 		index = floori(_step_distance * frames.size() / CROUCH_STRIDE) % frames.size()
-	elif state == "jump" or state == "fall":
-		index = mini(index, frames.size() - 1)
-	else:
-		index %= frames.size()
+	elif state == "run":
+		index = _leading_foot * 4 + mini(3, floori(_step_distance * 4 / STEP_STRIDE))
+	elif state == "jump":
+		index = clampi(4 + floori(velocity.y / 115.0), 0, 3)
+	elif state == "fall":
+		index = mini(3, floori(velocity.y / 115.0))
 	var frame: int = HURT_FRAME if _hit_reaction.is_bracing() and not crouching else frames[index]
 	_show_frame(frame, delta)
 
@@ -596,8 +665,9 @@ func _show_frame(frame: int, delta: float) -> void:
 	_hit_reaction.draw_pose(sprite, Vector2(_facing * _sprite_anchor.x, _sprite_anchor.y), delta)
 	var forming := _fall_reappear / FALL_REAPPEAR_DURATION
 	sprite.scale = _sprite_scale * Vector2(1.0 - forming * 0.3, 1.0 + forming * 0.15)
-	sprite.self_modulate.a = 0.4 + 0.6 * absf(cos(_fall_invulnerability * TAU * 7.0)) if _fall_invulnerability > 0.0 else 1.0
+	var grace := maxf(_fall_invulnerability, _hit_grace)
+	sprite.self_modulate.a = 0.65 + 0.35 * absf(cos(grace * TAU * 4.0)) if grace > 0 else 1.0
 
 
 func is_striking() -> bool:
-	return _attack_time * ATTACK_FPS >= FIRST_STRIKE_FRAME
+	return _attack_time >= 0.0 and sprite.frame_coords.x >= FIRST_STRIKE_FRAME and sprite.frame_coords.x <= LAST_STRIKE_FRAME

@@ -1,5 +1,6 @@
 extends CharacterBody2D
 
+const Flash := preload("res://scripts/combat_flash.gd")
 const Analytics := preload("res://scripts/game_analytics.gd")
 const Player := preload("res://scripts/player.gd")
 const Sound := preload("res://scripts/castle_audio.gd")
@@ -47,18 +48,13 @@ enum State { GUARD, ATTACK, LAND, HURT, DRAINED, DEFEATED }
 @export var allow_drain_at_threshold := false
 
 @export_group("Animation")
-@export var idle_texture: Texture2D
-@export var run_texture: Texture2D
-@export var attack_texture: Texture2D
-@export var hurt_texture: Texture2D
-@export var death_texture: Texture2D
-@export var jump_texture: Texture2D
-@export var fall_texture: Texture2D
-@export var jump_attack_texture: Texture2D
 @export var ground_impact_texture: Texture2D
-@export var frame_width := 150.0
-@export var attack_fps := 12.0
-@export var contact_frame := 3
+@export var wind_up := 0.34
+@export var swing_duration := 0.68
+@export var spellcaster := false
+
+# Row numbers in art/court.mjs. A single sheet keeps every pose anchored at the soles.
+enum Pose { IDLE, RUN, STRIKE, LEAP, RECOIL, ASH, SLAM, KNEEL }
 
 @onready var health := clampi(roundi(max_health * starting_health_ratio), 1, max_health)
 var blood_pulse_scale := 1.0
@@ -75,6 +71,9 @@ var _alert_time := 0.0
 var _opening_attack_pending := true
 var _jump_retry := 0.0
 var _jump_goal_x := INF
+var _jump_landing := Vector2.INF
+var _telegraph := false
+var _on_ground := false
 var _jump_speed := 0.0
 var _jump_hit_pending := false
 var _jump_hit_player := false
@@ -88,18 +87,8 @@ var _ward: Ward
 @onready var _sprite: Sprite2D = $Sprite
 @onready var _sprite_anchor := _sprite.position
 @onready var _audio := get_node("/root/CastleAudio") as Sound
-@onready var _attack_duration := _frame_count(attack_texture) / attack_fps
-@onready var _strike_time := contact_frame / attack_fps
-@onready var _textures := {
-	&"idle": idle_texture,
-	&"run": run_texture,
-	&"attack": attack_texture,
-	&"hurt": hurt_texture,
-	&"death": death_texture,
-	&"jump": jump_texture,
-	&"fall": fall_texture if fall_texture != null else jump_texture,
-	&"jump_attack": jump_attack_texture if jump_attack_texture != null else attack_texture,
-}
+@onready var _attack_duration := swing_duration
+@onready var _strike_time := wind_up
 
 
 func _physics_process(delta: float) -> void:
@@ -135,10 +124,8 @@ func _physics_process(delta: float) -> void:
 				_state = State.GUARD
 		State.DEFEATED:
 			if _elapsed >= DEATH_DURATION and is_on_floor():
-				if death_texture == null:
-					queue_free()
-					return
-				set_physics_process(false)
+				queue_free()
+				return
 
 	if not grounded:
 		if is_finite(_jump_goal_x):
@@ -155,6 +142,11 @@ func _physics_process(delta: float) -> void:
 	elif _jump_hit_pending and not armored and not is_on_floor():
 		if _try_jump_hit(HUNTRESS_AIR_RADIUS, HUNTRESS_AIR_RADIUS, true):
 			_jump_hit_pending = false
+	var warning := (_state == State.ATTACK and _elapsed < _strike_time) or _jump_hit_pending
+	if warning or _telegraph or _on_ground != is_on_floor():
+		_on_ground = is_on_floor()
+		_telegraph = warning
+		queue_redraw()
 	_animate(delta)
 
 
@@ -205,7 +197,7 @@ func take_damage(amount: int, method := "") -> bool:
 
 func _play_hit_sound(away: float) -> void:
 	if armored:
-		var sword_extended := _state == State.ATTACK and _elapsed >= _strike_time and _elapsed < _strike_time + 1.0 / attack_fps
+		var sword_extended := _state == State.ATTACK and _elapsed >= _strike_time and _elapsed < _strike_time + 0.10
 		var blades_meet := sword_extended and away * _facing < 0.0 and _can_hit_player(strike_reach)
 		if blades_meet:
 			_audio.play_at(global_position, Sound.BLADE_CLASH, -18.0)
@@ -265,12 +257,42 @@ func _defeat(method: String) -> void:
 func _draw() -> void:
 	if health <= 0:
 		return
-	var top := -77.0 if armored else -66.0
-	draw_rect(Rect2(-17, top, 34, 5), Color("1c1320"))
-	draw_rect(Rect2(-16, top + 1, 32.0 * health / max_health, 3), Color("c44d60"))
+	if _on_ground:
+		Flash.shadow(self, 18 if armored else 12)
+	var top := -76 if armored or spellcaster else -59
+	if passive and is_drainable():
+		top = -48
+	var casting := _state == State.ATTACK and _elapsed < _strike_time
+	if health < max_health or casting or _jump_hit_pending:
+		draw_rect(Rect2(-18, top, 36, 5), Color("140f22"))
+		draw_rect(Rect2(-16, top + 1, 32, 3), Color("413046"))
+		var width := roundf(32.0 * health / max_health)
+		draw_rect(Rect2(-16, top + 1, width, 3), Color("cc4354"))
+		draw_rect(Rect2(-16, top + 1, width, 1), Color("fa8c73"))
 	if is_drainable():
 		var size := BLOOD_DROP.get_size() * blood_pulse_scale
 		draw_texture_rect(BLOOD_DROP, Rect2(Vector2(0, top - 10) - size * 0.5, size), false)
+	if casting and not spellcaster:
+		var t := _elapsed / _strike_time
+		var point := Vector2(_facing * (23 if armored else 31), -42 if armored else -31)
+		var flare := Color("ffdc83") if t < 0.62 else Color("fffbed")
+		draw_texture_rect(preload("res://assets/game/dusk/halo.png"), Rect2(point - Vector2(32, 32),
+			Vector2(64, 64)), false, Color(1.0, 0.35, 0.10, 0.55 + t * 0.45))
+		var radius := 3 + roundi(t * 7)
+		draw_rect(Rect2(point - Vector2(1, radius), Vector2(2, 2 * radius)), flare)
+		draw_rect(Rect2(point - Vector2(radius, 1), Vector2(2 * radius, 2)), flare)
+		draw_rect(Rect2(-16, top + 6, roundf(32 * t), 2), flare)
+	if _jump_hit_pending and _jump_landing.is_finite() and _state == State.GUARD:
+		var p := to_local(_jump_landing).round()
+		var radius := KNIGHT_LANDING_RADIUS if armored else HUNTRESS_LANDING_RADIUS
+		var t := clampf((velocity.y + JUMP_LIFT) / (JUMP_LIFT * 2), 0.0, 1.0)
+		draw_rect(Rect2(p - Vector2(radius, 5), Vector2(2 * radius, 5)), Color("ef392c66"))
+		for side in [-1, 1]:
+			var edge := p + Vector2(radius * side, -6)
+			draw_rect(Rect2(edge, Vector2(2, 7)), Color("ffc071"))
+			draw_rect(Rect2(p + Vector2(-radius * t if side < 0 else 0.0, -3),
+				Vector2(radius * t, 3)), Color("ff863d"))
+			draw_line(p + Vector2(0, -8), p + Vector2(5 * side, -13), Color("ffe1a0"), 2)
 
 
 func _process(delta: float) -> void:
@@ -321,7 +343,9 @@ func _is_supported_by(body: CharacterBody2D, support: CharacterBody2D) -> bool:
 
 
 func _guard(delta: float) -> void:
-	if not passive and _can_detect_player():
+	if passive:
+		return
+	if _can_detect_player():
 		if _alert_time == 0.0:
 			_opening_attack_pending = true
 		_last_seen = _player.global_position
@@ -438,6 +462,7 @@ func _plan_jump(target: Vector2, delta: float, uphill: bool, attack_jump := fals
 	if not solution.is_finite():
 		return false
 	_jump_goal_x = solution.x
+	_jump_landing = solution
 	_jump_speed = solution_speed
 	# A knight can still navigate steps while the damaging leap recharges.
 	_jump_hit_pending = not armored or _jump_attack_in == 0.0
@@ -532,7 +557,7 @@ func _try_jump_hit(radius: float, height: float, forward_only := false) -> bool:
 
 func _deal_jump_damage() -> void:
 	var direction := signf(_player.global_position.x - global_position.x)
-	_player.take_damage(attack_damage, direction)
+	_player.receive_hit(attack_damage, direction)
 	_jump_hit_player = true
 
 
@@ -579,7 +604,15 @@ func _strike() -> void:
 		return
 	var distance := _player.global_position.x - global_position.x
 	if distance * _facing >= -5.0:
-		_player.take_damage(attack_damage, _facing)
+		if _player.can_parry(global_position.x):
+			_player.parry()
+			# The jolt breaks a swing even if the enemy has a ward.
+			_state = State.HURT
+			_elapsed = 0.0
+			_cooldown = 0.90
+			_hit_reaction.begin(-_facing)
+		else:
+			_player.receive_hit(attack_damage, _facing)
 
 
 func _player_available() -> bool:
@@ -618,50 +651,50 @@ func _terrain_ray(start: Vector2, end: Vector2) -> Dictionary:
 
 
 func _animate(delta: float) -> void:
-	var animation: StringName = &"run" if absf(velocity.x) > 1.0 else &"idle"
-	var fps := 12.0 if animation == &"run" else 7.0
-	if not is_on_floor() and jump_texture != null:
-		animation = &"jump" if velocity.y < 0.0 else &"fall"
-		fps = 10.0
+	var pose := Pose.IDLE
+	var column := floori(_animation_time * 7) % 8
+	var animation := &"idle"
+	if not is_on_floor() and not spellcaster:
+		pose = Pose.LEAP
+		animation = &"jump"
+		column = clampi(floori(4.0 + velocity.y / 119.0), 0, 7)
 		if _jump_hit_pending and velocity.y >= 0.0:
 			animation = &"jump_attack"
-			fps = 12.0
+			pose = Pose.SLAM
+			column = mini(5, floori(velocity.y / 72.0))
+	elif absf(velocity.x) > 1.0 and not spellcaster:
+		pose = Pose.RUN
+		animation = &"run"
+		column = floori(_animation_time * clampf(absf(velocity.x) / 8.0, 5, 16)) % 8
+	elif passive and is_drainable() and not spellcaster:
+		pose = Pose.KNEEL
+		animation = &"kneel"
 	match _state:
 		State.ATTACK:
+			pose = Pose.STRIKE
 			animation = &"attack"
-			fps = attack_fps
-		State.LAND:
-			animation = &"jump_attack"
-		State.HURT:
-			animation = &"hurt"
-			fps = 15.0
-		State.DRAINED:
-			animation = &"hurt"
-			fps = 0.0
-		State.DEFEATED:
-			if death_texture != null:
-				animation = &"death"
-				fps = 10.0
+			var contact := 4 if armored else 3
+			if _elapsed < _strike_time:
+				column = floori(_elapsed * contact / _strike_time)
 			else:
-				# Use the last hurt pose as the knight fades out.
-				animation = &"hurt"
-				fps = 15.0
-				_sprite.self_modulate.a = 1.0 - smoothstep(0.20, DEATH_DURATION, _elapsed)
+				var follow := (_elapsed - _strike_time) / maxf(0.01, _attack_duration - _strike_time)
+				column = mini(7, contact + floori(follow * (8 - contact)))
+		State.LAND:
+			pose = Pose.SLAM
+			animation = &"jump_attack"
+			column = 6 if _elapsed < 0.13 else 7
+		State.HURT, State.DRAINED:
+			pose = Pose.RECOIL
+			animation = &"hurt"
+			column = 0 if _state == State.DRAINED else mini(7, floori(8 * _elapsed / HURT_DURATION))
+		State.DEFEATED:
+			pose = Pose.ASH
+			animation = &"death"
+			column = mini(7, floori(8 * _elapsed / DEATH_DURATION))
 	if _animation != animation:
 		_animation = animation
 		_animation_time = 0.0
-		_sprite.texture = _textures[animation]
-		_sprite.hframes = _frame_count(_sprite.texture)
 	_animation_time += delta
-	var time := _elapsed if _state != State.GUARD else _animation_time
-	var frame := floori(time * fps)
-	if _state == State.LAND:
-		frame = 2
-	var loop := animation == &"idle" or animation == &"run"
-	_sprite.frame = frame % _sprite.hframes if loop else mini(frame, _sprite.hframes - 1)
+	_sprite.frame_coords = Vector2i(column, pose)
 	_sprite.flip_h = _facing < 0.0
 	_hit_reaction.draw_pose(_sprite, _sprite_anchor, delta)
-
-
-func _frame_count(texture: Texture2D) -> int:
-	return roundi(texture.get_width() / frame_width)

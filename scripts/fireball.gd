@@ -8,6 +8,7 @@ const MAX_AGE := 1.8
 var damage: int
 var _time := 0.0
 var _burst := false
+var reflected := false
 
 
 func _physics_process(delta: float) -> void:
@@ -25,9 +26,22 @@ func _physics_process(delta: float) -> void:
 	var hit := move_and_collide(velocity * delta)
 	if hit == null:
 		return
-	var player := hit.get_collider() as Player
+	var target := hit.get_collider()
+	var player := target as Player
 	if player != null and player.is_physics_processing():
-		player.take_damage(damage, signf(velocity.x))
+		if player.can_parry(global_position.x):
+			player.parry()
+			reflected = true
+			_time = 0.0
+			collision_mask = 5
+			velocity *= -1.35
+			rotation = velocity.angle()
+			$Glow.color = Color("7bd7ff")
+			$Flame.modulate = Color("a5eaff")
+			return
+		player.receive_hit(damage, signf(velocity.x))
+	elif reflected and target and target.has_method("take_damage"):
+		target.take_damage(35, "reflection")
 	_burst = true
 	_time = 0.0
 	$Flame.hide()

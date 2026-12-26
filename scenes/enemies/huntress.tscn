@@ -1,13 +1,7 @@
-[gd_scene load_steps=10 format=3]
+[gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/melee_enemy.gd" id="1"]
-[ext_resource type="Texture2D" path="res://assets/game/huntress/idle.png" id="2"]
-[ext_resource type="Texture2D" path="res://assets/game/huntress/run.png" id="3"]
-[ext_resource type="Texture2D" path="res://assets/game/huntress/attack.png" id="4"]
-[ext_resource type="Texture2D" path="res://assets/game/huntress/hurt.png" id="5"]
-[ext_resource type="Texture2D" path="res://assets/game/huntress/death.png" id="6"]
-[ext_resource type="Texture2D" path="res://assets/game/huntress/jump.png" id="7"]
-[ext_resource type="Texture2D" path="res://assets/game/huntress/fall.png" id="8"]
+[ext_resource type="Texture2D" path="res://assets/game/dusk/huntress.png" id="2"]
 
 [sub_resource type="CapsuleShape2D" id="Capsule_huntress"]
 radius = 9.0
@@ -20,21 +14,14 @@ collision_mask = 7
 platform_floor_layers = 1
 floor_snap_length = 8.0
 script = ExtResource("1")
-idle_texture = ExtResource("2")
-run_texture = ExtResource("3")
-attack_texture = ExtResource("4")
-hurt_texture = ExtResource("5")
-death_texture = ExtResource("6")
-jump_texture = ExtResource("7")
-fall_texture = ExtResource("8")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 position = Vector2(0, -18)
 shape = SubResource("Capsule_huntress")
 
 [node name="Sprite" type="Sprite2D" parent="."]
-position = Vector2(0, -30.8)
-scale = Vector2(1.4, 1.4)
+position = Vector2(0, -40)
 texture = ExtResource("2")
 flip_h = true
 hframes = 8
+vframes = 8

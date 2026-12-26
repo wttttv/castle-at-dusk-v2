@@ -411,7 +411,7 @@ patrol_radius = 54.0
 
 [node name="CellHuntress" parent="Enemies" unique_id=528763243 instance=ExtResource("9_huntress")]
 position = Vector2(211, 960)
-patrol_radius = 30.0
+patrol_radius = 0.0
 passive = true
 starting_health_ratio = 0.5
 allow_drain_at_threshold = true

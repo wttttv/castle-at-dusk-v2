@@ -100,7 +100,7 @@ func _draw() -> void:
 		return
 	var amount := _elapsed / _strike_time
 	var tint := Color("65e9ff") if _casting_ward else Color("ff832c")
-	var tip := Vector2(13 * _facing, -46) if _sprite.frame == 0 else Vector2(8 * _facing, -52)
+	var tip := Vector2(13 * _facing, -46) if _sprite.frame_coords.x == 0 else Vector2(8 * _facing, -52)
 	draw_circle(tip, 8 + 7 * amount, Color(tint, 0.26))
 	draw_circle(tip, 4 + 4 * amount, tint)
 	for i in 6:
