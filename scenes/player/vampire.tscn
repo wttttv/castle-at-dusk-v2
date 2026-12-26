@@ -73,6 +73,9 @@ scale_amount_min = 1.5
 scale_amount_max = 3.5
 color_ramp = SubResource("Gradient_dash_particles")
 
+[node name="Listener" type="AudioListener2D" parent="."]
+position = Vector2(0, -26)
+
 [node name="FeedSound" type="AudioStreamPlayer2D" parent="."]
 stream = ExtResource("3_drain")
 volume_db = -18.0

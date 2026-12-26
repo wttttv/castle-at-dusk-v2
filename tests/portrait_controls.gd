@@ -39,6 +39,7 @@ func _run() -> void:
 		_screen.configure(h)
 		await _frames(4)
 		_expect(_screen.portrait and _controls.visible, "Touch first")
+		_expect(hero.get_node("Listener").is_current(), "Audio follows the hero")
 		_expect(_screen.field.has_point(hero.get_global_transform_with_canvas().origin), "Visible spawn")
 		for action in Controls.CENTRES:
 			var at := _controls.centre_of(action)

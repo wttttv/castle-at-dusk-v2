@@ -47,6 +47,7 @@ const SIGNS := {
 static var _prefer_touch := DisplayServer.is_touchscreen_available()
 var touch_mode := false
 var _fingers: Dictionary[int, StringName] = {}
+var _crouch_starts: Dictionary[int, float] = {}
 var _signs: Dictionary[StringName, Texture2D] = {}
 var _meters: Dictionary[StringName, int] = {}
 var _locked := true
@@ -150,14 +151,25 @@ func _input(event: InputEvent) -> void:
 			if action == &"pause":
 				_pause()
 			else:
+				if action == &"crouch":
+					_crouch_starts[event.index] = event.position.x
 				_set_finger(event.index, action)
 		else:
+			if _crouch_starts.erase(event.index):
+				_set_finger(-1 - event.index, &"")
 			_set_finger(event.index, &"")
 		get_viewport().set_input_as_handled()
 	elif event is InputEventScreenDrag and event.index in _fingers:
 		# Slide the left thumb to change direction. Keep jumps and attacks captured
 		# by their initial finger so small thumb movements can't trigger another.
-		if _fingers[event.index] in WALK or _fingers[event.index] == &"":
+		if event.index in _crouch_starts:
+			# A slide that starts on Down keeps crouch held. Negative slots track
+			# its second action using the same multi-finger ownership rules.
+			var dx: float = event.position.x - _crouch_starts[event.index]
+			var threshold := _radius(&"crouch") * 0.62
+			var direction := &"move_left" if dx < -threshold else &"move_right" if dx > threshold else &""
+			_set_finger(-1 - event.index, direction)
+		elif _fingers[event.index] in WALK or _fingers[event.index] == &"":
 			var action := _hit(event.position)
 			_set_finger(event.index, action if action in WALK else &"", true)
 		get_viewport().set_input_as_handled()
@@ -199,6 +211,7 @@ func _set_finger(index: int, action: StringName, keep := false) -> void:
 
 
 func _release_all() -> void:
+	_crouch_starts.clear()
 	for index in _fingers.keys():
 		_set_finger(index, &"")
 

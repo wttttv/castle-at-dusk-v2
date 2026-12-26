@@ -134,6 +134,8 @@ var crouching := false
 
 
 func _ready() -> void:
+	# Hear from the hero even when the portrait camera sits above the controls.
+	$Listener.make_current()
 	# The standing capsule is also used by DashStrike.
 	_low_shape.height = CROUCH_HEIGHT
 	get_node("/root/CastleSave").settings_changed.connect(_apply_settings)
