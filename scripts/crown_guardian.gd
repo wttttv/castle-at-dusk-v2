@@ -30,7 +30,7 @@ var _glint := 0.0
 var _orb_pending := false
 var _echo := false
 var _last_dive := -1.0
-var _marks := Node2D.new()
+@onready var _marks := Node2D.new()
 
 
 func _ready() -> void:

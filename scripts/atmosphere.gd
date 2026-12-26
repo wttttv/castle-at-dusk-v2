@@ -4,7 +4,7 @@ const VIGNETTE := preload("res://assets/game/dusk/vignette.png")
 const HALO := preload("res://assets/game/dusk/halo.png")
 var _time := 0.0
 var _chapter := 0
-var _atmosphere := Node2D.new()
+@onready var _atmosphere := Node2D.new()
 
 
 func _ready() -> void:

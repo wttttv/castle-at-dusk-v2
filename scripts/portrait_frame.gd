@@ -7,7 +7,7 @@ const WINDOW := preload("res://assets/game/dusk/triforium.png")
 const RELICS := preload("res://assets/game/dusk/relics.png")
 const BRASS := Color("bd804b")
 const DARK := Color("100f20")
-var _face := Node2D.new()
+@onready var _face := Node2D.new()
 var _taken := 0
 
 

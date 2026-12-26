@@ -23,9 +23,9 @@ const SPIRES := preload("res://assets/game/dusk/spires.png")
 var _time := 0.0
 
 
-var _sky := Node2D.new()
-var _flight_layer := Node2D.new()
-var _wordmark := Node2D.new()
+@onready var _sky := Node2D.new()
+@onready var _flight_layer := Node2D.new()
+@onready var _wordmark := Node2D.new()
 
 
 func _ready() -> void:

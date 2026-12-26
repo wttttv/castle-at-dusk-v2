@@ -9,7 +9,7 @@ const NAMES := {
 	"music": "Музыка", "effects": "Звуки боя и шагов",
 	"motion": "Движение фона и частиц", "hints": "Подсказки по управлению",
 }
-var _list := VBoxContainer.new()
+@onready var _list := VBoxContainer.new()
 
 
 func _ready() -> void:
