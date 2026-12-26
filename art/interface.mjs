@@ -213,3 +213,13 @@ for (const x of [3,11]) {
   pause.rect(x+1,2,3,2,honey)
 }
 pause.save('ui_pause')
+
+const icon = new Pixels(128,128)
+bevel(icon,0,22,ink)
+bevel(icon,4,19,amber)
+bevel(icon,6,18,indigo)
+for(let y=0;y<40;y++)for(let x=0;x<40;x++){
+  const c=crest.at(x,y)
+  if(c&255)icon.rect(x*3+4,y*3+4,3,3,c)
+}
+icon.save('castle_mark')

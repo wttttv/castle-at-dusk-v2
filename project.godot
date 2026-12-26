@@ -15,6 +15,11 @@ compatibility/default_parent_skeleton_in_mesh_instance_3d=true
 [application]
 
 config/name="Замок в сумерках"
+config/icon="res://assets/game/dusk/castle_mark.png"
+boot_splash/bg_color=Color(0.055, 0.051, 0.114, 1)
+boot_splash/image="res://assets/game/dusk/ui_crown.png"
+boot_splash/fullsize=false
+boot_splash/use_filter=false
 run/main_scene="res://scenes/intro.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 
