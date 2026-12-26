@@ -113,6 +113,17 @@ function pose(kind,act,n) {
     fore=[10,0,10,-10]
     wind=.56
   }
+  if(act==='coronation' || act==='reign'){
+    // Both feet remain on the dais. Lift the blade, settle the shoulders and
+    // hold the final pose, leaving room above the hair for the three gems.
+    const t=act==='reign'?1:(1-cos(n*PI/7))*.5
+    sx=1-round(3*t);sy-=round(t)
+    fore=[8,0,9,-10];rear=[-10,0,-6,-10]
+    hand=[6+round(t*9+4*sin(PI*t)),sy+round(16-17*t)]
+    angle=.66-t*1.95
+    off=[7,sy+11]
+    wind=.12+.4*t
+  }
   if(act==='hurt' || act==='death'){
     const a=act==='death'?min(1,n/3):1-n/7
     by+=round(a*4); sx=-6*a; sy=by-torso+2
@@ -226,6 +237,20 @@ function paint(kind,act,n){
     path([[X-5,Y],[X-9,Y+1],[X-13-wind*3,Y+4+bend]],edge)
     line(X-3,Y-1,X,Y+2,'d28b8f');dot(X-1,Y+3,light)
     dot(X+3,Y-2,white)
+    if(act==='reign'||(act==='coronation'&&n>=1)){
+      const x=X-2, y=Y-5-(act==='reign'?0:round((7-n)**2*.36))
+      const spikes=[[x-8,y-6],[x-3,y-3],[x,y-9],[x+3,y-3],[x+8,y-6],[x+6,y],[x-6,y],[x-8,y-6]]
+      poly(spikes,bronze);path(spikes,ink,3);path(spikes,gold)
+      line(x-6,y-1,x+6,y-1,light)
+      for (const [k,c] of [[-5,'fa6e9a'],[0,'ffbc44'],[5,'71ffff']]){
+        oval(x+k,y-2,1,k===0?2:1,c)
+        dot(x+k,y-3,white)
+      }
+      if(act==='reign'&&n<3) {
+        const d=1+(n===1?2:0)
+        line(x-d,y-9,x+d,y-9,white);line(x,y-9-d,x,y-9+d,white)
+      }
+    }
   }
   if(heavy){
     const a=sin(wave)
@@ -370,7 +395,7 @@ function paint(kind,act,n){
 // Columns follow the same eight-beat clock. Rows 0–5 are common to all actors.
 for(const kind of Object.keys(specs)){
   const rows=['idle','run','attack','jump','hurt','death']
-  if(kind==='vampire') rows.push('crouch','dash','feed','riposte')
+  if(kind==='vampire') rows.push('crouch','dash','feed','riposte','coronation','reign')
   else if(kind!=='magus') rows.push('slam','kneel')
   const sheet=new Pixels(8*128,80*rows.length)
   rows.forEach((act,row)=>{

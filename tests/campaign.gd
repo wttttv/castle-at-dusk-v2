@@ -92,7 +92,11 @@ func _run() -> void:
 	await _frames(3)
 	if not _expect(current_scene.finished and current_scene.get_node("HUD/Finish").visible, "Unlock while standing at throne"):
 		return
-	await _frames(78)
+	await _frames(90)
+	if not _expect(current_scene.player.sprite.frame in range(88, 96) and current_scene.player.is_on_floor()
+			and absf(current_scene.player.position.x - current_scene.exit_area.position.x) < 1,
+			"Coronation ends in a crowned idle on the dais"):
+		return
 	if not _expect(not is_instance_valid(current_scene.regent), "Ash animation completes after the final hit at the throne"):
 		return
 	current_scene.get_node("HUD/Finish/Copy/Restart").pressed.emit()

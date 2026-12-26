@@ -44,7 +44,7 @@ func _ready() -> void:
 	hint_box.border_width_top = 0
 	hint_box.set_content_margin_all(4)
 	_hint.add_theme_stylebox_override("normal", hint_box)
-	finish.add_theme_stylebox_override("panel", UI.plaque())
+	finish.add_theme_stylebox_override("panel", UI.frame())
 	UI.button($Finish/Copy/Restart)
 	$Finish/Copy/Restart.pressed.connect(get_parent().new_game)
 	$Touch.touch_mode_changed.connect(_input_mode)
@@ -85,17 +85,30 @@ func _update_clock(night: float) -> void:
 
 func show_finish() -> void:
 	var level := get_parent()
-	var seconds := int(level.elapsed)
-	var summary := UI.label($Finish/Copy, Vector2.ZERO, 330, 14)
+	var list := $Finish/Copy
+	var crown := TextureRect.new()
+	crown.texture = preload("res://assets/game/dusk/ui_crown.png")
+	crown.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+	list.add_child(crown)
+	list.move_child(crown, 0)
+	var summary := UI.label(list, Vector2.ZERO, 330, 15)
 	summary.name = "Summary"
-	summary.text = "Время   %02d:%02d     •     Смертей   %d     •     Капель   %d" % [seconds / 60, seconds % 60, level.deaths, _player.blood_drinks]
-	$Finish/Copy.move_child(summary, 1)
-	_chapter.hide()
-	_boss_bar.hide()
-	_hint.hide()
-	$Abilities.hide()
+	summary.text = "Время   %s      ·      Рекорд   %s" % [UI.duration(level.elapsed), UI.duration(CastleSave.best_seconds)]
+	list.move_child(summary, 2)
+	var detail := UI.label(list, Vector2.ZERO, 330, 13, Color("dfd5e0"))
+	detail.text = "Побеждено   %d     ·     Парирований   %d
+Капель   %d     ·     Смертей   %d" % [level.kills, level.parries, _player.blood_drinks, level.deaths]
+	list.move_child(detail, 3)
+	UI.action(list, "Menu", "В главное меню", level.main_menu)
+	for control in [_chapter, _boss_bar, _hint, _progress, $Top, $Time, $Abilities]:
+		control.hide()
 	finish.show()
 	$Finish/Copy/Restart.grab_focus()
+	if CastleSave.settings.motion:
+		finish.modulate.a = 0
+		finish.create_tween().tween_property(finish, "modulate:a", 1.0, 0.45).set_delay(0.24)
+		crown.modulate.a = 0
+		crown.create_tween().tween_property(crown, "modulate:a", 1.0, 0.42).set_delay(0.58)
 
 
 func update_health(current: int, maximum: int) -> void:

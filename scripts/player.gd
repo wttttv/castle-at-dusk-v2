@@ -89,6 +89,8 @@ var _coyote_time := 0.0
 var _vault_time := 0.0
 var _jump_buffer := 0.0
 var in_updraft := false
+var _throne_x := INF
+var _coronation_time := 0.0
 var _animation := ""
 var _animation_time := 0.0
 var _run_linger := 0.0
@@ -150,6 +152,9 @@ func _input(event: InputEvent) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if is_finite(_throne_x):
+		_coronation(delta)
+		return
 	_hit_grace = maxf(0.0, _hit_grace - delta)
 	_vault_time = maxf(0, _vault_time - delta)
 	_guard_time = maxf(0.0, _guard_time - delta)
@@ -444,10 +449,40 @@ func recover_from_fall() -> void:
 	_show_frame(BRACE_FRAME, 0.0)
 
 
-func stop_at_exit() -> void:
+func stop_at_exit(throne_x: float) -> void:
 	_end_dash.call_deferred()
+	_end_feed()
+	_throne_x = throne_x
+	_hit_grace = 0
+	_fall_invulnerability = 0
+	_attack_time = -1
 	velocity = Vector2.ZERO
-	set_physics_process(false)
+	set_process_input(false)
+
+
+func _coronation(delta: float) -> void:
+	# Keep gravity and the real step geometry until both feet reach the dais.
+	var remaining := _throne_x - position.x
+	if absf(remaining) > 0.5 or not is_on_floor():
+		velocity.x = clampf(remaining / delta, -114, 114)
+		velocity.y = minf(velocity.y + GRAVITY * delta, 900)
+		if absf(remaining) > 0.5:
+			_facing = int(signf(remaining))
+		move_and_slide()
+		_step_distance += absf(get_position_delta().x)
+		_animate(delta)
+		return
+	velocity = Vector2.ZERO
+	_facing = -1
+	var before := _coronation_time
+	_coronation_time += delta
+	if before < 0.84 and _coronation_time >= 0.84:
+		_audio.play_at(position, Sound.WARD, -12, 0.83)
+		Flash.burst(self, Vector2(-1, -56), Color("ffdb83"))
+	if _coronation_time < 0.96:
+		_show_frame(80 + floori(_coronation_time / 0.12), delta)
+	else:
+		_show_frame(88 + floori((_coronation_time - 0.96) * 6) % 8, delta)
 
 
 func set_daylight(exposed: bool) -> void:
@@ -481,7 +516,7 @@ func receive_hit(amount: int, direction: float) -> void:
 
 
 func take_damage(amount: int, direction := 0.0) -> void:
-	if _fall_invulnerability > 0.0:
+	if is_finite(_throne_x) or _fall_invulnerability > 0.0:
 		return
 	var remaining := maxi(0, health - maxi(0, amount))
 	if remaining != health:

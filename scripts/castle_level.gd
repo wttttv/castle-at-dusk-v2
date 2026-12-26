@@ -268,7 +268,7 @@ func _reach_exit(body: Node2D) -> void:
 		_load_level(next_level, "advance")
 		return
 	finished = true
-	player.stop_at_exit()
+	player.stop_at_exit(exit_area.position.x)
 	for foe in $Enemies.get_children():
 		# A final hit at the throne can start the ending before the ash animation.
 		if foe.health > 0:
