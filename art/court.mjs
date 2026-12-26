@@ -10,7 +10,10 @@ const jade=['111a32','19334c','215365','41848a','7ad0be']
 const lapis=['170f34','362151','603880','a65db0','ffa4bd']
 const steel=['14162f','2b2c4a','54587b','868db0','c9d5ed']
 const leather=['241327','492539','814137','bc6e45','edb177']
+const ivory=['261e3e','4d3e61','84768d','c4b8b2','fff5cc']
+const saffron=['371630','772538','b34a37','e68238','ffe087']
 const specs={
+  captain: {coat:saffron, armor:ivory, cloak:saffron, hip:25, torso:21, size:10, trail:37, hue:'ffc051'},
   vampire: {coat:scarlet, armor:silver, cloak:scarlet, hip:22, torso:17, size:6, trail:34, hue:'ff596a'},
   knight: {coat:leather, armor:steel, cloak:jade, hip:24, torso:20, size:9, trail:30, hue:'ffa750'},
   huntress: {coat:jade, armor:leather, cloak:jade, hip:20, torso:15, size:5, trail:25, hue:'ffcd6a'},
@@ -24,7 +27,7 @@ const stride=[
 ]
 function pose(kind,act,n) {
   const {hip,torso}=specs[kind]
-  const heavy=kind==='knight', spear=kind==='huntress', robe=kind==='magus'
+  const heavy=kind==='knight'||kind==='captain', spear=kind==='huntress', robe=kind==='magus'
   const reach=heavy?16:spear?14:12
   const bounce=idle[n]
   let bx=0, by=-hip, sx=1, sy=by-torso+bounce, wind=0
@@ -125,7 +128,7 @@ function pose(kind,act,n) {
 function paint(kind,act,n){
   const art=new Pixels(128,80)
   const {coat,armor,cloak,trail,size:w,hue}=specs[kind]
-  const hero=kind==='vampire', heavy=kind==='knight', spear=kind==='huntress', robe=kind==='magus'
+  const hero=kind==='vampire', captain=kind==='captain', heavy=kind==='knight'||captain, spear=kind==='huntress', robe=kind==='magus'
   const {bx,by,sx,sy,fore,rear,hand,off,angle,wind,bend,sweep}=pose(kind,act,n)
   const dot=(x,y,c)=>art.dot(64+x,79+y,c)
   const rect=(x,y,w,h,c)=>art.rect(64+x,79+y,w,h,c)
@@ -226,8 +229,8 @@ function paint(kind,act,n){
   }
   if(heavy){
     const a=sin(wave)
-    poly([[X,Y-7],[X-7,Y-14],[X-15,Y-14+a],[X-25,Y-7+a*2],[X-18,Y-8+a],[X-24,Y-4],[X-7,Y-10],[X,Y-3]],jade[2])
-    path([[X,Y-8],[X-7,Y-14],[X-15,Y-14+a],[X-23,Y-8+a*2]],jade[4])
+    poly([[X,Y-7],[X-7,Y-14],[X-15,Y-14+a],[X-25,Y-7+a*2],[X-18,Y-8+a],[X-24,Y-4],[X-7,Y-10],[X,Y-3]],cloak[2])
+    path([[X,Y-8],[X-7,Y-14],[X-15,Y-14+a],[X-23,Y-8+a*2]],cloak[4])
     oval(X,Y,9,10,ink)
     oval(X,Y,8,9,steel[2])
     oval(X-2,Y-2,6,6,steel[1])
@@ -243,6 +246,17 @@ function paint(kind,act,n){
     line(X-13,Y-12,X-5,Y-2,gold,2)
     line(X-12,Y-11,X-7,Y-5,light)
     rect(X-2,Y-11,4,7,gold);line(X,Y-10,X+4,Y-3,light)
+    if(captain){
+      // A twin crest and a visor of chased gold identify the captain among patrols.
+      poly([[X-3,Y-8],[X-10,Y-18],[X-4,Y-22],[X-15,Y-19],[X-25,Y-12+a],[X-11,Y-13]],saffron[2])
+      path([[X-4,Y-21],[X-14,Y-18],[X-25,Y-12+a]],saffron[4],2)
+      path([[X-4,Y-4],[X-6,Y-14],[X+1,Y-8],[X+6,Y-15],[X+8,Y-6]],gold,2)
+      line(X-8,Y-5,X+10,Y-5,light,2)
+      poly([[X-1,Y+2],[X+4,Y+3],[X+9,Y+1],[X+4,Y+9]],bronze)
+      path([[X-1,Y+2],[X+4,Y+3],[X+9,Y+1]],light)
+      line(X+4,Y+3,X+4,Y+9,gold)
+      rect(X+2,Y,5,1,'92fcff')
+    }
   }
   if(spear||robe){
     const a=robe?lapis:jade
@@ -319,6 +333,15 @@ function paint(kind,act,n){
     line(...at(3,-width-3),...at(3,width+3),bronze,3)
     line(...at(3,-width-3),...at(3,width+3),light)
     oval(...at(-6),2,2,bronze);dot(...at(-6),light);dot(...at(3),hue)
+    if(captain){
+      for(const s of [-1,1]){
+        poly([at(21),at(24,s*6),at(32,s*9),at(38,s*8),at(33,s*2)],ink)
+        poly([at(23),at(25,s*5),at(32,s*8),at(36,s*7),at(32,s*2)],ivory[2])
+        path([at(25,s*5),at(32,s*8),at(36,s*7)],white)
+      }
+      line(...at(22),...at(32),gold,2)
+      dot(...at(28),'aaffe1')
+    }
   } else if(spear){
     const end=40
     line(...at(-18),...at(end-5),ink,4)
@@ -368,3 +391,18 @@ for(const kind of Object.keys(specs)){
   })
   sheet.save(kind)
 }
+
+// The captain loses the buckler temporarily while recovering from a parry.
+const shield=new Pixels(32,44)
+for(let i=0;i<4;i++){
+  const w=15-2*i,h=21-2*i
+  shield.poly([[16,22-h],[16+w,22-h*.7],[16+w-1,24],[16+w*.61,22+h*.65],[16,22+h],
+    [16-w*.61,22+h*.65],[16-w+1,24],[16-w,22-h*.7]],[ink,gold,ivory[1],saffron[1]][i])
+}
+for(const s of [-1,1]){
+  shield.path([[16,35],[16+7*s,16],[16+s,23],[16,8]],light,2)
+  shield.line(16,25,16+6*s,24,gold)
+}
+shield.oval(16,21,4,4,bronze);shield.oval(16,20,3,3,ink)
+shield.oval(16,20,2,2,'77faff');shield.dot(15,19,white)
+shield.save('buckler')

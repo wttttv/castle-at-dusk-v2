@@ -11,12 +11,18 @@ static func shadow(actor: Node2D, width: int) -> void:
 
 
 static func burst(origin: Node2D, offset: Vector2, tint: Color, ground := false) -> void:
+	# Sparks outlive a slain guard. Keep them out of Enemies and in world space.
+	var layer := origin.get_tree().current_scene as Node2D
+	if not layer:
+		layer = origin.get_parent() as Node2D
+	if not layer:
+		return
 	var spark := new()
 	spark._ground = ground
 	spark._tint = tint
 	spark.z_index = 7
-	spark.position = origin.position + offset
-	origin.get_parent().add_child(spark)
+	spark.position = layer.to_local(origin.global_position + offset)
+	layer.add_child(spark)
 
 
 func _process(delta: float) -> void:

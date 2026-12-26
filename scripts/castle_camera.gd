@@ -49,7 +49,7 @@ func _physics_process(delta: float) -> void:
 	var rise := clampf(_floor_y - here.y, -40, 100)
 	var target_y := here.y - REST + rise * (1.0 - FOLLOW)
 	var target := clampf(_hero.velocity.x * 0.36, -LEAD, LEAD)
-	var boss = _level.regent if _level.regent else _level.get("guardian")
+	var boss = _level.boss
 	if is_instance_valid(boss) and boss.active:
 		# Keep both actors on screen at either end of the shorter attacks.
 		var focus: Vector2 = boss.position

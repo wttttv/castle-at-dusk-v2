@@ -134,13 +134,7 @@ func _enter_court() -> void:
 	_beacon.lit = true
 	_checkpoint_blood = player.blood_drinks
 	player.refill_health()
-	for other in $Enemies.get_children():
-		if other != guardian:
-			other.process_mode = PROCESS_MODE_DISABLED
-			other.hide()
-	for child in get_children():
-		if child is Fireball:
-			child.queue_free()
+	_clear_court()
 	if is_instance_valid(guardian):
 		guardian.awaken(_gate, exit_area.position.x - 38)
 		CastleAudio.play_at(_gate, CastleAudio.WARD, -12, 0.72)
@@ -153,11 +147,6 @@ func _unlock() -> void:
 	if exit_area.overlaps_body(player):
 		_reach_exit(player)
 	Flash.burst(player, Vector2.UP * 30, Color("ffce70"))
-
-
-func _reach_exit(body: Node2D) -> void:
-	if not is_instance_valid(guardian) or guardian.health <= 0:
-		super(body)
 
 
 func hazard_phase(index: int) -> float:

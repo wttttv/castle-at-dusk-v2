@@ -6,6 +6,7 @@ const Atmosphere := preload("res://scripts/atmosphere.gd")
 const Fireball := preload("res://scripts/fireball.gd")
 const Trial := preload("res://scripts/altar_trial.gd")
 const Beacon := preload("res://scripts/blood_beacon.gd")
+const Captain := preload("res://scripts/gate_captain.gd")
 const Regent := preload("res://scripts/throne_regent.gd")
 const FIRST_LEVEL := "res://scenes/levels/01_basement.tscn"
 const Analytics := preload("res://scripts/game_analytics.gd")
@@ -32,6 +33,7 @@ var trial: Trial
 var _saved_wave := 0
 var _saved_phase := 1
 var _changing_scene := false
+var boss: Node2D
 var _entry_health := 0
 var _entry_feed_cooldown := 0.0
 var _entry_blood_drinks := 0
@@ -39,6 +41,7 @@ var _entry_dash_cooldown := 0.0
 var _entry_attempt_source := "initial"
 var _show_daylight_hint := false
 
+@onready var captain := get_node_or_null("Enemies/Captain") as Captain
 @onready var regent := get_node_or_null("Enemies/ThroneRegent") as Regent
 @onready var player: Player = $Vampire
 @onready var exit_area: Area2D = $Exit
@@ -57,9 +60,12 @@ func _ready() -> void:
 		if _checkpoint_blood >= 0:
 			_beacon.lit = true
 			player.blood_drinks = _checkpoint_blood
+	boss = regent if regent else captain if captain else get("guardian")
+	if captain:
+		captain.slain.connect(_captain_slain)
 	if regent:
 		regent.resume_phase(_saved_phase)
-		regent.awakened.connect(_regent_awakened)
+		regent.awakened.connect(_clear_court)
 		regent.phase_reached.connect(_phase_reached)
 		regent.slain.connect(_regent_slain)
 	player.get_node("Camera2D").configure(self)
@@ -133,6 +139,12 @@ func _physics_process(delta: float) -> void:
 		player.refill_health()
 		$HUD.notify("Алтарь зажжён   ·   здоровье восстановлено")
 		CastleAudio.play_at(_beacon.global_position, CastleAudio.WARD, -16.0, 0.8)
+	if _beacon.lit and is_instance_valid(captain) and captain.health > 0:
+		if not captain.active:
+			_clear_court()
+			captain.awaken()
+		player.position.x = clampf(player.position.x, _beacon.global_position.x - 26, exit_area.position.x - 42)
+		captain.position.x = clampf(captain.position.x, _beacon.global_position.x + 30, exit_area.position.x - 97)
 	if _beacon.lit and chapter in Trial.PATTERNS and trial == null:
 		if _saved_wave < Trial.PATTERNS[chapter].size():
 			_start_trial()
@@ -173,14 +185,21 @@ func _end_trial() -> void:
 	$HUD.notify("Печать снята   ·   путь свободен")
 
 
-func _regent_awakened() -> void:
+func _clear_court() -> void:
 	for enemy in $Enemies.get_children():
-		if enemy != regent:
+		if enemy != boss:
 			enemy.process_mode = PROCESS_MODE_DISABLED
 			enemy.hide()
 	for child in get_children():
 		if child is Fireball:
 			child.queue_free()
+
+
+func _captain_slain() -> void:
+	player.refill_health()
+	$HUD.notify("Капитан повержен   ·   вход в сад открыт", 3)
+	if exit_area.overlaps_body(player):
+		_reach_exit(player)
 
 
 func _phase_reached(index: int) -> void:
@@ -213,7 +232,7 @@ func _unhandled_input(event: InputEvent) -> void:
 func _reach_exit(body: Node2D) -> void:
 	if body != player or _changing_scene or finished or player.health == 0:
 		return
-	if is_instance_valid(regent) and regent.health > 0:
+	if is_instance_valid(boss) and boss.health > 0:
 		return
 	if not next_level.is_empty():
 		_load_level(next_level, "advance")

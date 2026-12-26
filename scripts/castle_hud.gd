@@ -135,14 +135,7 @@ func _guidance() -> String:
 	if is_instance_valid(trial):
 		_chapter.text = trial.title()
 		return trial.hint()
-	var keeper = get_parent().get("guardian")
-	if is_instance_valid(keeper) and keeper.active:
-		_boss_bar.show()
-		_boss_bar.max_value = keeper.max_health
-		_boss_bar.value = keeper.health
-		_chapter.text = "%s   ·   %d HP" % [keeper.title(), keeper.health]
-		return keeper.hint()
-	var boss = get_parent().regent
+	var boss = get_parent().boss
 	_boss_bar.visible = is_instance_valid(boss) and boss.active
 	if _boss_bar.visible:
 		_boss_bar.max_value = boss.max_health

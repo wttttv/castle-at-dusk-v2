@@ -1,0 +1,46 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/gate_captain.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/game/dusk/captain.png" id="2"]
+[ext_resource type="Texture2D" path="res://assets/game/terrible_knight/ground_impact.png" id="8"]
+
+[ext_resource type="Texture2D" path="res://assets/game/dusk/buckler.png" id="shield"]
+
+[sub_resource type="CapsuleShape2D" id="Capsule_knight"]
+radius = 13.0
+height = 46.0
+
+[node name="Captain" type="CharacterBody2D" groups=["enemies"]]
+z_index = 4
+collision_layer = 4
+collision_mask = 7
+platform_floor_layers = 1
+floor_snap_length = 8.0
+script = ExtResource("1")
+patrol_radius = 0.0
+chase_speed = 113.0
+max_health = 220
+attack_damage = 14
+attack_start_reach = 48.0
+strike_reach = 57.0
+recovery = 0.48
+armored = true
+wind_up = 0.65
+swing_duration = 1.02
+ground_impact_texture = ExtResource("8")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -23)
+shape = SubResource("Capsule_knight")
+
+[node name="Sprite" type="Sprite2D" parent="."]
+scale = Vector2(1.125, 1.125)
+position = Vector2(0, -45)
+texture = ExtResource("2")
+flip_h = true
+hframes = 8
+vframes = 8
+
+[node name="Shield" type="Sprite2D" parent="."]
+position = Vector2(-14, -29)
+texture = ExtResource("shield")

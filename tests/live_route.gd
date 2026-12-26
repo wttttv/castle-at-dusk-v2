@@ -87,6 +87,20 @@ func _run() -> void:
 			if hero.health > 0:
 				_wing_pilot.drive(level, hero)
 			continue
+		if is_instance_valid(level.captain) and level.captain.active:
+			var captain = level.captain
+			last_progress = tick
+			furthest = hero.position.x
+			var distance: float = captain.position.x - hero.position.x
+			_walk(int(signf(distance)) if absf(distance) > 40 or hero._facing * distance < -4 else 0)
+			var counter: bool = captain._state == captain.State.ATTACK and captain._elapsed >= captain.wind_up - 0.075
+			var swing: bool = absf(distance) < 52 and (not _swift or not captain.guard_up or counter)
+			if swing != Input.is_action_pressed(&"attack"):
+				if swing:
+					Input.action_press(&"attack")
+				else:
+					Input.action_release(&"attack")
+			continue
 		if is_instance_valid(level.regent) and level.regent.active and hero.health > 0:
 			last_progress = tick
 			furthest = hero.position.x
@@ -147,6 +161,8 @@ func _drive(level, hero) -> void:
 	var direction := 1
 	var dodge := false
 	for enemy in level.get_node("Enemies").get_children():
+		if not enemy.is_visible_in_tree():
+			continue
 		var dist: Vector2 = enemy.position - pos
 		if enemy.health <= 0 or absf(dist.x) > 82 or absf(dist.y) > 31:
 			continue
