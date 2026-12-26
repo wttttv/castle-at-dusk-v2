@@ -223,3 +223,46 @@ for(let y=0;y<40;y++)for(let x=0;x<40;x++){
   if(c&255)icon.rect(x*3+4,y*3+4,3,3,c)
 }
 icon.save('castle_mark')
+
+// A ruby chalice rests on a small stepped plinth. The last cel is spent.
+const flask = new Pixels(9*40,52)
+for(let i=0;i<9;i++){
+  const p=new Pixels(40,52)
+  const full=i<8
+  const rim=full?honey:'917778', brass=full?gold:'705262'
+  for(const [w,y,h] of [[15,46,5],[12,42,4],[8,40,2],[5,30,10]]) {
+    p.rect(20-w,y,w*2+1,h,ink)
+    p.rect(21-w,y+1,w*2-1,h-1,bronze)
+    p.rect(21-w,y+1,w*2-1,1,brass)
+    p.rect(21-w,y+1,2,1,rim)
+  }
+  p.rect(18,31,2,10,brass)
+  p.rect(16,35,9,2,brass)
+  for(const s of [-1,1]){
+    const handle=[[20+9*s,20],[20+16*s,18],[20+15*s,24],[20+7*s,30]]
+    p.path(handle,ink,5)
+    p.path(handle,brass,2)
+    p.dot(20+15*s,19,rim)
+  }
+  p.poly([[7,17],[33,17],[29,27],[20,33],[11,27]],ink)
+  p.poly([[9,18],[31,18],[28,26],[20,31],[12,26]],brass)
+  p.poly([[11,20],[29,20],[27,25],[20,30],[13,25]],full?berry:dark)
+  p.oval(20,18,13,3,ink)
+  p.oval(20,18,12,2,rim)
+  p.oval(20,18,10,1,full?red:dark)
+  if(full) {
+    ruby(p,20,25,5)
+    const v=8+round(2*sin(i*PI/4))
+    p.poly([[20,v-7],[24,v],[23,v+3],[20,v+5],[17,v+3],[16,v]],berry)
+    p.poly([[20,v-5],[23,v],[22,v+2],[19,v+3],[17,v]],red)
+    p.line(18,v,20,v-3,white)
+    p.dot(21,v+3,pink)
+    p.line(12+i*2,18,14+i*2,18,white)
+    const sx=i<4?6:34,sy=10+(i*3%5)
+    const r=[1,3,2,0][i%4]
+    p.line(sx-r,sy,sx+r,sy,rim)
+    p.line(sx,sy-r,sx,sy+r,white)
+  } else diamond(p,20,25,3,4,bronze)
+  flask.blit(p,i*40,0)
+}
+flask.save('chalice')

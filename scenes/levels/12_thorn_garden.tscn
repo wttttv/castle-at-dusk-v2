@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://scenes/props/blood_chalice.tscn" id="chalice"]
 [ext_resource type="Script" path="res://scripts/crown_wing.gd" id="1"]
 [ext_resource type="PackedScene" path="res://scenes/player/vampire.tscn" id="player"]
 [ext_resource type="PackedScene" path="res://scenes/hud.tscn" id="hud"]
@@ -39,5 +40,8 @@ collision_mask = 2
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Exit"]
 shape = SubResource("exit")
+
+[node name="Chalice" parent="." instance=ExtResource("chalice")]
+position = Vector2(3055, 406)
 
 [node name="HUD" parent="." instance=ExtResource("hud")]

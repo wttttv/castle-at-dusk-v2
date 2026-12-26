@@ -53,7 +53,7 @@ const EYRIE := [
 const EYRIE_HIGH := [
 	Vector3(1992,356,178), Vector3(2228,306,160), Vector3(2450,315,195),
 	Vector3(2702,360,164), Vector3(2924,412,216),
-	Vector3(4520,370,142), Vector3(4702,324,235), Vector3(5002,339,260),
+	Vector3(4520,370,190), Vector3(4736,324,201), Vector3(5002,339,260),
 	Vector3(5310,382,175), Vector3(5532,430,168)
 ]
 const MAPS := {12: GARDEN, 13: CLOCK, 14: EYRIE}

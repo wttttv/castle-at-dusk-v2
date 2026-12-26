@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://scenes/props/blood_chalice.tscn" id="chalice"]
 [ext_resource type="Script" path="res://scripts/castle_level.gd" id="castle_level"]
 [ext_resource type="Script" path="res://scripts/stone_floor.gd" id="stone_floor"]
 [ext_resource type="Script" path="res://scripts/castle_prop.gd" id="castle_prop"]
@@ -661,5 +662,8 @@ monitorable = false
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Exit"]
 shape = SubResource("ExitShape")
+
+[node name="Chalice" parent="." instance=ExtResource("chalice")]
+position = Vector2(1415, 374)
 
 [node name="HUD" parent="." instance=ExtResource("hud")]
