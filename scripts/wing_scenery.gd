@@ -201,7 +201,7 @@ func _draw_dangers() -> void:
 		var root: Vector2 = _wing.obstacles[i]
 		if not _view.grow(205).has_point(root):
 			continue
-		if _realm == 13:
+		if _realm in [3, 13]:
 			var pivot := root + Vector2.UP * 180
 			var blade: Vector2 = _wing.pendulum(i)
 			_front.draw_line(pivot, blade, INK, 5)

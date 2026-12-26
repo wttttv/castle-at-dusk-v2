@@ -148,8 +148,14 @@ func _guidance() -> String:
 	var level := get_parent()
 	if _player.position.x > level.exit_area.position.x - 175 and absf(_player.position.y - level.exit_area.position.y) < 125:
 		return "Подойдите к трону" if level.next_level.is_empty() else "Идите к двери справа"
-	if level.chapter == 3 and _player.position.x < 800:
-		return "Маг создал щит? Разбейте его первым ударом меча."
+	if level.chapter == 3:
+		if _player.position.x < 800:
+			return "Разбейте щит мага первым ударом меча"
+		var lower := _player.position.y > 440
+		if lower and _player.position.x > level.exit_area.position.x - 170:
+			return "В башню ведут обе двери"
+		if (lower and _player.position.x < 1460) or (_player.position.x > 2920 and _player.position.x < 3590):
+			return "Присядьте и пройдите под маятником" if _touch else "S или ↓   ·   пройдите под маятником пригнувшись"
 	if level.chapter != 1:
 		return ""
 	var x := _player.position.x

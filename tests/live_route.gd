@@ -144,9 +144,9 @@ func _walk(direction: int) -> void:
 		Input.action_release(&"move_right")
 
 
-func _jump() -> void:
+func _jump(boosted: bool) -> void:
 	Input.action_press(&"jump")
-	_release_jump = _frame + 19
+	_release_jump = _frame + (33 if boosted else 19)
 
 
 func _drive(level, hero) -> void:
@@ -181,7 +181,7 @@ func _drive(level, hero) -> void:
 			direction = 0
 		break
 	if (dx <= 0 or dodge) and floor_now and direction == 1 and hero._fall_reappear <= 0:
-		_jump()
+		_jump(hero.in_updraft)
 	_walk(-1 if pos.x > level.exit_area.position.x + 20 else direction)
 
 

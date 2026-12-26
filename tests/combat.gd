@@ -1,7 +1,7 @@
 extends SceneTree
 
 const LEVELS := ["01_basement", "02_guard_wing", "03_grand_gallery", "04_outer_walk", "05_throne_room"]
-const COUNTS := [6, 8, 11, 6, 7]
+const COUNTS := [6, 8, 13, 7, 7]
 const Player := preload("res://scripts/player.gd")
 const Enemy := preload("res://scripts/melee_enemy.gd")
 
@@ -95,7 +95,7 @@ func _run() -> void:
 	if not _expect(current_scene.get("chapter") == 1 and player.health == initial_health and bar.value == initial_health,
 		"The basement restarts with its configured HP"):
 		return
-	print("Combat passed: 38 placements, patrols, pursuit up a step and over a gap, damage and restart.")
+	print("Combat passed: 41 placements, patrols, pursuit up a step and over a gap, damage and restart.")
 	quit(0)
 
 

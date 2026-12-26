@@ -8,7 +8,7 @@ const JUMPS := {
 	1: [252.0, 393.0, 514.0, 815.0, 933.0, 1059.0, 1189.0, 1750.0, 1917.0, 2065.0],
 	2: [767.0, 937.0, 2125.0, 2320.0],
 	3: [971.0, 1273.0, 1591.0, 2516.0, 2730.0],
-	4: [708.0, 992.0, 1250.0, 1483.0, 2175.0],
+	4: [708.0, 992.0, 1250.0, 1483.0, 2175.0, 2504.0, 2865.0, 3141.0, 3533.0, 3821.0, 4092.0],
 	5: [],
 }
 
@@ -129,7 +129,7 @@ func _cross_level(level: Node, chapter: int) -> bool:
 			Input.action_release(&"jump")
 		if next_jump < jumps.size() and body.position.x >= jumps[next_jump] and body.is_on_floor():
 			Input.action_press(&"jump")
-			release_frame = frame + 19
+			release_frame = frame + (33 if body.in_updraft else 19)
 			next_jump += 1
 	Input.action_release(&"move_right")
 	Input.action_release(&"jump")

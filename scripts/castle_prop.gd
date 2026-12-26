@@ -21,7 +21,7 @@ const EMBROIDERY := [
 	"........+........",
 ]
 
-@export_enum("Фонарь", "Колонна", "Дверь", "Горгулья", "Люстра", "Знамя", "Трон", "Решётка", "Обломки", "Лестница в глубине") var kind: int
+@export_enum("Фонарь", "Колонна", "Дверь", "Горгулья", "Люстра", "Знамя", "Трон", "Решётка", "Обломки", "Лестница в глубине", "Опора башни", "Надвратная башня") var kind: int
 @export var accent := Color("#623039")
 
 
@@ -58,6 +58,8 @@ func _draw() -> void:
 			draw_texture_rect_region(GATES, Rect2(-35, -94, 70, 94), Rect2(192, 0, 96, 128))
 		8:
 			draw_texture_rect_region(RELIEFS, Rect2(-64, -144, 128, 144), Rect2(128, 0, 128, 144))
+		10: _buttress()
+		11: _gatehouse()
 		9:
 			for i in 12:
 				var p := Vector2(-48 + i * 7, -6 - i * 6)
@@ -180,3 +182,37 @@ func _throne_arch(half_span: int, top: int, bottom: int, tint: Color) -> void:
 		var point := left_edge[index]
 		points.append(Vector2(-point.x, point.y))
 	draw_colored_polygon(points, tint)
+
+
+# The covered walk opens onto the roofs through this narrow stone pier.
+func _buttress() -> void:
+	var stone := Color("282439")
+	draw_rect(Rect2(-13, -488, 26, 808), Color("0d0e21"))
+	for row in range(-24, 16):
+		var y := 20 * row
+		draw_rect(Rect2(-10, y, 22, 18), stone)
+		draw_rect(Rect2(7, y, 4, 18), Color("453e5b"))
+		draw_rect(Rect2(10, y, 2, 18), Color("88778a"))
+		draw_rect(Rect2(0, y, 12, 1), Color("675777"))
+	for y in range(-400, 310, 160):
+		draw_rect(Rect2(-19, y - 16, 38, 17), Color("14132b"))
+		draw_rect(Rect2(-17, y - 15, 34, 9), Color("4a4460"))
+		draw_rect(Rect2(-17, y - 15, 34, 2), Color("98828c"))
+		draw_rect(Rect2(-14, y - 5, 28, 2), Color("857287"))
+
+
+func _gatehouse() -> void:
+	var ashlar := preload("res://assets/game/dusk/ashlar.png")
+	draw_texture_rect(ashlar, Rect2(-125, -171, 232, 171), true, Color("ada9b8"))
+	draw_rect(Rect2(-125, -171, 232, 171), Color("0e0e2099"))
+	for i in 6:
+		var x := i * 40 - 126
+		draw_rect(Rect2(x, -195, 27, 24), Color("242139"))
+		draw_rect(Rect2(x, -196, 27, 3), Color("766078"))
+		draw_rect(Rect2(x, -194, 3, 23), Color("413853"))
+	draw_rect(Rect2(-130, -172, 238, 12), Color("35334a"))
+	draw_rect(Rect2(-130, -172, 238, 3), Color("877581"))
+	draw_rect(Rect2(-130, -160, 238, 4), Color("101127"))
+	for x in [-120, -57, 57]:
+		draw_rect(Rect2(x, -155, 11, 155), Color("131124"))
+		draw_rect(Rect2(x, -155, 3, 155), Color("47455c"))

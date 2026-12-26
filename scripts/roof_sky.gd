@@ -10,6 +10,7 @@ var _wind := 0.0
 
 
 func _ready() -> void:
+	_sky.set_shader_parameter("world_origin", position)
 	_sky.set_shader_parameter("bastion", preload("res://assets/game/dusk/spires.png"))
 	_sky.set_shader_parameter("storm", get_parent().chapter == 10)
 	CastleClock.light_changed.connect(_update_light)
@@ -25,3 +26,6 @@ func _process(delta: float) -> void:
 func _update_light(night: float) -> void:
 	_sky.set_shader_parameter("night", night)
 	ambient.color = DAY_AMBIENT.lerp(NIGHT_AMBIENT, night)
+	# Cool masonry at night, but retain the red cape and warning colours.
+	get_node("../Vampire").modulate = Color.WHITE.lerp(Color(1.47, 1.33, 1.14), night)
+	get_node("../Enemies").modulate = Color.WHITE.lerp(Color(1.33, 1.25, 1.12), night)

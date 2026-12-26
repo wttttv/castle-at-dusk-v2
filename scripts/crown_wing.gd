@@ -1,24 +1,16 @@
-extends "res://scripts/castle_level.gd"
+extends "res://scripts/hazard_course.gd"
 
 const Paths := preload("res://scripts/wing_paths.gd")
 const Stone := preload("res://scripts/stone_floor.gd")
 const Prop := preload("res://scripts/castle_prop.gd")
 const Lantern := preload("res://scenes/props/wall_lantern.tscn")
-const Scenery := preload("res://scripts/wing_scenery.gd")
 const Guardian := preload("res://scripts/crown_guardian.gd")
 const GuardianScene := preload("res://scenes/enemies/crown_guardian.tscn")
 const Flash := preload("res://scripts/combat_flash.gd")
 var guardian: Guardian
-var course: Array
-var obstacles: Array[Vector2] = []
-var currents: Array[Vector2] = []
-var scenery: Scenery
 var _gate: Vector2
 var _arrival := false
 var _taken := false
-var _wind_seen := false
-var _last_hazard_hit: Dictionary = {}
-var wing_time := 0.0
 
 
 func _ready() -> void:
@@ -53,9 +45,6 @@ func _ready() -> void:
 	_gate = Vector2(last.x + 82, last.y)
 	_prop(2, Vector2(51, course.front().y))
 	_prop(2, exit_area.position + Vector2.DOWN * 38)
-	scenery = Scenery.new()
-	scenery.z_index = -4
-	add_child(scenery)
 	guardian = GuardianScene.instantiate()
 	guardian.realm = chapter
 	guardian.position = _gate + Vector2(456, 0)
@@ -110,18 +99,6 @@ func _physics_process(delta: float) -> void:
 	super(delta)
 	if finished or player.health <= 0 or _changing_scene:
 		return
-	wing_time += delta
-	player.in_updraft = false
-	for origin in currents:
-		var offset := player.position - origin
-		if absf(offset.x) <= 68 and offset.y > -26 and offset.y <= 8:
-			player.in_updraft = true
-			if not _wind_seen:
-				_wind_seen = true
-				$HUD.notify("Прыгайте с края потока и держите прыжок", 2.8)
-	for i in obstacles.size():
-		if player.global_position.distance_squared_to(obstacles[i]) < 160.0 * 160.0:
-			_check_hazard(i)
 	if is_instance_valid(guardian) and guardian.active:
 		player.position.x = clampf(player.position.x, _gate.x, exit_area.position.x - 38)
 	if not _arrival and player.position.x >= _gate.x - 2 and player.is_on_floor() and absf(player.position.y - _gate.y) < 12:
@@ -147,33 +124,6 @@ func _unlock() -> void:
 	if exit_area.overlaps_body(player):
 		_reach_exit(player)
 	Flash.burst(player, Vector2.UP * 30, Color("ffce70"))
-
-
-func hazard_phase(index: int) -> float:
-	return fposmod(wing_time * 0.35 + index * 0.23, 1)
-
-
-func pendulum(index: int) -> Vector2:
-	var angle := sin(hazard_phase(index) * TAU) * 0.72
-	return obstacles[index] + Vector2(0, -180) + Vector2(sin(angle), cos(angle)) * 144
-
-
-func _check_hazard(i: int) -> void:
-	var cycle := floori(wing_time * 0.35 + i * 0.23)
-	if _last_hazard_hit.get(i, -1) == cycle:
-		return
-	var pos := player.global_position
-	if chapter == 13:
-		var center := pos + Vector2.UP * (12 if player.crouching else 26)
-		if center.distance_squared_to(pendulum(i)) < 22 * 22:
-			_last_hazard_hit[i] = cycle
-			player.receive_hit(10, signf(center.x - pendulum(i).x))
-		return
-	var diff := pos - obstacles[i]
-	var phase := hazard_phase(i)
-	if absf(diff.x) < 36 and absf(diff.y + 8) < 17 and phase >= 0.38 and phase < 0.79:
-		_last_hazard_hit[i] = cycle
-		player.receive_hit(9, signf(diff.x))
 
 
 func crown_count() -> int:

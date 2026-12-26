@@ -8,6 +8,7 @@ uniform sampler2D mountains : filter_nearest, repeat_enable;
 uniform sampler2D treeline : filter_nearest, repeat_enable;
 uniform sampler2D forest : filter_nearest, repeat_enable;
 uniform vec2 world_size = vec2(2760.0, 810.0);
+uniform vec2 world_origin;
 uniform vec2 camera_offset;
 uniform float wind;
 uniform float night : hint_range(0.0, 1.0);
@@ -22,7 +23,7 @@ vec3 layer(vec3 background, vec4 art, vec3 day_tint, vec3 night_tint, float stre
 }
 
 void fragment() {
-	vec2 p = floor(UV * world_size * 0.5) * 2.0;
+	vec2 p = world_origin + floor(UV * world_size * 0.5) * 2.0;
 	vec2 sky = p - camera_offset * vec2(0.93, 0.955);
 	float horizon = smoothstep(22.0, 381.0, sky.y);
 	vec3 day_sky = mix(vec3(0.17, 0.15, 0.33), vec3(1.0, 0.49, 0.37), horizon);
