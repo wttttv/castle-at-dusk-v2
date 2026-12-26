@@ -68,6 +68,14 @@ func _run() -> void:
 	if not _check(current_scene.regent.phase == 3 and current_scene.regent.health == 240,
 			"Regent resumes in phase three"):
 		return
+	var cleared := save.run.duplicate()
+	cleared.point = Book.Point.CLEARED
+	if not _check(save._valid(cleared), "After phase three the throne can be unguarded"):
+		return
+	for phase in [1, 2]:
+		cleared.phase = phase
+		if not _check(not save._valid(cleared), "Reject a throne marked clear while the regent lives"):
+			return
 	current_scene.player.position = current_scene.exit_area.position + Vector2.DOWN * 38
 	await _frames(4)
 	current_scene.regent.take_damage(240, "sword")
@@ -87,15 +95,35 @@ func _run() -> void:
 		corrupt[key] = "res://spoof.tscn" if key != "title" else 0
 		if not _check(not save._valid(corrupt), "Reject invalid " + key):
 			return
+	for title in ["", "    ", "Подвал\nНовая игра", "А\tБ", "X".repeat(41)]:
+		var changed := save.run.duplicate()
+		changed.title = title
+		if not _check(not save._valid(changed), "Keep broken labels out of the Continue slot"):
+			return
 	var forged := save.run.duplicate()
 	forged.chapter = 99
-	for data in ["", "{", "[]", JSON.stringify({"version": 1, "run": forged}), "x".repeat(4097)]:
+	for data in ["", "{", "[]", JSON.stringify({"version": 1, "run": forged}), "x".repeat(4097),
+			JSON.stringify({"version": [], "run": save.run}), JSON.stringify({"version": 2, "run": save.run}),
+			JSON.stringify({"version": 1, "run": [], "settings": [1], "best": {}}),
+			JSON.stringify({"version": 1, "run": {}, "best": 1.99})]:
 		var file := FileAccess.open(scratch, FileAccess.WRITE)
 		file.store_string(data)
 		file.close()
 		save.restore()
-		if not _check(save.run.is_empty() and save.resume_run() == ERR_INVALID_DATA, "Ignore damaged or incompatible saves"):
+		if not _check(save.run.is_empty() and save.best_seconds == 0 and save.resume_run() == ERR_INVALID_DATA,
+				"Ignore damaged or incompatible saves"):
 			return
+	var damaged := FileAccess.open(scratch, FileAccess.WRITE)
+	damaged.store_string(JSON.stringify({"version": 1, "run": cleared, "settings": {"effects": false, "music": 1}, "best": 713}))
+	damaged.close()
+	save.restore()
+	change_scene_to_file(Book.MENU)
+	await scene_changed
+	await _frames(3)
+	if not _check(not current_scene.get_node("New").visible and current_scene.get_node("Start").text != "Продолжить"
+			and not save.settings.effects and save.settings.music and save.best_seconds == 713,
+			"A bad run keeps the title usable, preserves the record and only valid settings"):
+		return
 	DirAccess.remove_absolute(scratch)
 	print("Save passed: JSON, settings, clock, statistics, wave, guardian, shard, throne, best time and malformed files.")
 	quit()

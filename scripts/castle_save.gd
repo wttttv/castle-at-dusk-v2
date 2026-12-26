@@ -54,7 +54,8 @@ func restore() -> void:
 	if json.parse(file.get_as_text()) != OK or not json.data is Dictionary:
 		return
 	var data: Dictionary = json.data
-	if data.get("version") != VERSION:
+	var version = data.get("version")
+	if not (version is int or version is float) or version != VERSION:
 		return
 	var options = data.get("settings")
 	if options is Dictionary:
@@ -62,7 +63,7 @@ func restore() -> void:
 			if options.get(key) is bool:
 				settings[key] = options[key]
 	var record = data.get("best")
-	if _in_range(record, 864000):
+	if _in_range(record, LIMITS.elapsed) and floorf(record) == record:
 		best_seconds = int(record)
 	if _valid(data.get("run")):
 		run = data.run
@@ -76,7 +77,10 @@ func _in_range(value: Variant, limit: int) -> bool:
 
 
 func _valid(state: Variant) -> bool:
-	if not state is Dictionary or not state.get("title") is String or state.title.length() > 40:
+	if not state is Dictionary or not state.get("title") is String:
+		return false
+	var title: String = state.title
+	if title.length() > 40 or title.strip_edges().is_empty() or title.strip_escapes() != title:
 		return false
 	for field in LIMITS:
 		var value = state.get(field)
@@ -92,7 +96,7 @@ func _valid(state: Variant) -> bool:
 	if state.point == Point.GUARDIAN:
 		return id in [12, 13, 14]
 	if state.point == Point.CLEARED:
-		return id in [2, 5, 12, 13, 14]
+		return state.phase == 3 if id == 5 else id in [2, 12, 13, 14]
 	return true
 
 
