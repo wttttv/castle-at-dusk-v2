@@ -60,6 +60,6 @@ func _physics_process(delta: float) -> void:
 				target = clampf((boss.nearest_lock().x - here.x) * 0.37, -130, 130)
 			target_y = minf(_floor_y, here.y + 44) - 78
 		else:
-			target_y = boss.floor_y - (94 if _level.chapter == 14 else 78)
+			target_y = boss.floor_y - (109 if _level.chapter == 14 else 78)
 	_lead = lerpf(_lead, target, 1.0 - exp(-delta * 6.2))
 	position = Vector2(_lead, target_y - here.y)

@@ -45,8 +45,8 @@ static func button(control: Button, primary := true) -> void:
 		control.add_theme_color_override(state, IVORY)
 	for kind in ["normal", "hover", "pressed", "hover_pressed"]:
 		var bg := frame(CRIMSON if primary else SLATE, 10, 7)
-		bg.content_margin_left = 14
-		bg.content_margin_right = 14
+		bg.content_margin_left = 7 if control.text.is_empty() else 14
+		bg.content_margin_right = bg.content_margin_left
 		if kind == "hover":
 			bg.modulate_color = Color(1.34, 1.24, 1.12)
 		elif kind != "normal":

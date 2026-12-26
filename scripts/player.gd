@@ -571,9 +571,9 @@ func throw_off(direction: float) -> void:
 	_coyote_time = 0.0
 
 
-func _try_start_feed() -> bool:
-	if feed_cooldown_remaining > 0.0 or _attack_time >= 0.0 or not is_on_floor():
-		return false
+func nearby_blood() -> Node2D:
+	if not is_on_floor() or crouching or _feed_time >= 0 or _dash_time >= 0 or feed_cooldown_remaining > 0:
+		return null
 	var best_distance := INF
 	var nearest: Node2D
 	for enemy: Node2D in get_tree().get_nodes_in_group(&"enemies"):
@@ -583,6 +583,13 @@ func _try_start_feed() -> bool:
 		if distance < best_distance and _feed_reachable(enemy):
 			nearest = enemy
 			best_distance = distance
+	return nearest
+
+
+func _try_start_feed() -> bool:
+	if _attack_time >= 0:
+		return false
+	var nearest := nearby_blood()
 	if nearest == null or not nearest.begin_drain():
 		return false
 	_feed_target = nearest

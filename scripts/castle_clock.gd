@@ -23,6 +23,12 @@ func _process(delta: float) -> void:
 	light_changed.emit(night)
 
 
+func seconds_left() -> int:
+	if _phase != target_night:
+		return 0
+	return ceili(_remaining)
+
+
 func toggle() -> void:
 	target_night = 1.0 - target_night
 	_remaining = HOLD_SECONDS

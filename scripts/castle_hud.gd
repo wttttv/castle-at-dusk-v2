@@ -1,6 +1,7 @@
 extends CanvasLayer
 
 const UI := preload("res://scripts/castle_ui.gd")
+const Trim := preload("res://scripts/hud_trim.gd")
 const Player := preload("res://scripts/player.gd")
 
 var _player: Player
@@ -12,6 +13,12 @@ var _location := ""
 var _notice := ""
 var _notice_time := 0.0
 var _touch := false
+var _trim := Trim.new()
+var _last_second := -1
+var _blood := -1
+var _ready_to_feed := false
+var _skill: Label
+var _skill_time := 0.0
 
 @onready var time_of_day: Label = $Time/Label
 @onready var finish: PanelContainer = $Finish
@@ -28,6 +35,7 @@ func _ready() -> void:
 	_boss_bar = ProgressBar.new()
 	_boss_bar.position = Vector2(260, 34)
 	_boss_bar.show_percentage = false
+	_boss_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_boss_bar.add_theme_stylebox_override("background", health_bar.get_theme_stylebox("background"))
 	_boss_bar.add_theme_stylebox_override("fill", health_bar.get_theme_stylebox("fill"))
 	_boss_bar.size = Vector2(248, 24)
@@ -35,15 +43,29 @@ func _ready() -> void:
 	_boss_bar.hide()
 	add_child(_boss_bar)
 	_chapter = UI.label(self, Vector2(214, 11), 340, 15, UI.IVORY)
-	_progress = UI.label(self, Vector2(17, 33), 190, 11)
+	_progress = UI.label(self, Vector2(48, 30), 145, 11)
 	_progress.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-	_hint = UI.label(self, Vector2(104, 49), 560, 14)
-	var hint_box := UI.plaque()
-	hint_box.border_width_left = 0
-	hint_box.border_width_right = 0
-	hint_box.border_width_top = 0
-	hint_box.set_content_margin_all(4)
+	_hint = UI.label(self, Vector2(104, 51), 0, 14)
+	var hint_box := UI.frame(UI.SLOT, 8, 4)
+	hint_box.content_margin_left = 16
+	hint_box.content_margin_right = 16
 	_hint.add_theme_stylebox_override("normal", hint_box)
+	_skill = UI.label(self, Vector2(231, 340), 306, 13, UI.IVORY)
+	_skill.add_theme_stylebox_override("normal", hint_box)
+	_skill.hide()
+	var clock_box := UI.frame(UI.SLOT, 9, 3)
+	clock_box.content_margin_left = 32
+	clock_box.content_margin_right = 9
+	$Time.add_theme_stylebox_override("panel", clock_box)
+	$PauseButton.icon = preload("res://assets/game/dusk/ui_pause.png")
+	UI.button($PauseButton, false)
+	$PauseButton.custom_minimum_size = Vector2(34, 34)
+	$PauseButton.add_theme_font_size_override("font_size", 16)
+	$PauseButton.pressed.connect($Pause._open)
+	for slot in $Abilities.get_children():
+		slot.add_theme_stylebox_override("panel", UI.frame(UI.SLOT, 9, 0))
+	add_child(_trim)
+	move_child(_trim, 0)
 	finish.add_theme_stylebox_override("panel", UI.frame())
 	UI.button($Finish/Copy/Restart)
 	$Finish/Copy/Restart.pressed.connect(get_parent().new_game)
@@ -54,8 +76,9 @@ func _ready() -> void:
 func _input_mode(touch: bool) -> void:
 	_touch = touch
 	$Abilities.visible = not touch
-	$Time.offset_right = -74 if touch else -18
-	$Time.offset_left = -183 if touch else -127
+	$PauseButton.visible = not touch
+	$Time.offset_right = -70 if touch else -55
+	$Time.offset_left = $Time.offset_right - 128
 	$Pause/Shade/Center/Card/Copy/Controls.visible = not touch
 
 
@@ -80,6 +103,10 @@ func _update_clock(night: float) -> void:
 		time_of_day.text = "НОЧЬ"
 	else:
 		time_of_day.text = "СУМЕРКИ"
+	var left := CastleClock.seconds_left()
+	if left > 0:
+		time_of_day.text += "  %d с" % left
+	$Time.queue_redraw()
 	time_of_day.modulate = Color("#f6d49f").lerp(Color("#afc7ff"), night)
 
 
@@ -100,7 +127,7 @@ func show_finish() -> void:
 Капель   %d     ·     Смертей   %d" % [level.kills, level.parries, _player.blood_drinks, level.deaths]
 	list.move_child(detail, 3)
 	UI.action(list, "Menu", "В главное меню", level.main_menu)
-	for control in [_chapter, _boss_bar, _hint, _progress, $Top, $Time, $Abilities]:
+	for control in [_chapter, _boss_bar, _hint, _progress, _trim, _skill, $Top, $Time, $Abilities, $PauseButton]:
 		control.hide()
 	finish.show()
 	$Finish/Copy/Restart.grab_focus()
@@ -121,19 +148,35 @@ func update_health(current: int, maximum: int) -> void:
 func track_player(player: Player) -> void:
 	_player = player
 	player.health_delta.connect(_health_effect)
-	player.blood_empowered.connect(func(): notify("Алое сердце   ·   кровь теперь лечит на 5 HP больше", 4))
-	player.dash_ability_unlocked.connect(func(): notify("Рывок открыт! Проходите сквозь врагов и лечитесь.", 4))
+	player.parried.connect(_parry_effect)
+	player.blood_empowered.connect(func(): _skill_tip("Алое сердце   ·   лечение кровью +5 HP", 3.4))
+	player.dash_ability_unlocked.connect(func():
+		var key := "Две стрелки" if _touch else "Shift"
+		_skill_tip(key + "   ·   рывок сквозь врага даёт HP", 3.4)
+	)
 	blood_bar.max_value = Player.BLOOD_TO_UNLOCK_DASH
 	feed_icon.pivot_offset = feed_icon.size * 0.5
 	_process(0.0)
 
 
 func _health_effect(amount: int) -> void:
-	var point := _player.get_global_transform_with_canvas().origin - Vector2(50, 93)
-	var item := UI.label(self, point, 92, 15, Color("ff7583") if amount < 0 else Color("96f7bf"))
-	item.text = "%+d HP" % amount
+	_trim.flash()
+	_float_text("%+d HP" % amount, Color("ff7583") if amount < 0 else Color("96f7bf"))
+
+
+func _parry_effect() -> void:
+	_float_text("Парирование", Color("8cfcff"))
+
+
+func _float_text(message: String, tint: Color) -> void:
+	var point := _player.get_global_transform_with_canvas().origin - Vector2(68, 93)
+	point.x = clampf(point.x, 8, 624)
+	point.y = maxf(90, point.y)
+	var item := UI.label(self, point, 136, 15, tint)
+	item.text = message
 	var fx := item.create_tween().set_parallel()
-	fx.tween_property(item, "position:y", point.y - 27, 0.65)
+	if CastleSave.settings.motion:
+		fx.tween_property(item, "position:y", maxf(81, point.y - 27), 0.65)
 	fx.tween_property(item, "modulate:a", 0.0, 0.35).set_delay(0.3)
 	fx.chain().tween_callback(item.queue_free)
 
@@ -187,28 +230,68 @@ func _guidance() -> String:
 	return ""
 
 
+func _skill_tip(message: String, seconds: float) -> void:
+	# Leave the top ribbon free for the active trap or duel.
+	if seconds < 2 and (_skill_time > 0 or not CastleSave.settings.hints):
+		return
+	_skill.text = message
+	_skill_time = seconds
+	_skill.show()
+
+
+func _physics_process(_delta: float) -> void:
+	if not is_instance_valid(_player) or finish.visible:
+		return
+	_ready_to_feed = _player.nearby_blood() != null
+	if Input.is_action_just_pressed(&"dash") and not _player.dash_unlocked():
+		_skill_tip("Для рывка нужно 6 капель крови", 1.4)
+	if Input.is_action_just_pressed(&"feed") and _player._feed_time < 0 and _player._feeding_buffer <= 0:
+		if _player.feed_cooldown_remaining > 0:
+			_skill_tip("Кровь   ·   ещё %.1f с" % _player.feed_cooldown_remaining, 0.8)
+		elif not _player.is_on_floor() or _player.crouching:
+			_skill_tip("Встаньте на землю рядом с врагом", 1.2)
+		elif not _ready_to_feed:
+			_skill_tip("Подойдите к врагу с каплей", 1.2)
+
+
 func _process(delta: float) -> void:
 	if not is_instance_valid(_player) or finish.visible:
 		return
 	_notice_time = maxf(0, _notice_time - delta)
-	_hint.text = _guidance()
-	_hint.visible = not _hint.text.is_empty()
+	_skill_time = maxf(0, _skill_time - delta)
+	_skill.visible = _skill_time > 0
+	var guidance := _guidance()
+	if guidance != _hint.text:
+		_hint.text = guidance
+		_hint.reset_size()
+		_hint.position.x = floorf((get_viewport().get_visible_rect().size.x - _hint.size.x) * 0.5)
+	_hint.visible = not guidance.is_empty()
+	if $Time.visible and _last_second != CastleClock.seconds_left():
+		_last_second = CastleClock.seconds_left()
+		_update_clock(CastleClock.night)
 	attack_icon.value = _player.attack_readiness()
 	feed_icon.value = 1.0 - _player.feed_cooldown_remaining / Player.FEED_COOLDOWN
 	var unlocked := _player.dash_unlocked()
-	if _player.blood_drinks >= Player.BLOOD_TO_EMPOWER:
-		_progress.text = "Алое сердце   ·   +5 HP за кровь"
-	elif unlocked:
-		_progress.text = "Алое сердце    %d / %d" % [_player.blood_drinks, Player.BLOOD_TO_EMPOWER]
-	else:
-		_progress.text = "Рывок    %d / %d капель" % [_player.blood_drinks, Player.BLOOD_TO_UNLOCK_DASH]
-	blood_bar.max_value = Player.BLOOD_TO_EMPOWER if unlocked else Player.BLOOD_TO_UNLOCK_DASH
-	blood_bar.value = _player.blood_drinks
+	if _player.blood_drinks != _blood:
+		_blood = _player.blood_drinks
+		if _blood >= Player.BLOOD_TO_EMPOWER:
+			_progress.text = "Кровь   ·   +5 HP"
+		elif unlocked:
+			_progress.text = "Сердце   %d / %d" % [_blood, Player.BLOOD_TO_EMPOWER]
+		else:
+			_progress.text = "Рывок   %d / %d" % [_blood, Player.BLOOD_TO_UNLOCK_DASH]
+		blood_bar.max_value = Player.BLOOD_TO_EMPOWER if unlocked else Player.BLOOD_TO_UNLOCK_DASH
+		blood_bar.value = _blood
+		blood_bar.queue_redraw()
 	dash_icon.value = _player.dash_readiness()
 	dash_slot.modulate = Color.WHITE if unlocked else Color(0.78, 0.74, 0.81, 0.8)
-	$Abilities/Dash/Key.text = "Shift" if unlocked else "%d / 6" % _player.blood_drinks
+	var key := "Shift" if unlocked else "%d / 6" % _player.blood_drinks
+	$Abilities/Dash/Key.text = "%.1f с" % _player.dash_cooldown_remaining if _player.dash_cooldown_remaining > 0 else key
 	$Abilities/Feed/Key.text = "%.1f с" % _player.feed_cooldown_remaining if _player.feed_cooldown_remaining > 0 else "ПКМ / L"
 	var pulse_scale := 1.0
 	for enemy in get_tree().get_nodes_in_group(&"enemies"):
+		if not enemy.is_visible_in_tree() or enemy.blood_pulse_scale <= 1:
+			continue
 		pulse_scale = maxf(pulse_scale, enemy.blood_pulse_scale)
-	feed_icon.scale = Vector2.ONE * pulse_scale
+	feed_icon.scale = Vector2.ONE * (pulse_scale if CastleSave.settings.motion else 1.0)
+	$Abilities/Feed.modulate = Color(1.6, 1.28, 1.2) if _ready_to_feed else Color.WHITE

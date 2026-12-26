@@ -30,7 +30,7 @@ func hint() -> String:
 	if not guard_up:
 		return "Щит выбит   ·   бейте мечом"
 	if _state == State.ATTACK and _elapsed < _strike_time:
-		return "Парирование   ·   ударьте перед взмахом"
+		return "Парирование   ·   ударьте, когда ромб сожмётся"
 	return "Парируйте или бейте по щиту   ·   прочность %d/3" % studs
 
 

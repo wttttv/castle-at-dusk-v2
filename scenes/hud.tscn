@@ -2,10 +2,10 @@
 
 [ext_resource type="Script" path="res://scripts/touch_controls.gd" id="touch"]
 [ext_resource type="Script" path="res://scripts/castle_hud.gd" id="1"]
-[ext_resource type="Texture2D" path="res://assets/game/ui/blood_drop.png" id="2_blood"]
-[ext_resource type="Texture2D" path="res://assets/game/ui/sword_attack.png" id="3_sword"]
+[ext_resource type="Texture2D" path="res://assets/game/dusk/ui_drop.png" id="2_blood"]
+[ext_resource type="Texture2D" path="res://assets/game/dusk/ui_sword.png" id="3_sword"]
 [ext_resource type="Script" path="res://scripts/pause_overlay.gd" id="4_pause"]
-[ext_resource type="Texture2D" path="res://assets/game/ui/blood_dash.png" id="5_dash"]
+[ext_resource type="Texture2D" path="res://assets/game/dusk/ui_dash.png" id="5_dash"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBox_panel"]
 content_margin_left = 13.0
@@ -29,9 +29,9 @@ border_width_bottom = 1
 border_color = Color(0.49, 0.36, 0.27, 1)
 
 [sub_resource type="StyleBoxFlat" id="StyleBox_health_fill"]
-bg_color = Color(0.62, 0.19, 0.27, 1)
+bg_color = Color(0.81, 0.15, 0.28, 1)
 border_width_top = 1
-border_color = Color(0.83, 0.36, 0.43, 1)
+border_color = Color(1.0, 0.46, 0.47, 1)
 
 [sub_resource type="StyleBoxFlat" id="StyleBox_ability"]
 bg_color = Color(0.043, 0.058, 0.080, 0.92)
@@ -64,18 +64,18 @@ layer = 8
 script = ExtResource("1")
 
 [node name="Top" type="VBoxContainer" parent="."]
-offset_left = 18.0
-offset_top = 11.0
+offset_left = 48.0
+offset_top = 8.0
 mouse_filter = 2
 theme_override_constants/separation = 0
 
 [node name="Health" type="HBoxContainer" parent="Top"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 8
+theme_override_constants/separation = 6
 
 [node name="Bar" type="ProgressBar" parent="Top/Health"]
-custom_minimum_size = Vector2(108, 9)
+custom_minimum_size = Vector2(96, 11)
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
@@ -93,7 +93,7 @@ theme_override_font_sizes/font_size = 12
 text = "100 / 100"
 
 [node name="Blood" type="ProgressBar" parent="Top"]
-custom_minimum_size = Vector2(108, 4)
+custom_minimum_size = Vector2(96, 4)
 layout_mode = 2
 size_flags_horizontal = 0
 mouse_filter = 2
@@ -107,7 +107,8 @@ anchor_left = 1.0
 anchor_right = 1.0
 offset_left = -127.0
 offset_right = -18.0
-offset_top = 15.0
+offset_top = 10.0
+offset_bottom = 42.0
 grow_horizontal = 0
 mouse_filter = 2
 theme_override_styles/panel = SubResource("StyleBox_panel")
@@ -117,14 +118,24 @@ layout_mode = 2
 horizontal_alignment = 1
 theme_override_font_sizes/font_size = 13
 
+[node name="PauseButton" type="Button" parent="."]
+offset_left = 720.0
+offset_top = 9.0
+offset_right = 757.0
+offset_bottom = 43.0
+tooltip_text = "Пауза  ·  Esc"
+focus_mode = 0
+action_mode = 0
+icon_alignment = 1
+
 [node name="Abilities" type="HBoxContainer" parent="."]
 anchor_left = 0.5
 anchor_top = 1.0
 anchor_right = 0.5
 anchor_bottom = 1.0
-offset_left = -77.0
-offset_top = -55.0
-offset_right = 77.0
+offset_left = -89.0
+offset_top = -58.0
+offset_right = 89.0
 offset_bottom = -13.0
 grow_horizontal = 2
 grow_vertical = 0
@@ -132,7 +143,7 @@ mouse_filter = 2
 theme_override_constants/separation = 8
 
 [node name="Attack" type="Panel" parent="Abilities"]
-custom_minimum_size = Vector2(46, 42)
+custom_minimum_size = Vector2(54, 45)
 layout_mode = 2
 mouse_filter = 2
 theme_override_styles/panel = SubResource("StyleBox_ability")
@@ -140,9 +151,9 @@ theme_override_styles/panel = SubResource("StyleBox_ability")
 [node name="Icon" type="TextureProgressBar" parent="Abilities/Attack"]
 layout_mode = 0
 texture_filter = 1
-offset_left = 11.0
+offset_left = 15.0
 offset_top = 5.0
-offset_right = 35.0
+offset_right = 39.0
 offset_bottom = 29.0
 mouse_filter = 2
 max_value = 1.0
@@ -156,17 +167,17 @@ tint_under = Color(0.35, 0.36, 0.42, 1)
 
 [node name="Key" type="Label" parent="Abilities/Attack"]
 layout_mode = 0
-offset_left = 3.0
-offset_top = 26.0
-offset_right = 43.0
-offset_bottom = 40.0
+offset_left = 4.0
+offset_top = 27.0
+offset_right = 50.0
+offset_bottom = 41.0
 mouse_filter = 2
 text = "ЛКМ / K"
 label_settings = SubResource("LabelSettings_ability_key")
 horizontal_alignment = 1
 
 [node name="Feed" type="Panel" parent="Abilities"]
-custom_minimum_size = Vector2(46, 42)
+custom_minimum_size = Vector2(54, 45)
 layout_mode = 2
 mouse_filter = 2
 theme_override_styles/panel = SubResource("StyleBox_ability")
@@ -174,9 +185,9 @@ theme_override_styles/panel = SubResource("StyleBox_ability")
 [node name="Icon" type="TextureProgressBar" parent="Abilities/Feed"]
 layout_mode = 0
 texture_filter = 1
-offset_left = 14.0
+offset_left = 15.0
 offset_top = 5.0
-offset_right = 32.0
+offset_right = 39.0
 offset_bottom = 29.0
 mouse_filter = 2
 max_value = 1.0
@@ -190,17 +201,17 @@ tint_under = Color(0.35, 0.36, 0.42, 1)
 
 [node name="Key" type="Label" parent="Abilities/Feed"]
 layout_mode = 0
-offset_left = 3.0
-offset_top = 26.0
-offset_right = 43.0
-offset_bottom = 40.0
+offset_left = 4.0
+offset_top = 27.0
+offset_right = 50.0
+offset_bottom = 41.0
 mouse_filter = 2
 text = "ПКМ / L"
 label_settings = SubResource("LabelSettings_ability_key")
 horizontal_alignment = 1
 
 [node name="Dash" type="Panel" parent="Abilities"]
-custom_minimum_size = Vector2(46, 42)
+custom_minimum_size = Vector2(54, 45)
 layout_mode = 2
 mouse_filter = 2
 theme_override_styles/panel = SubResource("StyleBox_ability")
@@ -208,9 +219,9 @@ theme_override_styles/panel = SubResource("StyleBox_ability")
 [node name="Icon" type="TextureProgressBar" parent="Abilities/Dash"]
 layout_mode = 0
 texture_filter = 1
-offset_left = 11.0
+offset_left = 15.0
 offset_top = 5.0
-offset_right = 35.0
+offset_right = 39.0
 offset_bottom = 29.0
 mouse_filter = 2
 max_value = 1.0
@@ -223,10 +234,10 @@ tint_under = Color(0.35, 0.36, 0.42, 1)
 
 [node name="Key" type="Label" parent="Abilities/Dash"]
 layout_mode = 0
-offset_left = 3.0
-offset_top = 26.0
-offset_right = 43.0
-offset_bottom = 40.0
+offset_left = 4.0
+offset_top = 27.0
+offset_right = 50.0
+offset_bottom = 41.0
 mouse_filter = 2
 text = "Shift"
 label_settings = SubResource("LabelSettings_ability_key")

@@ -6,7 +6,7 @@ const Player := preload("res://scripts/player.gd")
 const Sound := preload("res://scripts/castle_audio.gd")
 const HitReaction := preload("res://scripts/hit_reaction.gd")
 const Ward := preload("res://scripts/magic_ward.gd")
-const BLOOD_DROP := preload("res://assets/game/ui/blood_drop.png")
+const BLOOD_DROP := preload("res://assets/game/dusk/ui_drop.png")
 const TERRAIN_MASK := 1
 const GRAVITY := 1320.0
 const ALERT_REACH := 206.0
@@ -270,14 +270,23 @@ func _draw() -> void:
 		draw_rect(Rect2(-16, top + 1, width, 3), Color("cc4354"))
 		draw_rect(Rect2(-16, top + 1, width, 1), Color("fa8c73"))
 	if is_drainable():
-		var size := BLOOD_DROP.get_size() * blood_pulse_scale
+		var size := Vector2(17, 17) * blood_pulse_scale
 		draw_texture_rect(BLOOD_DROP, Rect2(Vector2(0, top - 10) - size * 0.5, size), false)
 	if casting and not spellcaster:
 		var t := _elapsed / _strike_time
 		var point := Vector2(_facing * (23 if armored else 31), -42 if armored else -31)
-		var flare := Color("ffdc83") if t < 0.62 else Color("fffbed")
+		# The shrinking diamond leads into the actual guard interval. A cyan
+		# cross also changes shape so timing never depends on colour alone.
+		var until := _strike_time - _elapsed
+		var ready := until <= Player.PARRY_WINDOW
+		var flare := Color("83ffff") if ready else Color("ffdc83")
+		if until <= 0.29:
+			var r := 4 + roundi(14 * maxf(0, until - Player.PARRY_WINDOW) / (0.29 - Player.PARRY_WINDOW))
+			for side in [-1, 1]:
+				for other in [-1, 1]:
+					draw_line(point + Vector2(side * r, 0), point + Vector2(0, r * other), Color("9af8ff"), 2)
 		draw_texture_rect(preload("res://assets/game/dusk/halo.png"), Rect2(point - Vector2(32, 32),
-			Vector2(64, 64)), false, Color(1.0, 0.35, 0.10, 0.55 + t * 0.45))
+			Vector2(64, 64)), false, Color("49eafaed") if ready else Color(1.0, 0.35, 0.10, 0.55 + t * 0.45))
 		var radius := 3 + roundi(t * 7)
 		draw_rect(Rect2(point - Vector2(1, radius), Vector2(2, 2 * radius)), flare)
 		draw_rect(Rect2(point - Vector2(radius, 1), Vector2(2 * radius, 2)), flare)

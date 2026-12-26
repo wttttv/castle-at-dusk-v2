@@ -203,3 +203,13 @@ ruby(diadem,72,37,11)
 diamond(diadem,72,7,4,6,honey)
 diamond(diadem,72,6,2,4,white)
 diadem.save('ui_crown')
+
+// Pause is a sprite so the glyph cannot be lost in a browser's fallback font.
+const pause = new Pixels(18,18)
+for (const x of [3,11]) {
+  pause.rect(x-1,2,6,15,bronze)
+  pause.rect(x,2,4,13,gold)
+  pause.rect(x,2,2,12,white)
+  pause.rect(x+1,2,3,2,honey)
+}
+pause.save('ui_pause')

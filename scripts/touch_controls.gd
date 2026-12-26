@@ -34,31 +34,12 @@ const SIGNS := {
 		".wyygggyyw.", "gygg.y.ggyg", "gg..gyg..gg", "....gyg....",
 		".....g.....", "..ggggggg..", "..yyyyyyy..",
 	],
-	&"attack": [
-		"........www", ".......wwws", "......wwwss", ".....wwwss.",
-		".y..wwwss..", ".ggwwwss...", "..ggwss....", "...grg.....",
-		"..g.gg.....", ".g...gy....", "yg.........",
-	],
-	&"feed": [
-		".....p.....", "....pr.....", "....prr....", "...prrrr...",
-		"..pprrrrr..", "..pwrrrrv..", ".pwwrrrrrv.", ".pwrrrrrrv.",
-		"..prrrrrv..", "..vprrrrv..", "....vvv....",
-	],
-	&"dash": [
-		".p....p....", "..pr...pr..", "..ppr..ppr.", "...ppr..ppr",
-		"r..pwrr.pwr", "pppwwprpwpr", "r..prrr.prr", "...prr..prr",
-		"..prr..prr.", "..rr...rr..", ".r....r....",
-	],
 	&"locked": [
 		"....ggg....", "...gyyyg...", "..gy...yg..", "..gy...yg..",
 		"..gy...yg..", ".yyyyyyyyy.", ".gyyygyyyg.", ".gyyg.gyyg.",
 		".gyyy.yyyg.", ".gyyyyyyyg.", "..ggggggg..",
 	],
-	&"pause": [
-		"...........", ".yyy...yyy.", ".ywg...ywg.", ".ywg...ywg.",
-		".ywg...ywg.", ".ywg...ywg.", ".ywg...ywg.", ".ywg...ywg.",
-		".ywg...ywg.", ".ggg...ggg.", "...........",
-	],
+
 }
 
 static var _prefer_touch := DisplayServer.is_touchscreen_available()
@@ -68,6 +49,7 @@ var _signs: Dictionary[StringName, Texture2D] = {}
 var _meters: Dictionary[StringName, int] = {}
 var _locked := true
 var _pulse := 0
+var _bite := false
 @onready var _surface := Node2D.new()
 var _emulate_mouse := false
 var _base_limit := -1
@@ -213,8 +195,9 @@ func _process(_delta: float) -> void:
 		_locked = locked
 		_surface.queue_redraw()
 	var pulse := roundi((_hud.feed_icon.scale.x - 1.0) * 24)
-	if _pulse != pulse:
+	if _pulse != pulse or _bite != _hud._ready_to_feed:
 		_pulse = pulse
+		_bite = _hud._ready_to_feed
 		_surface.queue_redraw()
 	for action: StringName in ABILITIES:
 		var bar: TextureProgressBar = _hud.get(action + "_icon")
@@ -232,6 +215,10 @@ func _radius(action: StringName) -> int:
 
 
 func _build_signs() -> void:
+	_signs[&"pause"] = preload("res://assets/game/dusk/ui_pause.png")
+	_signs[&"attack"] = preload("res://assets/game/dusk/ui_sword.png")
+	_signs[&"feed"] = preload("res://assets/game/dusk/ui_drop.png")
+	_signs[&"dash"] = preload("res://assets/game/dusk/ui_dash.png")
 	for action: StringName in SIGNS:
 		var image := Image.create_empty(11, 11, false, Image.FORMAT_RGBA8)
 		for y in range(11):
@@ -256,6 +243,9 @@ func _paint() -> void:
 		var amount: int = _meters.get(action, 32)
 		var edge := LIGHT if held else Color("ad8054")
 		var face := Color("642337ea") if held else Color("11101cc0")
+		if action == &"feed" and _bite:
+			face = Color("811b3df0")
+			edge = Color("ffe6ad")
 		_plate(centre, radius, face, edge.darkened(0.35) if locked else edge)
 		var size := 22 if action == &"pause" else 33
 		if action == &"feed":
