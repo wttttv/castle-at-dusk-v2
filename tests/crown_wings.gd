@@ -71,10 +71,15 @@ func _run() -> void:
 		var pilot := Pilot.new()
 		var hit := false
 		var echo := false
+		var moves := {}
 		for tick in 2800:
 			await physics_frame
 			if stage != current_scene or not is_instance_valid(guard) or not guard.active:
 				break
+			var cell: Vector2i = guard.get_node("Sprite").frame_coords
+			if not _expect(cell.y == i + 3 * guard.move and cell.x in range(8), "Wind-up and release match the active stage"):
+				return
+			moves[guard.move] = true
 			if guard.move == Keeper.Move.AIM and guard._echo:
 				echo = true
 			if hero.health < hero.max_health:
@@ -83,6 +88,8 @@ func _run() -> void:
 		pilot.release()
 		if not _expect(not hit and is_instance_valid(guard) and guard.health == 0
 				and stage.crown_count() == i + 1 and stage.kills == 1, "Each attack is avoidable and awards one shard"):
+			return
+		if not _expect(moves.size() == 4, "Distinct idle, charge, release and movement poses"):
 			return
 		if not _expect(echo == (i == 2), "The second dive is telegraphed on low health"):
 			return

@@ -152,110 +152,151 @@ for(let i=0;i<6;i++) {
 plume.save('feathers')
 
 // Three fragments of a broken crown — thorn, brass and feather.
-const keepers=new Pixels(8*144,3*144)
-for(let realm=0;realm<3;realm++)for(let i=0;i<8;i++){
+// Row groups match REST, AIM, RELEASE and MIGRATE in CrownGuardian.
+// Each cel is drawn from joints and separate petals, gears and wing bones.
+const keepers=new Pixels(8*144,12*144)
+for(let pose=0;pose<4;pose++)for(let realm=0;realm<3;realm++)for(let i=0;i<8;i++){
   const p=new Pixels(144,144)
-  const t=i*PI/4, swing=round(sin(t)*4)
-  const eye=(x,y,r,d,base)=>{
-    p.oval(x,y,r+3,r+4,coal)
-    p.oval(x,y,r+1,r+1,base[3])
-    p.oval(x,y,r,r,base[5])
-    p.oval(x,y,r-3,r-1,base[6])
-    kite(p,x+swing*.5,y,3,r-1,coal)
+  const t=i*PI/4, u=i/7, bend=sin(u*PI)
+  const ready=pose===1?u*u*(3-2*u):0
+  const bloom=pose===2?[.55,1,.95,.8,.67,.4,.19,0][i]:0
+  const travel=pose===3?bend:0
+  const blink=pose===3?round(8*travel):0
+  const swing=round(sin(t)*(pose===0?4:2))
+  const eye=(x,y,r,pal)=>{
+    const h=max(3,r-blink), itch=pose===1?0:swing
+    const light=pose===1||pose===2
+    p.oval(x,y,r+3,h+4,coal)
+    p.oval(x,y,r+1,h+1,pal[3])
+    p.oval(x,y,r,h,light?gold:pal[5])
+    p.oval(x,y,r-3,h-1,light?pal[5]:pal[6])
+    kite(p,x+itch*.5,y,light?2:3,h-1,coal)
     p.dot(x+1,y-3,white)
-    p.rect(x-6,y-5,3,3,white)
+    p.rect(x-6,y-Math.min(5,h-1),3,3,white)
   }
+  let top
   if(realm===0) {
-    // Looping roots and a many-layered rose with a single eye.
+    // Fold to a bud before the roots strike, then burrow under the tiles.
+    const sink=round(124*travel*travel)
+    const y=77+swing+round(17*ready-6*bloom)+sink
     for(let n=0;n<11;n++){
-      const root=8+rng(1)+n*12
+      const root=8+n*12
       const points=[[root,142],[root+10*sin(n+2),136],[root+13*sin(n),123],
-        [72+24*cos(n+t),110],[72,83+swing]]
+        [72+24*cos(n+t),min(140,y+33)],[72,y+6]]
       p.path(points,coal,9);p.path(points,teal[3],6);p.path(points,teal[4],2)
       if(n%2) {
-        const [x,y]=points[2]
-        p.poly([[x,y],[x-11,y-20],[x+5,y-11]],teal[4])
-        p.line(x,y,x-9,y-17,teal[5])
+        const [x,v]=points[2]
+        p.poly([[x,v],[x-11,v-20],[x+5,v-11]],teal[4])
+        p.line(x,v,x-9,v-17,teal[5])
       }
     }
-    const y=77+swing
+    for(const s of [-1,1]){
+      const arm=[[72+s*25,138],[72+s*53,122],[72+s*62,103-35*ready],
+        [72+s*(50+10*bloom),88-41*ready+12*travel]]
+      p.path(arm,coal,8);p.path(arm,teal[3],5);p.path(arm,teal[5],1)
+      const [x,v]=arm[3]
+      p.poly([[x-s*4,v+5],[x+s*3,v+4],[x-s*9,v-14-20*ready]],teal[4])
+      p.line(x+s,v+2,x-s*8,v-13-20*ready,ready>.55?gold:teal[5])
+    }
     for(let j=0;j<7;j++){
-      const a=j*PI*2/7+.05*sin(t)
-      const v=(d,b=0)=>rad(72,y,d,a+b)
+      const a=j*PI*2/7+.05*sin(t)+.25*ready
+      const v=(d,b=0)=>rad(72,y,d*(1+.17*bloom-.16*ready),a+b)
       p.poly([v(14,-.24),v(36,-.31),v(54),v(38,.33),v(16,.40)],coal)
       p.poly([v(20,-.26),v(36,-.24),v(52),v(38,.28),v(17,.2)],teal[3])
       p.path([v(17),v(36,-.1),v(50)],teal[5],2)
     }
     for(let n=0;n<2;n++)for(let j=0;j<8;j++){
-      const a=j*PI/4+(n?0.33:0)+.07*sin(t)
-      const d=(n?28:40)+3*sin(t+j)
+      const a=j*PI/4+(n?0.33:0)+.07*sin(t)+(n?-.36:.24)*ready
+      const d=(n?28:40)+3*sin(t+j)+10*bloom-9*ready
       const v=(dist,b=0)=>rad(72,y,dist*d,a+b)
       p.poly([v(.2),v(.76,-.54),v(1,-.2),v(.93),v(1,.23),v(.77,.52)],ruby[1])
       p.poly([v(.32),v(.74,-.45),v(.94,-.21),v(.87),v(.95,.22),v(.71,.44)],ruby[3])
       p.path([v(.46),v(.71,-.34),v(.94,-.21),v(.87),v(.95,.22)],ruby[4],3)
-      p.path([v(.9,-.24),v(.87),v(.93,.18)],ruby[5])
+      p.path([v(.9,-.24),v(.87),v(.93,.18)],bloom>.5?gold:ruby[5])
       p.line(...v(.41,-.09),...v(.70,-.06),ruby[1],2)
     }
-    eye(72,y,12,i,ruby)
+    eye(72,y,12,ruby)
+    top=max(28,min(130,y-42+round(8*ready-5*bloom)))
   } else if(realm===1) {
-    const y=83+swing
-    gear(p,72,y,51,24,i*PI/96,metal,true)
+    // Wind the clock with articulated hands. The inner and outer gears counter-rotate.
+    const y=83+swing-round(7*ready)
+    const spin=i*PI/96+.48*ready+1.6*travel
+    gear(p,72,y,51,24,spin,metal,true)
     for(const s of [-1,1]){
-      const ax=72+s*49,ay=y+18+s*swing
-      const arm=[[72+s*33,y-8],[ax,y+1],[ax+s*9,ay],[ax,ay+12]]
-      p.path(arm,coal,16);p.path(arm,metal[3],11);p.path(arm,metal[5],3)
-      gear(p,ax,y-1,16,12,-i*PI/48,metal)
+      const lift=pose===2?.62+.30*sin(t*s):ready+.32*travel
+      const x=72+s*47,v=y-1
+      const a=(1.61-lift*2.85)
+      const ax=x+round(16*s*cos(a)),ay=v+round(24*sin(a))
+      const palm=[ax-round(14*s*sin(lift*PI)),ay+round(8-16*lift)]
+      const arm=[[72+s*33,y-8],[x,v],[ax,ay],palm]
+      p.path(arm,coal,15);p.path(arm,metal[3],11);p.path(arm,metal[5],3)
+      gear(p,x,v,16,12,-2*spin,metal)
+      p.oval(ax,ay,6,6,coal);p.oval(ax,ay,4,4,metal[4]);p.oval(ax,ay,2,2,gold)
       for(let j=-1;j<2;j++){
-        const point=[ax+j*7,ay+11]
-        p.line(...point,point[0]-s*4,ay+27,coal,6)
-        p.line(...point,point[0]-s*4,ay+26,metal[4],3)
-        p.line(...point,point[0]-s*4,ay+26,gold)
+        const finger=a+0.38+j*.43
+        const local=(r,angle)=>[palm[0]+s*r*cos(angle),palm[1]+r*sin(angle)]
+        const claw=[palm,local(10,finger),local(17,finger+.19)]
+        p.path(claw,coal,6);p.path(claw,metal[4],4);p.path(claw,lift>.7?white:gold,2)
       }
     }
     p.oval(72,y,22,22,iron);p.oval(72,y,19,19,metal[4])
     p.oval(72,y,17,17,coal)
-    eye(72,y,11,i,moon)
-    p.path([[72,134],[72,126],[72,y+23]],metal[4],4)
-    kite(p,72,y+41,9,13,metal[5]);kite(p,72,y+41,5,9,moon[5])
+    eye(72,y,11,moon)
+    const pendulum=rad(72,y,41,PI/2+sin(t)*.24)
+    p.line(72,y+21,...pendulum,metal[4],4)
+    kite(p,...pendulum,9,13,metal[5]);kite(p,...pendulum,5,9,moon[5])
+    top=max(28,32+swing-round(5*ready))
   } else {
-    // Mantled raven with a skull mask and individually hinged pinions.
-    const y=82+swing
+    // Broad flight, a high brace, folded wings on the dive, flared landing.
+    const dive=pose===2?[0,.25,.58,.9,1,1,.4,0][i]:0
+    const spread=pose===3?sin(2*t):sin(t)
+    const y=82+swing+round(10*dive-4*ready)
+    const fold=1-.59*dive
+    const bow=round(14*spread-21*ready-18*dive)
     for(const s of [-1,1]){
-      const bend=round(14*sin(t))
       const q=(x,v)=>[72+s*x,y+v]
-      for(let j=0;j<9;j++){
-        const root=q(16+j*1.6,-7-j*2)
-        const tip=q(24+j*5.2,46-j*8+bend)
-        const elbow=q(34+j*2,-24+bend)
-        p.poly([root,q(11,28),tip,elbow],coal)
-        p.poly([root,q(15,24),[tip[0]-s*3,tip[1]-3],elbow],moon[j%2?1:2])
-        p.line(...q(20+j*3,-15+bend*.7),...tip,moon[3],2)
-        p.line(...elbow,...q(35+j*2,-19+bend),moon[5])
+      const wing=(x,v)=>q(x*fold,v)
+      for(let j=8;j>=0;j--){
+        const root=wing(16+j*1.6,-7-j*2)
+        const tip=wing(24+j*5.2,42-j*8+bow-dive*(37-j*2))
+        const elbow=wing(34+j*2,-24+bow)
+        const barb=wing(24+j*4.5,36-j*7+bow-dive*(34-j*2))
+        p.poly([root,wing(11,28),tip,elbow],coal)
+        p.poly([root,wing(15,24),[tip[0]-s*3,tip[1]-3],elbow],moon[j%2?1:2])
+        p.line(...barb,...tip,moon[3],2)
+        p.line(...elbow,...wing(35+j*2,-19+bow),moon[5])
+        p.path([wing(23+j*2,-12+bow),barb,[tip[0]-s*2,tip[1]-3]],moon[3])
       }
-      p.path([q(6,0),q(26,-29+bend),q(50,-28+bend),q(66,-17+bend)],moon[1],10)
-      p.path([q(6,-3),q(26,-32+bend),q(50,-32+bend),q(65,-21+bend)],moon[4],2)
+      p.path([q(6,0),wing(26,-29+bow),wing(50,-28+bow),wing(66,-17+bow)],moon[1],10)
+      p.path([q(6,-3),wing(26,-32+bow),wing(50,-32+bow),wing(65,-21+bow)],moon[4],2)
+      for(let j=0;j<5;j++)p.line(...wing(29+j*5,-28+bow),...wing(27+j*6,-20+bow),moon[3],2)
       p.poly([q(4,4),q(25,41),q(8,33),q(9,53),q(0,29)],moon[1])
-      for(let j=0;j<3;j++)p.line(...q(8+j*4,40),...q(5+j*4,52),amber,2)
+      for(let j=0;j<3;j++){
+        const x=8+j*4+10*dive,v=41-9*ready
+        const talon=[q(8+j*3,30),q(x,v),q(x-3,v+9),q(x-6,v+11)]
+        p.path(talon,coal,5);p.path(talon,amber,2);p.dot(...talon[3],gold)
+      }
     }
     p.oval(72,y+8,23,29,coal)
     p.oval(72,y,19,25,moon[2])
     for(let j=0;j<4;j++)p.path([[53+j*2,y+7+j*5],[72,y+17+j*5],[91-j*2,y+7+j*5]],moon[3],3)
-    p.poly([[50,y-21],[72,y-34],[94,y-21],[86,y+1],[72,y+14],[58,y+1]],moon[5])
-    p.poly([[72,y-33],[94,y-21],[86,y+1],[72,y+14]],moon[4])
+    const m=y+round(7*dive)
+    p.poly([[50,m-21],[72,m-34],[94,m-21],[86,m+1],[72,m+14],[58,m+1]],moon[5])
+    p.poly([[72,m-33],[94,m-21],[86,m+1],[72,m+14]],moon[4])
     for(let s of [-1,1]){
-      p.line(72+s*6,y-9,72+s*18,y-16,coal,8)
-      p.line(72+s*7,y-9,72+s*14,y-13,red,3)
-      p.dot(72+s*9,y-11,gold)
+      p.line(72+s*6,m-9,72+s*18,m-16,coal,8)
+      p.line(72+s*7,m-9,72+s*14,m-13,red,3+round(2*ready))
+      p.dot(72+s*9,m-11,gold)
     }
-    p.poly([[64,y-4],[72,y-12],[80,y-4],[72,y+15]],coal)
-    p.poly([[66,y-4],[72,y-10],[78,y-4],[72,y+12]],bronze)
-    p.line(72,y-9,72,y+10,amber,2)
+    p.poly([[64,m-4],[72,m-12],[80,m-4],[72,m+15]],coal)
+    p.poly([[66,m-4],[72,m-10],[78,m-4],[72,m+12]],bronze)
+    p.line(72,m-9,72,m+10,amber,2)
+    top=m-34
   }
-  const top=(realm===0?35:realm===1?32:48)+swing
   const crown=[[52,top-16],[65,top-9],[72,top-24],[79,top-9],[92,top-16],[87,top+2],[57,top+2]]
   p.poly(crown,wood);p.path(crown,coal,5);p.path(crown,amber,3);p.path(crown,gold)
   p.rect(56,top-4,33,5,bronze);p.rect(56,top-3,33,1,gold)
   kite(p,72,top-6,5,8,amber);kite(p,72,top-6,3,5,red);p.dot(71,top-7,white)
-  keepers.blit(p,i*144,realm*144)
+  keepers.blit(p,i*144,(realm+pose*3)*144)
 }
 keepers.save('wardens')
