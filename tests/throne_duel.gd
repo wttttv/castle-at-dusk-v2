@@ -1,6 +1,6 @@
 extends SceneTree
 
-const Pilot := preload("res://tests/duel_driver.gd")
+const Pilot := preload("res://tests/support/duel_driver.gd")
 const Regent := Pilot.Boss
 const Magic := Pilot.Magic
 const Player := Pilot.Player

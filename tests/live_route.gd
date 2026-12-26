@@ -3,12 +3,12 @@ extends SceneTree
 # Automated traversal, with all enemies, collisions, daylight and retries enabled.
 # Use the same platform takeoff points as the separate geometry tests.
 const Wings := preload("res://tests/wing_routes.gd")
-const WingPilot := preload("res://tests/wing_driver.gd")
+const WingPilot := preload("res://tests/support/wing_driver.gd")
 const Route := preload("res://tests/playthrough.gd")
-const DuelPilot := preload("res://tests/duel_driver.gd")
+const DuelPilot := preload("res://tests/support/duel_driver.gd")
 const ACTIONS := [&"attack", &"feed", &"jump", &"move_right", &"move_left", &"crouch"]
 
-var _seal_pilot := preload("res://tests/seal_driver.gd").new()
+var _seal_pilot := preload("res://tests/support/seal_driver.gd").new()
 var _swift := "--swift" in OS.get_cmdline_user_args()
 var _release_jump := -1
 var _frame := 0

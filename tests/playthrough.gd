@@ -1,7 +1,7 @@
 extends SceneTree
 
 const Wings := preload("res://tests/wing_routes.gd")
-const WingPilot := preload("res://tests/wing_driver.gd")
+const WingPilot := preload("res://tests/support/wing_driver.gd")
 const ROUTE := [1, 2, 12, 6, 7, 3, 13, 8, 9, 4, 14, 10, 11, 5]
 const BASEMENT := "res://scenes/levels/01_basement.tscn"
 const JUMPS := {

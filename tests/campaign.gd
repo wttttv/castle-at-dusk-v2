@@ -1,7 +1,7 @@
 extends SceneTree
 
 const Player := preload("res://scripts/player.gd")
-const Pilot := preload("res://tests/seal_driver.gd")
+const Pilot := preload("res://tests/support/seal_driver.gd")
 const Wings := preload("res://tests/wing_routes.gd")
 
 

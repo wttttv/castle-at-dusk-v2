@@ -1,6 +1,6 @@
 extends SceneTree
 
-const Pilot := preload("res://tests/wing_driver.gd")
+const Pilot := preload("res://tests/support/wing_driver.gd")
 const Keeper := preload("res://scripts/crown_guardian.gd")
 const LOCATIONS := ["12_thorn_garden", "13_star_clock", "14_raven_eyrie"]
 
