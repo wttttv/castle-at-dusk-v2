@@ -16,6 +16,10 @@ func is_bracing() -> bool:
 	return _elapsed < BRACE_TIME
 
 
+func recoil_frame() -> int:
+	return clampi(roundi(_elapsed * 7.0 / BRACE_TIME), 0, 7)
+
+
 func draw_pose(sprite: Sprite2D, anchor: Vector2, delta: float) -> void:
 	if _elapsed >= DURATION and sprite.rotation == 0.0:
 		sprite.position = anchor

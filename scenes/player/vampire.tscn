@@ -30,10 +30,10 @@ position = Vector2(0, -19)
 shape = SubResource("Capsule_player")
 
 [node name="Sprite" type="Sprite2D" parent="."]
-position = Vector2(0, -40)
+position = Vector2(0, -48)
 texture = ExtResource("2_vampire")
 hframes = 8
-vframes = 12
+vframes = 19
 
 [node name="Strike" type="ShapeCast2D" parent="."]
 position = Vector2(29, -22)

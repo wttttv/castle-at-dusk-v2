@@ -54,7 +54,14 @@ const ATTACK_BUFFER := 0.14
 const FIRST_STRIKE_FRAME := 3
 const LAST_STRIKE_FRAME := 5
 const ATTACK_REACH := 29.0
-const BRACE_FRAME := 24
+# Each attack row has the same contact columns, regardless of footwork.
+const BRACE_FRAME := 97
+const LAND_TIME := 0.116
+const LAND_FRAME := 96
+const AIR_CUT := 104
+const STEP_CUT := 120
+const SALUTE_FRAME := 136
+const BATS := preload("res://assets/game/dusk/nightflight.png")
 const HURT_FRAME := 32
 const DEFEAT_FPS := 13.0
 const FRAMES := {
@@ -115,6 +122,8 @@ var _hit_reaction := HitReaction.new()
 var _defeat_time := 0.0
 var _fall_invulnerability := 0.0
 var _fall_reappear := 0.0
+var _landing := 0.0
+var _motion := true
 var crouching := false
 
 @onready var _body: CollisionShape2D = $CollisionShape2D
@@ -139,9 +148,17 @@ func _ready() -> void:
 	# The standing capsule is also used by DashStrike.
 	_low_shape.height = CROUCH_HEIGHT
 	get_node("/root/CastleSave").settings_changed.connect(_apply_settings)
+	_apply_settings()
 
 
 func _apply_settings() -> void:
+	_motion = get_node("/root/CastleSave").settings.motion
+	_dash_particles.visible = _motion
+	_reappear_particles.visible = _motion
+	if not _motion:
+		_dash_particles.emitting = false
+		_reappear_particles.emitting = false
+	queue_redraw()
 	if not _audio.effects:
 		_feed_sound.stop()
 
@@ -157,6 +174,7 @@ func _physics_process(delta: float) -> void:
 	if is_finite(_throne_x):
 		_coronation(delta)
 		return
+	_landing = maxf(0, _landing - delta)
 	_hit_grace = maxf(0.0, _hit_grace - delta)
 	_vault_time = maxf(0, _vault_time - delta)
 	_guard_time = maxf(0.0, _guard_time - delta)
@@ -233,14 +251,14 @@ func _physics_process(delta: float) -> void:
 	else:
 		_step_distance = 0.0
 	if not was_grounded and is_on_floor() and fall_speed >= 150.0:
+		_landing = LAND_TIME
 		Flash.burst(self, Vector2.ZERO, Color("b9a789"), true)
 		_audio.play_at(global_position, Sound.LANDING, -20.0)
 
 	if _attack_time >= 0.0:
 		var frame_index := floori(_attack_time * ATTACK_FPS)
 		if frame_index < FRAMES["attack"].size():
-			var swing := "riposte" if _return_swing else "attack"
-			_show_frame(FRAMES[swing][frame_index], delta)
+			_show_frame(_swing_frame(frame_index), delta)
 			if frame_index >= FIRST_STRIKE_FRAME and frame_index <= LAST_STRIKE_FRAME:
 				if not _swing_played:
 					_swing_played = true
@@ -253,6 +271,15 @@ func _physics_process(delta: float) -> void:
 		_chain_window = ATTACK_RECOVERY + 0.34
 		_animation = ""
 	_animate(delta)
+
+
+func _swing_frame(index: int) -> int:
+	var second := 8 if _return_swing else 0
+	if not is_on_floor():
+		return AIR_CUT + second + index
+	if absf(get_position_delta().x) > 0.7:
+		return STEP_CUT + second + index
+	return FRAMES["riposte" if _return_swing else "attack"][index]
 
 
 func _update_crouch() -> void:
@@ -349,7 +376,7 @@ func _try_start_dash(axis: float) -> bool:
 	_vault_time = 0.0
 	_step_distance = 0.0
 	_dash_particles.direction = Vector2(-_facing, 0)
-	_dash_particles.emitting = true
+	_dash_particles.emitting = _motion
 	_audio.play_at(global_position, Sound.DASH, -16.0)
 	return true
 
@@ -447,7 +474,8 @@ func recover_from_fall() -> void:
 	_fall_invulnerability = FALL_INVULNERABILITY
 	_fall_reappear = FALL_REAPPEAR_DURATION
 	_phase_through_enemies()
-	_reappear_particles.restart()
+	if _motion:
+		_reappear_particles.restart()
 	_show_frame(BRACE_FRAME, 0.0)
 
 
@@ -527,6 +555,7 @@ func take_damage(amount: int, direction := 0.0) -> void:
 			_end_dash()
 		health_delta.emit(remaining - health)
 		health = remaining
+		_animation = ""
 		_hit_reaction.begin(direction if not is_zero_approx(direction) else float(-_facing))
 		_audio.play_at(global_position, Sound.VAMPIRE_HIT, -17.0)
 		health_changed.emit(health, max_health)
@@ -595,6 +624,7 @@ func _try_start_feed() -> bool:
 	if nearest == null or not nearest.begin_drain():
 		return false
 	_feed_target = nearest
+	_animation = ""
 	_feed_time = 0.0
 	velocity = Vector2.ZERO
 	_attack_buffer = 0.0
@@ -655,6 +685,8 @@ func _end_feed() -> void:
 func _draw() -> void:
 	if _on_ground and health > 0:
 		Flash.shadow(self, 15)
+	if not _motion:
+		return
 	if _dash_time >= 0.0:
 		_draw_dash_trail()
 	if not is_instance_valid(_feed_target):
@@ -672,14 +704,17 @@ func _draw() -> void:
 
 
 func _draw_dash_trail() -> void:
-	var cell_size := sprite.texture.get_size() / Vector2(sprite.hframes, sprite.vframes)
-	var source := Rect2(Vector2(sprite.frame_coords) * cell_size, cell_size)
-	var silhouette := Rect2(sprite.offset - cell_size * 0.5, cell_size)
-	var trail_scale := Vector2(_facing * sprite.scale.x, sprite.scale.y)
-	for index in [2, 1]:
-		draw_set_transform(sprite.position - Vector2(_facing * index * 19, 0), 0.0, trail_scale)
-		draw_texture_rect_region(sprite.texture, silhouette, source, Color(1.0, 0.45, 0.68, 0.33 / index))
-	draw_set_transform(Vector2.ZERO)
+	# Bats spread behind the leading edge, keeping the hit point in view.
+	var phase := clampf(_dash_time / DASH_DURATION, 0, 1)
+	var interval := sin(phase * PI)
+	for i in 4:
+		var frame := posmod(floori(phase * 8) + 2 * i, 8)
+		var dx := 15 + phase * (33 + 12 * i)
+		var dy := -27 + (i * 13 - 21) * interval - 9 * phase
+		var point := Vector2(-_facing * dx, dy).round()
+		draw_line(point, point - Vector2(_facing * (9 + i * 4), 0), Color("e32347", interval * 0.52), 2)
+		draw_texture_rect_region(BATS, Rect2(point - Vector2(13, 10), Vector2(26, 20)),
+			Rect2(frame * 26, 0, 26, 20), Color(1.3, 1, 1, interval))
 
 
 func _animate_defeat(delta: float) -> void:
@@ -733,7 +768,17 @@ func _animate(delta: float) -> void:
 		index = clampi(4 + floori(velocity.y / 115.0), 0, 3)
 	elif state == "fall":
 		index = mini(3, floori(velocity.y / 115.0))
-	var frame: int = HURT_FRAME if _hit_reaction.is_bracing() and not crouching else frames[index]
+	var frame: int = frames[index]
+	if state == "idle" and _motion:
+		var wait := fposmod(_animation_time, 8.0)
+		if wait >= 5 and wait < 7:
+			frame = SALUTE_FRAME + floori((wait - 5) * 8)
+	# Landing is a visual beat only. Input, jumps and new hits win immediately.
+	if not crouching and is_on_floor() and _landing > 0:
+		var step := mini(3, floori(4 * (1.0 - _landing / LAND_TIME)))
+		frame = LAND_FRAME + step + (4 if state == "run" else 0)
+	if _hit_reaction.is_bracing() and not crouching:
+		frame = HURT_FRAME + _hit_reaction.recoil_frame()
 	_show_frame(frame, delta)
 
 
@@ -741,10 +786,11 @@ func _show_frame(frame: int, delta: float) -> void:
 	sprite.flip_h = _facing < 0
 	sprite.frame = frame
 	_hit_reaction.draw_pose(sprite, Vector2(_facing * _sprite_anchor.x, _sprite_anchor.y), delta)
-	var forming := _fall_reappear / FALL_REAPPEAR_DURATION
+	var forming := _fall_reappear / FALL_REAPPEAR_DURATION if _motion else 0.0
 	sprite.scale = _sprite_scale * Vector2(1.0 - forming * 0.3, 1.0 + forming * 0.15)
 	var grace := maxf(_fall_invulnerability, _hit_grace)
-	sprite.self_modulate.a = 0.65 + 0.35 * absf(cos(grace * TAU * 4.0)) if grace > 0 else 1.0
+	var fade := 0.65 + 0.35 * absf(cos(grace * TAU * 4.0)) if _motion else 0.84
+	sprite.self_modulate.a = fade if grace > 0 else 1.0
 
 
 func is_striking() -> bool:

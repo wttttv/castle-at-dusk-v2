@@ -1,11 +1,10 @@
 // Character sheets, 128 × 80 per pose. Coordinates below are relative to the soles.
 // The back foot, weapon hand and cape tip have their own tracks, including during recoil.
-import { Pixels, mix, random } from './pixels.mjs'
+import { Pixels, random } from './pixels.mjs'
 const { round, max, min, abs, sin, cos, PI, floor } = Math
-const ink = '100c20', boot='272037', edge='473353'
+const ink = '100c20', edge='473353'
 const bronze='935042', gold='ed9a50', light='ffe3a2', white='fff9da'
 const silver=['24203b','3f3657','736789','beb6cc','fff4ea']
-const scarlet=['320e2c','68112f','ae143c','eb2947','ff7960']
 const jade=['111a32','19334c','215365','41848a','7ad0be']
 const lapis=['170f34','362151','603880','a65db0','ffa4bd']
 const steel=['14162f','2b2c4a','54587b','868db0','c9d5ed']
@@ -14,7 +13,6 @@ const ivory=['261e3e','4d3e61','84768d','c4b8b2','fff5cc']
 const saffron=['371630','772538','b34a37','e68238','ffe087']
 const specs={
   captain: {coat:saffron, armor:ivory, cloak:saffron, hip:25, torso:21, size:10, trail:37, hue:'ffc051'},
-  vampire: {coat:scarlet, armor:silver, cloak:scarlet, hip:22, torso:17, size:6, trail:34, hue:'ff596a'},
   knight: {coat:leather, armor:steel, cloak:jade, hip:24, torso:20, size:9, trail:30, hue:'ffa750'},
   huntress: {coat:jade, armor:leather, cloak:jade, hip:20, torso:15, size:5, trail:25, hue:'ffcd6a'},
   magus: {coat:lapis, armor:lapis, cloak:lapis, hip:19, torso:16, size:6, trail:25, hue:'8af7ff'}
@@ -72,19 +70,12 @@ function pose(kind,act,n) {
       }
     }
   }
-  if(act==='dash'){
-    fore=[2,-3,8,-12];rear=[-18,-4,-8,-10]; by=-17; sx=8;sy=-27
-    wind=1.7; hand=[15,-19];off=[-9,-22];angle=-.05
+  if(act==='kneel'){
+    bx=-3; by=-13; sx=3; sy=-26+bounce; wind=.52; bend=1
+    rear=[-13,0,-3,-4]; fore=[10,0,9,-10]
+    hand=[-8,sy+9];off=[8,sy+12];angle=.16
   }
-  if(act==='crouch' || act==='kneel'){
-    bx=-3;by=-10; sx=7;sy=-18+bounce; wind=.52
-    const a=act==='kneel'?0:sin(n*PI/4)
-    rear=[-13-5*a,0,-3,-4]; fore=[10+6*a,0,9+4*a,-10]
-    hand=[8,sy+9]; off=[12,sy+7]; angle=.08; bend=1
-    if(act==='kneel'){ by=-13;sx=3;sy=-26+bounce;hand=[-8,sy+9];off=[8,sy+12];angle=.16 }
-  }
-  if(act==='attack' || act==='riposte'){
-    const up=act==='riposte'
+  if(act==='attack'){
     const contact=heavy?4:3
     const lean=heavy?[-2,-4,-3,2,9,10,7,3]:[-2,-4,1,9,10,8,6,2]
     bx=round(lean[n]*.44);by+=n>=contact?4:2;sx=lean[n]; sy=by-torso+abs(sx)*.43
@@ -98,31 +89,12 @@ function pose(kind,act,n) {
       sx=2;sy=-torso-hip+bounce
       hand=[13,sy+7];off=[n<3?10:21,sy+4]
     } else {
-      const path=heavy?
-        [[3,5,-1.06],[-7,-1,-2.36],[-6,-2,-2.45],[8,-1,-1.23],[20,10,-.04],[18,16,.22],[14,17,.4],[10,17,.66]]:
-        up?[[1,14,.62],[-5,12,2.77],[7,19,.49],[20,9,-.08],[18,2,-.63],[12,0,-1.12],[8,3,-.88],[6,12,.18]]:
-        [[6,6,-1.26],[-6,-1,-2.66],[7,-2,-1.25],[19,9,-.06],[18,14,.24],[13,16,.38],[10,17,.52],[7,16,.66]]
+      const path=[[3,5,-1.06],[-7,-1,-2.36],[-6,-2,-2.45],[8,-1,-1.23],
+        [20,10,-.04],[18,16,.22],[14,17,.4],[10,17,.66]]
       const [x,y,a]=path[n]; hand=[x,sy+y]; angle=a
-      if(n>=contact-1 && n<=contact+1) sweep=up?-1:1
+      if(n>=contact-1 && n<=contact+1) sweep=1
       if(heavy) off=[hand[0]-4,hand[1]+3]
     }
-  }
-  if(act==='feed'){
-    sx=[5,8,9,8,6,4,0,-2][n];sy+=2
-    hand=[-6,sy+16];angle=2.62;off=[sx+14,sy+4+bounce]
-    fore=[10,0,10,-10]
-    wind=.56
-  }
-  if(act==='coronation' || act==='reign'){
-    // Both feet remain on the dais. Lift the blade, settle the shoulders and
-    // hold the final pose, leaving room above the hair for the three gems.
-    const t=act==='reign'?1:(1-cos(n*PI/7))*.5
-    sx=1-round(3*t);sy-=round(t)
-    fore=[8,0,9,-10];rear=[-10,0,-6,-10]
-    hand=[6+round(t*9+4*sin(PI*t)),sy+round(16-17*t)]
-    angle=.66-t*1.95
-    off=[7,sy+11]
-    wind=.12+.4*t
   }
   if(act==='hurt' || act==='death'){
     const a=act==='death'?min(1,n/3):1-n/7
@@ -139,7 +111,7 @@ function pose(kind,act,n) {
 function paint(kind,act,n){
   const art=new Pixels(128,80)
   const {coat,armor,cloak,trail,size:w,hue}=specs[kind]
-  const hero=kind==='vampire', captain=kind==='captain', heavy=kind==='knight'||captain, spear=kind==='huntress', robe=kind==='magus'
+  const captain=kind==='captain', heavy=kind==='knight'||captain, spear=kind==='huntress', robe=kind==='magus'
   const {bx,by,sx,sy,fore,rear,hand,off,angle,wind,bend,sweep}=pose(kind,act,n)
   const dot=(x,y,c)=>art.dot(64+x,79+y,c)
   const rect=(x,y,w,h,c)=>art.rect(64+x,79+y,w,h,c)
@@ -222,36 +194,6 @@ function paint(kind,act,n){
   line(bx-w,by,bx-w-5,by+10,coat[3])
   // Gorget and faces. A separate silhouette and dominant colour for each role.
   const X=sx+2+2*bend,Y=sy-7+2*bend
-  if(hero){
-    poly([[sx-9,sy-7],[sx+3,sy],[sx+10,sy-4],[sx+5,sy+6],[sx-3,sy+5]],scarlet[2])
-    line(sx-10,sy-7,sx-1,sy-2,scarlet[4])
-    oval(X-2,Y-1,7,7,ink)
-    poly([[X-3,Y-5],[X+5,Y-4],[X+6,Y+1],[X+4,Y+5],[X+1,Y+6],[X-4,Y+1]],'ca7880')
-    poly([[X,Y-4],[X+5,Y-3],[X+5,Y+1],[X+6,Y+2],[X+4,Y+5],[X+2,Y+4]],'ffe3ce')
-    rect(X+3,Y+1,2,2,white)
-    rect(X+2,Y-1,4,1,ink);dot(X+4,Y,'ff1328')
-    rect(X+3,Y+3,2,1,'7f233c');dot(X+4,Y+4,'fffafa')
-    poly([[X-4,Y+4],[X-2,Y-1],[X,Y-4],[X+2,Y-2],[X+5,Y-5],[X+2,Y-8],[X-5,Y-8],[X-10,Y-3],[X-13,Y+3],[X-6,Y+2],[X-10,Y+6]],ink)
-    path([[X-9,Y-3],[X-5,Y-7],[X+1,Y-7],[X+4,Y-5]],silver[2])
-    path([[X-6,Y-3],[X-3,Y-5],[X,Y-5],[X+2,Y-3]],silver[3])
-    path([[X-5,Y],[X-9,Y+1],[X-13-wind*3,Y+4+bend]],edge)
-    line(X-3,Y-1,X,Y+2,'d28b8f');dot(X-1,Y+3,light)
-    dot(X+3,Y-2,white)
-    if(act==='reign'||(act==='coronation'&&n>=1)){
-      const x=X-2, y=Y-5-(act==='reign'?0:round((7-n)**2*.36))
-      const spikes=[[x-8,y-6],[x-3,y-3],[x,y-9],[x+3,y-3],[x+8,y-6],[x+6,y],[x-6,y],[x-8,y-6]]
-      poly(spikes,bronze);path(spikes,ink,3);path(spikes,gold)
-      line(x-6,y-1,x+6,y-1,light)
-      for (const [k,c] of [[-5,'fa6e9a'],[0,'ffbc44'],[5,'71ffff']]){
-        oval(x+k,y-2,1,k===0?2:1,c)
-        dot(x+k,y-3,white)
-      }
-      if(act==='reign'&&n<3) {
-        const d=1+(n===1?2:0)
-        line(x-d,y-9,x+d,y-9,white);line(x,y-9-d,x,y-9+d,white)
-      }
-    }
-  }
   if(heavy){
     const a=sin(wave)
     poly([[X,Y-7],[X-7,Y-14],[X-15,Y-14+a],[X-25,Y-7+a*2],[X-18,Y-8+a],[X-24,Y-4],[X-7,Y-10],[X,Y-3]],cloak[2])
@@ -321,23 +263,15 @@ function paint(kind,act,n){
     rect(px-1,py-1,3,3,gold)
   }
   rect(sx+1,sy+2,4,4,bronze);rect(sx+2,sy+2,2,3,light)
-  dot(sx+3,sy+3,hero?scarlet[3]:hue)
-  if(act==='feed'){
-    const [u,v]=off
-    for(let i=0;i<5;i++){
-      const a=i*PI*.4+wave
-      line(u+cos(a)*4,v+sin(a)*4,u+cos(a)*6,v+sin(a)*6,scarlet[3])
-    }
-    oval(u,v,3,3,'ff224f');oval(u,v,1,2,light)
-  }
+  dot(sx+3,sy+3,hue)
   const [u,v]=hand
   const at=(d,h=0)=>[u+cos(angle)*d-sin(angle)*h,v+sin(angle)*d+cos(angle)*h]
-  if(hero||heavy){
-    const len=heavy?38:33
-    const width=heavy?3:2
+  if(heavy){
+    const len=38
+    const width=3
     if(sweep) {
-      const t=heavy?n-4:n-3
-      for(const [amount,offset,color] of [[1.34,-5,hero?'d9296735':'ff841837'],[1.18,-2,hero?'ff426882':'ff9735ab'],[1.01,0,hero?'ffedeeec':'fff6d8ec'],[.71,2,'ffd38695']]){
+      const t=n-4
+      for(const [amount,offset,color] of [[1.34,-5,'ff841837'],[1.18,-2,'ff9735ab'],[1.01,0,'fff6d8ec'],[.71,2,'ffd38695']]){
         const curve=[]
         for(let i=0;i<22;i++){
           const a=angle-sweep*amount*(1-i/21)
@@ -352,8 +286,8 @@ function paint(kind,act,n){
       }
     }
     line(...at(-6),...at(len-3),ink,2*width+1)
-    poly([at(4,-width),at(len-6,-width+1),at(len),at(len-5,width-1),at(4,width)],heavy?gold:'ddddec')
-    line(...at(5,1),...at(len-5,1),heavy?bronze:silver[2])
+    poly([at(4,-width),at(len-6,-width+1),at(len),at(len-5,width-1),at(4,width)],gold)
+    line(...at(5,1),...at(len-5,1),bronze)
     line(...at(5,-width+1),...at(len),white)
     line(...at(3,-width-3),...at(3,width+3),bronze,3)
     line(...at(3,-width-3),...at(3,width+3),light)
@@ -395,8 +329,7 @@ function paint(kind,act,n){
 // Columns follow the same eight-beat clock. Rows 0–5 are common to all actors.
 for(const kind of Object.keys(specs)){
   const rows=['idle','run','attack','jump','hurt','death']
-  if(kind==='vampire') rows.push('crouch','dash','feed','riposte','coronation','reign')
-  else if(kind!=='magus') rows.push('slam','kneel')
+  if(kind!=='magus') rows.push('slam','kneel')
   const sheet=new Pixels(8*128,80*rows.length)
   rows.forEach((act,row)=>{
     for(let i=0;i<8;i++){
