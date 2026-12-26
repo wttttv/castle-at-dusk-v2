@@ -18,7 +18,7 @@ func _initialize() -> void:
 
 func _run() -> void:
 	var book := root.get_node("CastleSave")
-	root.get_node("CastleClock").set_process(false)
+	root.get_node("CastleClock").process_mode = Node.PROCESS_MODE_DISABLED
 	for chapter in APPROACHES:
 		change_scene_to_file(book.level_path(chapter))
 		await scene_changed

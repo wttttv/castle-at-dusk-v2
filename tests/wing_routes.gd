@@ -28,7 +28,7 @@ func _initialize() -> void:
 
 
 func _run() -> void:
-	root.get_node("CastleClock").set_process(false)
+	root.get_node("CastleClock").process_mode = Node.PROCESS_MODE_DISABLED
 	var routes := AREAS.keys()
 	routes.append(9) # One more pass over both balconies of the chapel.
 	for i in routes.size():

@@ -15,7 +15,7 @@ func _initialize() -> void:
 
 func _run() -> void:
 	# Keep the HP cap constant while we count exactly which attacks land.
-	root.get_node("CastleClock").set_process(false)
+	root.get_node("CastleClock").process_mode = Node.PROCESS_MODE_DISABLED
 	for reflect in [false, true]:
 		if not await _duel(reflect):
 			return

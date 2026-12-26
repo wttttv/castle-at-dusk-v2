@@ -10,7 +10,6 @@ func _initialize() -> void:
 
 
 func _run() -> void:
-	var clock := root.get_node("CastleClock")
 	if not _expect(change_scene_to_file(BASEMENT) == OK, "Load the basement"):
 		return
 	await scene_changed
@@ -85,12 +84,12 @@ func _run() -> void:
 	if not _expect(hunter.health == 24 and not hunter.is_being_drained() and icon.value > first_fill,
 		"The cooldown blocks a second drain and the icon fills as the cooldown elapses"):
 		return
-	clock.toggle()
+	current_scene.elapsed = 42.0
 	await _frames(130)
 	if not _expect(player.max_health == Player.MAX_HEALTH and player.health == healed_health,
 		"The change to night has no effect in the basement"):
 		return
-	clock.toggle()
+	current_scene.elapsed = 86.0
 	await _frames(130)
 	if not _expect(player.max_health == Player.MAX_HEALTH and player.health == healed_health,
 		"Daylight also has no effect in the basement"):
@@ -128,13 +127,13 @@ func _run() -> void:
 	if not _expect(knight.health == 0 and player.health == day_healed and health_bar.value == day_healed,
 		"The ability can be used again and heals less in daylight"):
 		return
-	clock.toggle()
+	current_scene.elapsed = 130.0
 	await _frames(130)
 	if not _expect(player.max_health == Player.MAX_HEALTH and health_bar.max_value == Player.MAX_HEALTH
 		and player.health == day_healed, "Night restores the limit without awarding HP"):
 		return
 	player.health = 94
-	clock.toggle()
+	current_scene.elapsed = 174.0
 	await _frames(130)
 	if not _expect(player.health == Player.DAY_MAX_HEALTH and health_bar.value == Player.DAY_MAX_HEALTH
 		and health_bar.max_value == Player.DAY_MAX_HEALTH, "Dawn caps existing HP at 85 and updates the bar"):

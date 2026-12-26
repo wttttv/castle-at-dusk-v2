@@ -10,7 +10,7 @@ func _initialize() -> void:
 
 
 func _run() -> void:
-	root.get_node("CastleClock").set_process(false)
+	root.get_node("CastleClock").process_mode = Node.PROCESS_MODE_DISABLED
 	for i in LOCATIONS.size():
 		if change_scene_to_file("res://scenes/levels/%s.tscn" % LOCATIONS[i]) != OK:
 			_expect(false, "Scene missing")

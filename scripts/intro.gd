@@ -9,7 +9,6 @@ var _busy := false
 
 func _ready() -> void:
 	oversampling_with_scale = OVERSAMPLING_WITH_SCALE_ENABLED
-	CastleClock.set_process(false)
 	UI.button($Start)
 	UI.button($Options, false)
 	$Options.icon = GEAR
@@ -102,10 +101,6 @@ func _ask_new() -> void:
 	_dialog($New).confirm("Вернуться в подвал?", "Текущий поход будет заменён новым.", "Начать заново", _start_game.bind(true))
 
 
-func _exit_tree() -> void:
-	CastleClock.set_process(true)
-
-
 func _start_game(fresh := false) -> void:
 	if _busy:
 		return
@@ -115,8 +110,6 @@ func _start_game(fresh := false) -> void:
 		result = CastleSave.resume_run()
 	else:
 		result = get_tree().change_scene_to_file(CastleSave.level_path(1))
-		if result == OK:
-			CastleClock.reset_to(0)
 	if result != OK:
 		_busy = false
 		$Help.text = "Не удалось открыть главу"

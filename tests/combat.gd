@@ -12,7 +12,7 @@ func _initialize() -> void:
 
 func _run() -> void:
 	var clock := root.get_node("CastleClock")
-	clock.set_process(false)
+	clock.process_mode = Node.PROCESS_MODE_DISABLED
 	clock.set("night", 1.0)
 	if not await _check_player_input():
 		return

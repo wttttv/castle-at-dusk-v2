@@ -10,7 +10,7 @@ func _initialize() -> void:
 
 
 func _run() -> void:
-	root.get_node("CastleClock").set_process(false) # Keep the HP cap fixed for exact damage assertions.
+	root.get_node("CastleClock").process_mode = Node.PROCESS_MODE_DISABLED # Keep the HP cap fixed for exact damage assertions.
 	change_scene_to_file("res://scenes/levels/01_basement.tscn")
 	await scene_changed
 	var hero: Player = current_scene.get_node("Vampire")

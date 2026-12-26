@@ -52,6 +52,7 @@ var _show_daylight_hint := false
 
 
 func _ready() -> void:
+	CastleClock.sync(elapsed)
 	add_child(Atmosphere.new())
 	player.health = _entry_health if _entry_health > 0 else starting_health
 	player.feed_cooldown_remaining = _entry_feed_cooldown
@@ -143,6 +144,7 @@ func _physics_process(delta: float) -> void:
 	if _changing_scene or finished:
 		return
 	elapsed += delta
+	CastleClock.sync(elapsed)
 	if player.position.y > world_size.y + 132.0:
 		player.recover_from_fall()
 	if not _beacon or player.health <= 0:
@@ -340,6 +342,4 @@ func _change_level(path: String, source: String) -> Error:
 	var result := get_tree().change_scene_to_node(level)
 	if result != OK:
 		level.free()
-	elif source == "new_game":
-		CastleClock.reset_to(0)
 	return result

@@ -148,8 +148,6 @@ func resume_run() -> Error:
 	var result := get_tree().change_scene_to_node(level)
 	if result != OK:
 		level.free()
-	else:
-		get_node("/root/CastleClock").reset_to(run.elapsed)
 	return result
 
 

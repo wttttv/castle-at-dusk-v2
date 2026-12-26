@@ -160,7 +160,7 @@ func _check_windows(level: Node, clock: Node) -> bool:
 	await _key(KEY_T)
 	if not _check(clock.get("target_night") == initial, "T does not switch time on floors with windows"):
 		return false
-	clock.set("_remaining", 0.05)
+	current_scene.elapsed = 41.95 if initial == 0 else 85.95
 	await _frames(132)
 	var night := float(clock.get("night"))
 	var blend: float = sky.material.get_shader_parameter("night")
