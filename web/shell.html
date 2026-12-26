@@ -54,6 +54,17 @@
   <script src="$GODOT_URL"></script>
   <script>
     (() => {
+      // A checkpoint is a single small JSON value. Commit it before the next
+      // frame so reloading straight from a pause cannot lose the new checkpoint.
+      const slot = 'castle-at-dusk.dusk.v1'
+      window.castleSlot = {
+        read() {
+          try { return localStorage.getItem(slot) || '' } catch { return null }
+        },
+        write(text) {
+          try { localStorage.setItem(slot, text); return true } catch { return false }
+        }
+      }
       const meter = document.querySelector('#status-progress')
       const notice = document.querySelector('#notice')
       const canvas = document.querySelector('#canvas')

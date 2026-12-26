@@ -27,6 +27,7 @@ var run := {}
 var best_seconds := 0
 var persistent := false
 var _path := ""
+var _web_slot: JavaScriptObject
 
 
 func _ready() -> void:
@@ -34,6 +35,8 @@ func _ready() -> void:
 	if DisplayServer.get_name() != "headless":
 		_path = SAVE_PATH
 		persistent = OS.is_userfs_persistent()
+		if OS.has_feature("web"):
+			_web_slot = JavaScriptBridge.get_interface("window").castleSlot
 		restore()
 
 
@@ -45,13 +48,23 @@ func restore() -> void:
 	run.clear()
 	settings = DEFAULTS.duplicate()
 	best_seconds = 0
-	if _path.is_empty() or not FileAccess.file_exists(_path):
-		return
-	var file := FileAccess.open(_path, FileAccess.READ)
-	if not file or file.get_length() > 4096:
-		return
+	# A fresh browser slot can still have an older user:// save to migrate.
+	var serialized := ""
+	if _web_slot != null:
+		var contents = _web_slot.read()
+		if contents is String:
+			serialized = contents
+		else:
+			_web_slot = null
+	if serialized.is_empty():
+		if _path.is_empty() or not FileAccess.file_exists(_path):
+			return
+		var file := FileAccess.open(_path, FileAccess.READ)
+		if not file or file.get_length() > 4096:
+			return
+		serialized = file.get_as_text()
 	var json := JSON.new()
-	if json.parse(file.get_as_text()) != OK or not json.data is Dictionary:
+	if serialized.length() > 4096 or json.parse(serialized) != OK or not json.data is Dictionary:
 		return
 	var data: Dictionary = json.data
 	var version = data.get("version")
@@ -158,14 +171,20 @@ func resume_run() -> Error:
 func _store() -> void:
 	if _path.is_empty():
 		return
+	var serialized := JSON.stringify({"version": VERSION, "run": run, "settings": settings, "best": best_seconds})
+	if _web_slot != null:
+		persistent = _web_slot.write(serialized)
+		return
 	var pending := _path + ".tmp"
 	var file := FileAccess.open(pending, FileAccess.WRITE)
 	if not file:
 		persistent = false
 		return
-	file.store_string(JSON.stringify({"version": VERSION, "run": run, "settings": settings, "best": best_seconds}))
+	file.store_string(serialized)
 	file.flush()
 	var written := file.get_error() == OK
 	file.close()
 	if not written or DirAccess.rename_absolute(pending, _path) != OK:
 		persistent = false
+	elif persistent and OS.has_feature("web"):
+		JavaScriptBridge.force_fs_sync()
