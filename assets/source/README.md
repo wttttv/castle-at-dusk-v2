@@ -1,20 +1,22 @@
 # Source assets
 
-The current game uses the original pixel sheets in `assets/game/dusk/`. The vampire is drawn by [art/vampire.mjs](../../art/vampire.mjs) in 19 rows of eight frames. The other generators use the same drawing primitives in [art/pixels.mjs](../../art/pixels.mjs). No source pack or downloaded image is needed to regenerate these sheets.
+The current game uses the original pixel sheets in `assets/game/dusk/`. The vampire is drawn by [art/vampire.mjs](../../art/vampire.mjs) in 21 rows of eight frames. The other generators use the same drawing primitives in [art/pixels.mjs](../../art/pixels.mjs). No source pack or downloaded image is needed to regenerate these sheets.
 
-The previous character sheets in `assets/game/vampire/`, `huntress/`, `mage/` and `terrible_knight/` are retained for the history of the project. The Web preset excludes those sprites. It still uses the fireball and ground impact effects. The former playable `crimson.png` was an AI-assisted redesign based on the Gothic Vampire sample listed below.
+The retired character sheets remain in Git history. The [fireball](../game/mage/fireball.png) and [ground impact](../game/terrible_knight/ground_impact.png) still appear in the game. The former playable `crimson.png` was an AI-assisted redesign based on the Gothic Vampire sample listed below.
 
-The original 100-second theme “Beneath the Throne” (`beneath_the_throne.ogg`) was composed and synthesized for the game in 4/4 at 96 BPM. It loops continuously across levels. The four `plate_strike_*.wav` hits were synthesized from damped inharmonic modes, filtered noise and early reflections. The earlier theme “Steps at Dusk”, dungeon ambience and armor clinks are unused.
+The original 100-second theme “Beneath the Throne” (`beneath_the_throne.ogg`) was composed and synthesized for the game in 4/4 at 96 BPM. It loops continuously across levels. The four `plate_strike_*.wav` hits were synthesized from damped inharmonic modes, filtered noise and early reflections. The earlier theme “Steps at Dusk”, dungeon ambience and armor clinks have been removed.
 
 All game audio is mixed at 44.1 kHz. The effects combine the sources below with synthesized transients, filtered noise, resonances and short reflections. The crouch and blood dash cues are synthesized.
 
-The archived mage animation sheets in `assets/game/mage/` use original AI-generated character art. The fireball frames were generated procedurally, and Godot draws the ward at runtime. The six mono WAV effects (`kindle`, `fireball`, `fire_hit`, `ward`, `ward_break`, `mage_hurt`) were synthesized for this project from oscillators and filtered noise.
+The earlier mage animations used AI-generated character art. The fireball frames were generated procedurally, and Godot draws the ward at runtime. The six mono WAV effects (`kindle`, `fireball`, `fire_hit`, `ward`, `ward_break`, `mage_hurt`) were synthesized for this project from oscillators and filtered noise.
 
-- `huntress/` — Huntress by LuizMelo: https://luizmelo.itch.io/huntress. The included license identifies the pack as CC0.
-- `ansimuz-legacy/` — Legacy Collection by Ansimuz: https://ansimuz.itch.io/gothicvania-patreon-collection. The downloaded archive includes a license PDF and an asset guide.
+## Credits for the current assets and earlier prototypes
+
+- `huntress/` — Huntress by LuizMelo, https://luizmelo.itch.io/huntress. See the [license](../game/huntress/LICENSE.txt).
+- `ansimuz-legacy/` — Legacy Collection by Ansimuz: https://ansimuz.itch.io/gothicvania-patreon-collection. See the included [license](../game/castle/LICENSE.pdf).
 - `gothic-vampire/` — Gothic Vampire Undead Horde by assets2D: https://assets2d.itch.io/gothic-vampire-horde-pixel-art-2d-character-sprites. The free archive contains one character sprite sheet. The author describes the sample as free for prototyping; confirm its terms before release. AI-assisted graphics.
 - `dark-fantasy-tileset/` — Dark Fantasy Side-Scroller Tileset by SakPix: https://sakpix.itch.io/dark-fantasy-side-scroller-tileset. The free demo contains one PNG sheet of tiles and props. The author states that the demo permits commercial use. AI-assisted graphics.
-- `audio/impact-sounds/` — Impact Sounds by Kenney, 130 sound effects. CC0: https://kenney.nl/assets/impact-sounds. The original ZIP and its included license are retained.
+- `audio/impact-sounds/` — Impact Sounds by Kenney, 130 sound effects. CC0: https://kenney.nl/assets/impact-sounds. See the included [license](../game/audio/KENNEY_LICENSE.txt).
 - `audio/female-hurt/` — Female Hurt Grunts & Groans by AuraVoice (Nocturnal_Vanguard). CC0: https://opengameart.org/content/female-hurt-grunts-groans.
 - `audio/male-hurt/` — Grunts of Male Death and Pain by thebardofblasphemy. CC0: https://lpc.opengameart.org/node/4089.
 - `audio/jump-landing/` — Jump Landing Sound by MentalSanityOff, submitted by qubodup. CC0: https://opengameart.org/content/jump-landing-sound.
@@ -26,4 +28,4 @@ The archived mage animation sheets in `assets/game/mage/` use original AI-genera
 
 Light swings use `swish-12.wav` and `swish-13.wav`, the knight's heavy swing uses `swish-3.wav`, and sword clashes use `sword_clash.4.ogg`. The earlier armor hits used `clink1_0.wav`, `clink2.wav`, and `clink3.wav` by BMacZero. The vampire's takeoff uses Kenney's `footstep_concrete_000.ogg`. The vampire's hurt cue uses 6.925–7.41 seconds of `death pain grunts.wav`. The original knight's slam used a lower-pitched cut of `jumpland.wav`, the Terrible Knight's `player-JumpAttack.png`, and the Ground Explosion atlas from Ansimuz's Legacy Collection.
 
-Original ZIPs are retained alongside their extracted contents. Source assets are local and excluded from Git and Godot import; copy selected files to `assets/game/` when they are used in the game.
+The repository includes the assets used by the game and the license files listed above. Original source archives are excluded by `.gitignore`.
