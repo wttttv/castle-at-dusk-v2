@@ -1,12 +1,14 @@
 # Source assets
 
-The playable vampire uses `assets/game/vampire/crimson.png`, a 24-frame AI-generated redesign based on the original Gothic Vampire sample listed below. Crouching uses the first two poses of row five. The previous sheet is retained as `vampire.png`.
+The current game uses the original pixel sheets in `assets/game/dusk/`. The vampire is drawn by [art/vampire.mjs](../../art/vampire.mjs) in 19 rows of eight frames. The other generators use the same drawing primitives in [art/pixels.mjs](../../art/pixels.mjs). No source pack or downloaded image is needed to regenerate these sheets.
+
+The previous character sheets in `assets/game/vampire/`, `huntress/`, `mage/` and `terrible_knight/` are retained for the history of the project. The Web preset excludes those sprites. It still uses the fireball and ground impact effects. The former playable `crimson.png` was an AI-assisted redesign based on the Gothic Vampire sample listed below.
 
 The original 100-second theme “Beneath the Throne” (`beneath_the_throne.ogg`) was composed and synthesized for the game in 4/4 at 96 BPM. It loops continuously across levels. The four `plate_strike_*.wav` hits were synthesized from damped inharmonic modes, filtered noise and early reflections. The earlier theme “Steps at Dusk”, dungeon ambience and armor clinks are unused.
 
 All game audio is mixed at 44.1 kHz. The effects combine the sources below with synthesized transients, filtered noise, resonances and short reflections. The crouch and blood dash cues are synthesized.
 
-The mage animation sheets in `assets/game/mage/` use original AI-generated character art. The fireball frames were generated procedurally, and Godot draws the ward at runtime. The six mono WAV effects (`kindle`, `fireball`, `fire_hit`, `ward`, `ward_break`, `mage_hurt`) were synthesized for this project from oscillators and filtered noise.
+The archived mage animation sheets in `assets/game/mage/` use original AI-generated character art. The fireball frames were generated procedurally, and Godot draws the ward at runtime. The six mono WAV effects (`kindle`, `fireball`, `fire_hit`, `ward`, `ward_break`, `mage_hurt`) were synthesized for this project from oscillators and filtered noise.
 
 - `huntress/` — Huntress by LuizMelo: https://luizmelo.itch.io/huntress. The included license identifies the pack as CC0.
 - `ansimuz-legacy/` — Legacy Collection by Ansimuz: https://ansimuz.itch.io/gothicvania-patreon-collection. The downloaded archive includes a license PDF and an asset guide.
@@ -22,6 +24,6 @@ The mage animation sheets in `assets/game/mage/` use original AI-generated chara
 - `audio/metal-impacts/` — Metal Impact Sounds by BMacZero (Brian MacIntosh): 7 metallic impact sounds, potentially useful for armor. CC0: https://opengameart.org/content/metal-impact-sounds.
 - `audio/wet-squish/` — 8 Wet Squish, Slurp Impacts by Independent.nu. The drain cue is a trimmed, slowed excerpt of `impactsplat07.mp3.flac`. CC0: https://lpc.opengameart.org/content/8-wet-squish-slurp-impacts.
 
-Light swings use `swish-12.wav` and `swish-13.wav`, the knight's heavy swing uses `swish-3.wav`, and sword clashes use `sword_clash.4.ogg`. The earlier armor hits used `clink1_0.wav`, `clink2.wav`, and `clink3.wav` by BMacZero. The vampire's takeoff uses Kenney's `footstep_concrete_000.ogg`. The vampire's hurt cue uses 6.925–7.41 seconds of `death pain grunts.wav`. The knight's slam uses a lower-pitched cut of `jumpland.wav`, the Terrible Knight's `player-JumpAttack.png`, and the Ground Explosion atlas from Ansimuz's Legacy Collection.
+Light swings use `swish-12.wav` and `swish-13.wav`, the knight's heavy swing uses `swish-3.wav`, and sword clashes use `sword_clash.4.ogg`. The earlier armor hits used `clink1_0.wav`, `clink2.wav`, and `clink3.wav` by BMacZero. The vampire's takeoff uses Kenney's `footstep_concrete_000.ogg`. The vampire's hurt cue uses 6.925–7.41 seconds of `death pain grunts.wav`. The original knight's slam used a lower-pitched cut of `jumpland.wav`, the Terrible Knight's `player-JumpAttack.png`, and the Ground Explosion atlas from Ansimuz's Legacy Collection.
 
 Original ZIPs are retained alongside their extracted contents. Source assets are local and excluded from Git and Godot import; copy selected files to `assets/game/` when they are used in the game.
