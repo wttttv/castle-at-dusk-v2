@@ -1,5 +1,6 @@
 extends CanvasLayer
 
+const COMPACT_FOOTER := 565
 const UI := preload("res://scripts/castle_ui.gd")
 const Trim := preload("res://scripts/hud_trim.gd")
 const Player := preload("res://scripts/player.gd")
@@ -14,6 +15,7 @@ var _notice := ""
 var _notice_time := 0.0
 var _touch := false
 var _trim := Trim.new()
+var _frame := preload("res://scripts/portrait_frame.gd").new()
 var _last_second := -1
 var _blood := -1
 var _ready_to_feed := false
@@ -66,6 +68,10 @@ func _ready() -> void:
 		slot.add_theme_stylebox_override("panel", UI.frame(UI.SLOT, 9, 0))
 	add_child(_trim)
 	move_child(_trim, 0)
+	add_child(_frame)
+	for layer in [$Top, $Time, $Pause/Shade, finish, _skill, _progress, _chapter]:
+		layer.oversampling_with_scale = CanvasItem.OVERSAMPLING_WITH_SCALE_ENABLED
+	CastleScreen.layout_changed.connect(_layout)
 	finish.add_theme_stylebox_override("panel", UI.frame())
 	UI.button($Finish/Copy/Restart)
 	$Finish/Copy/Restart.pressed.connect(get_parent().new_game)
@@ -75,11 +81,56 @@ func _ready() -> void:
 
 func _input_mode(touch: bool) -> void:
 	_touch = touch
-	$Abilities.visible = not touch
-	$PauseButton.visible = not touch
-	$Time.offset_right = -70 if touch else -55
-	$Time.offset_left = $Time.offset_right - 128
-	$Pause/Shade/Center/Card/Copy/Controls.visible = not touch
+	_layout()
+
+
+func _layout() -> void:
+	var tall: bool = CastleScreen.portrait
+	var factor := 1.72 if tall else 1.0
+	var hud_y: float = maxf(98.0, CastleScreen.field.position.y * 0.53)
+	var anchor := Vector2(12, roundf(hud_y - factor * 27)) if tall else Vector2.ZERO
+	_frame.refresh(get_parent().crown_count())
+	_trim.position = anchor
+	_trim.scale = Vector2.ONE * factor
+	$Top.position = anchor + Vector2(48, 8) * factor
+	$Top.scale = _trim.scale
+	_progress.position = anchor + Vector2(48, 30) * factor
+	_progress.scale = _trim.scale
+	$Time.scale = Vector2.ONE * (1.62 if tall else 1.0)
+	$Time.position = Vector2(404, roundf(hud_y - 26)) if tall else Vector2(570 if _touch else 585, 10)
+	_chapter.scale = Vector2.ONE * (1.75 if tall else 1.0)
+	_chapter.position = Vector2(87, 5) if tall else Vector2(214, 11)
+	_boss_bar.position = Vector2(192, 46) if tall else Vector2(260, 34)
+	_boss_bar.scale = Vector2(1.55, 0.45) if tall else Vector2(1.0, 0.33)
+	_hint.custom_minimum_size.x = 706 if tall else 0
+	_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART if tall else TextServer.AUTOWRAP_OFF
+	_hint.add_theme_font_size_override("font_size", 24 if tall else 14)
+	_hint.reset_size()
+	_hint.position = Vector2(floorf((768 - _hint.size.x) * 0.5), CastleScreen.field.end.y + 14 if tall else 51)
+	var overlap: bool = CastleScreen.height - CastleScreen.field.end.y <= COMPACT_FOOTER
+	_skill.scale = Vector2.ONE * (1.68 if tall else 1.0)
+	_skill.position = Vector2(127, CastleScreen.field.end.y + (18 if overlap else 107)) if tall else Vector2(231, 340)
+	$Abilities.visible = not _touch and not finish.visible
+	$PauseButton.visible = not _touch and not finish.visible
+	$Pause/Shade/Center/Card/Copy/Controls.visible = not _touch
+	var zoom := 1.84 if tall else 1.0
+	$Pause/Shade.pivot_offset = CastleScreen.middle()
+	$Pause/Shade.scale = Vector2.ONE * zoom
+	_fit_finish()
+
+
+func _fit_finish() -> void:
+	if not finish.visible:
+		return
+	if CastleScreen.portrait:
+		var room: float = CastleScreen.height - CastleScreen.field.end.y
+		var amount := minf(1.75, (room - 24) / maxf(326, finish.size.y))
+		finish.scale = Vector2.ONE * amount
+		finish.position = Vector2(384, CastleScreen.field.end.y + room * 0.45) - finish.size * (0.5 * amount)
+		finish.position.y = maxf(CastleScreen.field.end.y + 12, finish.position.y)
+	else:
+		finish.scale = Vector2.ONE
+		finish.position = Vector2(55, 216 - finish.size.y * 0.5)
 
 
 func configure(has_windows: bool) -> void:
@@ -130,6 +181,7 @@ func show_finish() -> void:
 	for control in [_chapter, _boss_bar, _hint, _progress, _trim, _skill, $Top, $Time, $Abilities, $PauseButton]:
 		control.hide()
 	finish.show()
+	_fit_finish.call_deferred()
 	$Finish/Copy/Restart.grab_focus()
 	if CastleSave.settings.motion:
 		finish.modulate.a = 0
@@ -171,7 +223,7 @@ func _parry_effect() -> void:
 func _float_text(message: String, tint: Color) -> void:
 	var point := _player.get_global_transform_with_canvas().origin - Vector2(68, 93)
 	point.x = clampf(point.x, 8, 624)
-	point.y = maxf(90, point.y)
+	point.y = maxf(CastleScreen.field.position.y + 38 if CastleScreen.portrait else 90, point.y)
 	var item := UI.label(self, point, 136, 15, tint)
 	item.text = message
 	var fx := item.create_tween().set_parallel()
@@ -182,6 +234,8 @@ func _float_text(message: String, tint: Color) -> void:
 
 
 func notify(message: String, duration := 2.4) -> void:
+	if CastleScreen.portrait:
+		_frame.refresh(get_parent().crown_count())
 	_notice = message
 	_notice_time = duration
 
@@ -265,7 +319,7 @@ func _process(delta: float) -> void:
 		_hint.text = guidance
 		_hint.reset_size()
 		_hint.position.x = floorf((get_viewport().get_visible_rect().size.x - _hint.size.x) * 0.5)
-	_hint.visible = not guidance.is_empty()
+	_hint.visible = not guidance.is_empty() and not (CastleScreen.portrait and _skill.visible and CastleScreen.height - CastleScreen.field.end.y <= COMPACT_FOOTER)
 	if $Time.visible and _last_second != CastleClock.seconds_left():
 		_last_second = CastleClock.seconds_left()
 		_update_clock(CastleClock.night)

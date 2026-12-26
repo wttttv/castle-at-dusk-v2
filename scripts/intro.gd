@@ -8,6 +8,7 @@ var _busy := false
 
 
 func _ready() -> void:
+	oversampling_with_scale = OVERSAMPLING_WITH_SCALE_ENABLED
 	CastleClock.set_process(false)
 	UI.button($Start)
 	UI.button($Options, false)
@@ -26,11 +27,34 @@ func _ready() -> void:
 			saved.title, UI.duration(saved.elapsed), _progress(saved)]
 		$Start.text = "Продолжить"
 		$Help.text = ""
-	elif DisplayServer.is_touchscreen_available():
-		$Help.text = "Для игры поверните экран горизонтально"
+
 	if CastleSave.best_seconds > 0:
 		$Record.text = "Лучшее время   " + UI.duration(CastleSave.best_seconds)
+	CastleScreen.layout_changed.connect(_layout)
+	_layout()
 	$Start.grab_focus()
+
+
+func _layout() -> void:
+	var tall: bool = CastleScreen.portrait
+	var y: float = CastleScreen.title_y()
+	var actions_y := roundf(y + clampf(CastleScreen.height * 0.27, 361, 480))
+	for button in [$Start, $Options, $New]:
+		button.scale = Vector2.ONE * (2 if tall else 1)
+	$Start.position = Vector2(126, actions_y) if tall else Vector2(60, 300)
+	$Options.position = Vector2(542, actions_y) if tall else Vector2(268, 300)
+	$New.position = Vector2(126, actions_y + 110) if tall else Vector2(60, 352)
+	for label in [$Story, $Record, $Help]:
+		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER if tall else HORIZONTAL_ALIGNMENT_LEFT
+		label.add_theme_font_size_override("font_size", (28 if tall else 15) if label == $Story else (22 if tall else 12))
+		label.reset_size()
+		if tall:
+			label.size.x = 704
+	$Story.position = Vector2(32, roundf((y + 230 + actions_y) / 2 - 43)) if tall else Vector2(60, 233)
+	$Help.position = Vector2(32, actions_y + 125) if tall else Vector2(60, 366)
+	$Record.position = Vector2(32, actions_y + (208 if _resume else 170)) if tall else Vector2(60, 401)
+	if not _resume:
+		$Help.text = "Прыжок выше, если удерживать кнопку" if tall else "Управление на экране" if DisplayServer.is_touchscreen_available() else "Enter   •   начать         Esc   •   пауза"
 
 
 func _progress(saved: Dictionary) -> String:

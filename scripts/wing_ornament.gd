@@ -141,7 +141,7 @@ func _sluice() -> void:
 
 
 func _rain() -> void:
-	var bounds := get_viewport_rect()
+	var bounds: Rect2 = get_viewport_rect() if Engine.is_editor_hint() else get_node("/root/CastleScreen").field
 	var corner := get_canvas_transform().affine_inverse() * bounds.position
 	for i in 108:
 		var x := fposmod(i * 137 + _frame * -7, bounds.size.x)

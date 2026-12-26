@@ -19,26 +19,57 @@ const LETTERS := {
 	"Р":["11110","10001","10001","11110","10000","10000","10000"],
 	"Х":["10001","10001","01010","00100","01010","10001","10001"],
 }
+const SPIRES := preload("res://assets/game/dusk/spires.png")
 var _time := 0.0
 
 
+var _sky := Node2D.new()
+var _flight_layer := Node2D.new()
+var _wordmark := Node2D.new()
+
+
 func _ready() -> void:
-	var sky := Node2D.new()
-	sky.scale = Vector2(2, 2)
-	sky.draw.connect(_landscape.bind(sky))
-	add_child(sky)
-	var flight := Node2D.new()
-	flight.name = "Flight"
-	flight.scale = sky.scale
-	flight.draw.connect(_flight.bind(flight))
-	add_child(flight)
+	_sky.draw.connect(_landscape.bind(_sky))
+	add_child(_sky)
+	_flight_layer.draw.connect(_flight.bind(_flight_layer))
+	add_child(_flight_layer)
+	_wordmark.draw.connect(_draw_logo)
+	add_child(_wordmark)
+	CastleScreen.layout_changed.connect(_layout)
+	_layout()
+
+
+func _layout() -> void:
+	var tall: bool = CastleScreen.portrait
+	var factor := (CastleScreen.title_y() + 72) / 216.0 if tall else 2.0
+	_sky.scale = Vector2.ONE * factor
+	_sky.position.x = 768 - 384 * factor
+	_flight_layer.scale = _sky.scale
+	_flight_layer.position = _sky.position
+	_sky.queue_redraw()
+	_wordmark.queue_redraw()
+
+
+func _draw_logo() -> void:
+	if not CastleScreen.portrait:
+		return
+	var c := _wordmark
+	var y := int(CastleScreen.title_y())
+	c.draw_rect(Rect2(0, y + 71, 768, CastleScreen.height - y), Color("0d0e1c"))
+	c.draw_texture_rect(SPIRES, Rect2(0, CastleScreen.height - 310, 876, 310), false, Color("7d629388"))
+	_title(c, "ЗАМОК", 152, y, 16)
+	_title(c, "В СУМЕРКАХ", 160, y + 143, 8)
+	c.draw_rect(Rect2(152, y + 229, 464, 3), Color("844753"))
+	for i in 23:
+		var w := 11 - absi(i - 11)
+		c.draw_rect(Rect2(384 - w, y + 219 + i, 1 + w * 2, 1), Color("ffcd84"))
 
 
 func _process(delta: float) -> void:
 	if not CastleSave.settings.motion:
 		return
 	_time += delta
-	$Flight.queue_redraw()
+	_flight_layer.queue_redraw()
 
 
 func _flight(c: Node2D) -> void:
@@ -96,12 +127,14 @@ func _landscape(c: Node2D) -> void:
 	for x in 384:
 		var h := roundi(196 - 10 * cos(x * 0.036) + rng.randf_range(-3, 3))
 		c.draw_rect(Rect2(x, h, 1, 220 - h), Color("0d0e1c"))
-		if x < 203:
+		if x < 203 and not CastleScreen.portrait:
 			c.draw_rect(Rect2(x, 0, 1, 216), Color(0.043, 0.044, 0.097, 0.89 * (1.0 - smoothstep(85, 203, x))))
 	for tree in [[0,94],[16,142],[365,132],[379,78],[343,163],[194,166],[181,177]]:
 		for y in range(tree[1], 216):
 			var width := roundi((y - tree[1]) * 0.12 + ((y - tree[1]) % 10) * 0.45 * rng.randf())
 			c.draw_rect(Rect2(tree[0] - width, y, width * 2 + 1, 1), Color("0d0e1c"))
+	if CastleScreen.portrait:
+		return
 	_title(c, "ЗАМОК", 30, 43, 4)
 	_title(c, "В СУМЕРКАХ", 30, 81, 2)
 	c.draw_rect(Rect2(30, 105, 114, 1), Color("985553"))

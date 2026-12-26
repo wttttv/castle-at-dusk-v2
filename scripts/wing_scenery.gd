@@ -34,8 +34,8 @@ func _ready() -> void:
 func _process(_delta: float) -> void:
 	if CastleSave.settings.motion:
 		_time = _wing.wing_time
-	_view = Rect2(-get_viewport().get_canvas_transform().origin.round(),
-		get_viewport().get_visible_rect().size)
+	_view = CastleScreen.view()
+	_view.position = _view.position.round()
 	queue_redraw()
 	_front.queue_redraw()
 
@@ -76,7 +76,7 @@ func _garden() -> void:
 	draw_rect(_view.grow(4), Color("0c142a"))
 	for i in 2:
 		var x := start.x - fposmod(roundf(start.x * 0.21), 1024) + i * 1024
-		draw_texture_rect(PINE, Rect2(x, start.y - 16, 1024, 460), false, tint)
+		draw_texture_rect(PINE, Rect2(x, start.y - 16, 1024, _view.size.y + 28), false, tint)
 	var sun := start + Vector2(514 - 94 * cos(start.x * 0.001), 135).round()
 	draw_texture_rect(HALO, Rect2(sun - Vector2.ONE * 163, Vector2.ONE * 326), false,
 		Color("fff7a18e").lerp(Color("aae3ff6a"), night))
@@ -89,7 +89,7 @@ func _garden() -> void:
 	for i in 21:
 		var phase := fposmod(i * 0.477 + _time * 0.08, 1)
 		var x := fposmod(i * i * 141 + phase * 167 + 35 * sin(phase * TAU + i) - start.x * 0.88, 790)
-		var pos := start + Vector2(x - 10, phase * 440).round()
+		var pos := start + Vector2(x - 10, phase * (_view.size.y + 8)).round()
 		draw_rect(Rect2(pos, Vector2(2, 3)), Color("ff909c", sin(PI * phase) * 0.93))
 
 
@@ -98,10 +98,10 @@ func _observatory() -> void:
 	draw_rect(_view.grow(4), Color("14152d"))
 	for i in 5:
 		var x := start.x - fposmod(roundf(start.x * 0.58), 256) + i * 256
-		draw_texture(GLASS, Vector2(x, start.y - 39), Color("948dc068"))
+		draw_texture_rect(GLASS, Rect2(x, start.y - 39, 256, maxf(528, _view.size.y + 43)), false, Color("948dc068"))
 	for i in 65:
 		var xy := Vector2(fposmod(i * i * 113 - start.x * 0.53, 777),
-			fposmod(i * 347 - start.y * 0.38, 437))
+			fposmod(i * 347 - start.y * 0.38, _view.size.y + 5))
 		var pos := start + xy.round()
 		var tint := Color("adcaff", 0.38 + sin(i + _time * 1.8) * 0.27)
 		draw_rect(Rect2(pos, Vector2(2, 2)), tint)
@@ -122,7 +122,7 @@ func _observatory() -> void:
 			_gear(self, anchor, 142, side * 0.3, Color("9186ad7a"))
 			_gear(self, anchor + Vector2(65 * side, 72), 77, side * -0.61, Color("9176ad83"))
 		for offset in [156, 162, 322]:
-			draw_texture_rect(CHAIN, Rect2(x + offset, start.y - 2, 19, 456), true, Color("f6c092ad"))
+			draw_texture_rect(CHAIN, Rect2(x + offset, start.y - 2, 19, _view.size.y + 24), true, Color("f6c092ad"))
 
 
 func _stairs(i: int, step: Vector3) -> void:

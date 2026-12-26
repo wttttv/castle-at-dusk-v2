@@ -1,8 +1,10 @@
 extends CanvasLayer
 
-## Touch coordinates are viewport units (768 × 432) after Godot applies stretch.
+## Touch positions are in logical viewport units after Godot applies stretch.
 ## Keep the lower centre clear for the avatar and the top row for the HUD.
 signal touch_mode_changed(enabled: bool)
+
+const Screen := preload("res://scripts/castle_screen.gd")
 
 const CENTRES := {
 	&"move_left": Vector2(44, 384),
@@ -54,6 +56,7 @@ var _bite := false
 var _emulate_mouse := false
 var _base_limit := -1
 
+@onready var _screen := get_node("/root/CastleScreen") as Screen
 @onready var _finish: Control = $"../Finish"
 @onready var _hero := $"../../Vampire"
 @onready var _hud := get_parent()
@@ -67,7 +70,8 @@ func _ready() -> void:
 	_surface.draw.connect(_paint)
 	add_child(_surface)
 	_finish.visibility_changed.connect(_refresh)
-	touch_mode = _prefer_touch
+	_screen.layout_changed.connect(_layout)
+	touch_mode = _prefer_touch or _screen.portrait
 	_refresh()
 	_capture_camera.call_deferred()
 
@@ -78,12 +82,24 @@ func _capture_camera() -> void:
 	_fit_camera()
 
 
+func _layout() -> void:
+	_release_all()
+	if _screen.portrait:
+		_switch_mode(true)
+	_fit_camera()
+	_surface.queue_redraw()
+
+
 func _fit_camera() -> void:
 	if _base_limit < 0:
 		return
 	# Keep the basement spawn and low platforms above the thumb row.
-	_camera.limit_bottom = _base_limit + (84 if touch_mode else 0)
+	var outside := roundi((_screen.height - _screen.field.size.y) * 0.5)
+	_camera.limit_top = -outside
+	_camera.limit_bottom = _base_limit + (outside if _screen.portrait else 84 if touch_mode else 0)
+	_camera.offset.y = outside - _screen.field.position.y
 	_camera.reset_smoothing()
+	_camera.force_update_scroll()
 
 
 func _refresh() -> void:
@@ -113,7 +129,7 @@ func _exit_tree() -> void:
 
 
 func _switch_mode(enabled: bool) -> void:
-	if enabled == touch_mode:
+	if enabled == touch_mode or (not enabled and _screen.portrait):
 		return
 	_prefer_touch = enabled
 	touch_mode = enabled
@@ -160,7 +176,7 @@ func _hit(point: Vector2) -> StringName:
 	var nearest := &""
 	var best := INF
 	for action: StringName in CENTRES:
-		var offset: Vector2 = point - CENTRES[action]
+		var offset: Vector2 = point - centre_of(action)
 		var distance := offset.length_squared()
 		if maxf(absf(offset.x), absf(offset.y)) <= _radius(action) + 6 and distance < best:
 			best = distance
@@ -207,7 +223,29 @@ func _process(_delta: float) -> void:
 			_surface.queue_redraw()
 
 
+func centre_of(action: StringName) -> Vector2:
+	if not _screen.portrait:
+		return CENTRES[action]
+	var room := _screen.height - _screen.field.end.y
+	var y := _screen.height - roundi(clampf(0.315 * room, 118, 236))
+	var dy := minf(158, roundf(room * 0.29))
+	match action:
+		&"move_left": return Vector2(91, y - roundf(dy * 0.48))
+		&"move_right": return Vector2(275, y - roundf(dy * 0.48))
+		&"crouch": return Vector2(183, y + roundf(dy * 0.43))
+		&"jump": return Vector2(664, y)
+		&"attack": return Vector2(481, y)
+		&"feed": return Vector2(661, y - dy)
+		&"dash": return Vector2(481, y - dy)
+		_: return Vector2(693, maxf(90, _screen.field.position.y * 0.51))
+
+
 func _radius(action: StringName) -> int:
+	if _screen.portrait:
+		if action == &"pause":
+			return 48
+		var room := _screen.height - _screen.field.end.y
+		return mini(72 if action in [&"attack", &"jump"] else 62, floori(room * 0.134))
 	match action:
 		&"pause": return 23
 		&"attack", &"jump": return 37
@@ -238,7 +276,7 @@ func _paint() -> void:
 	for action: StringName in CENTRES:
 		var radius := _radius(action)
 		var held := _fingers.values().has(action)
-		var centre: Vector2 = CENTRES[action] + Vector2(0, 2 if held else 0)
+		var centre := centre_of(action) + Vector2(0, 3 if held else 0)
 		var locked := action == &"dash" and _locked
 		var amount: int = _meters.get(action, 32)
 		var edge := LIGHT if held else Color("ad8054")
@@ -248,6 +286,8 @@ func _paint() -> void:
 			edge = Color("ffe6ad")
 		_plate(centre, radius, face, edge.darkened(0.35) if locked else edge)
 		var size := 22 if action == &"pause" else 33
+		if _screen.portrait:
+			size = roundi(radius * 1.12)
 		if action == &"feed":
 			size += _pulse
 		var icon := _signs[&"locked" if locked else action]
@@ -255,22 +295,24 @@ func _paint() -> void:
 		var pos := centre - Vector2.ONE * floorf(size * 0.5)
 		_surface.draw_texture_rect(icon, Rect2(pos, Vector2.ONE * size), false, tint)
 		if not locked and amount < 32:
-			var start := centre + Vector2(-16, radius - 9)
-			_surface.draw_rect(Rect2(start, Vector2(32, 3)), INK)
-			_surface.draw_rect(Rect2(start, Vector2(amount, 3)), LIGHT)
+			var unit := 2 if _screen.portrait else 1
+			var start := centre + Vector2(-16 * unit, radius - 9 * unit)
+			_surface.draw_rect(Rect2(start, Vector2(32, 3) * unit), INK)
+			_surface.draw_rect(Rect2(start, Vector2(amount, 3) * unit), LIGHT)
 
 
 func _plate(centre: Vector2, radius: int, face: Color, edge: Color) -> void:
 	var r := radius
 	var span := 2 * r - 12
+	var rim := 4 if _screen.portrait else 2
 	_surface.draw_rect(Rect2(centre + Vector2(6 - r, 2 - r), Vector2(span, 2 * r - 4)), face)
 	for sign_x in [-1, 1]:
 		var side := centre + Vector2(r - 6 if sign_x == 1 else 2 - r, 6 - r)
 		_surface.draw_rect(Rect2(side, Vector2(4, span)), face)
-		var vertical := centre + Vector2(r - 2 if sign_x == 1 else -r, 6 - r)
-		_surface.draw_rect(Rect2(vertical, Vector2(2, span)), edge)
-		var horizontal := centre + Vector2(6 - r, r - 2 if sign_x == 1 else -r)
-		_surface.draw_rect(Rect2(horizontal, Vector2(span, 2)), edge)
+		var vertical := centre + Vector2(r - rim if sign_x == 1 else -r, 6 - r)
+		_surface.draw_rect(Rect2(vertical, Vector2(rim, span)), edge)
+		var horizontal := centre + Vector2(6 - r, r - rim if sign_x == 1 else -r)
+		_surface.draw_rect(Rect2(horizontal, Vector2(span, rim)), edge)
 		for sign_y in [-1, 1]:
 			var pin := centre + Vector2(sign_x, sign_y) * (r - 5)
 			_surface.draw_rect(Rect2(pin - Vector2(3, 3), Vector2(6, 6)), edge)

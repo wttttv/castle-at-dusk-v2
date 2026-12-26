@@ -22,8 +22,9 @@ func _process(delta: float) -> void:
 
 
 func _draw_air() -> void:
-	var size := get_viewport().get_visible_rect().size
-	var view := get_viewport().get_canvas_transform().origin
+	_atmosphere.position = CastleScreen.field.position
+	var size: Vector2 = CastleScreen.field.size
+	var view: Vector2 = -CastleScreen.view().position
 	var embers := _chapter in [5, 6, 11]
 	var sparks := Color("ff964c") if embers else Color("fff0bc")
 	var count := (66 if embers else 36) if CastleSave.settings.motion else 0

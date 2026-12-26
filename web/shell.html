@@ -40,27 +40,10 @@
     progress::-webkit-progress-value { background: linear-gradient(90deg, #a71943, #ff7169); }
     progress::-moz-progress-bar { background: linear-gradient(90deg, #a71943, #ff7169); }
     #notice { margin: 12px 0; color: #d9bcc8; font-size: 14px; max-width: 80vw; }
-    #rotate {
-      display: none;
-      position: fixed;
-      bottom: 9vh;
-      left: 0;
-      width: 100%;
-      color: #ffda9d;
-      text-align: center;
-      font-size: 15px;
-      line-height: 1.65;
-      pointer-events: none;
-    }
-    #rotate small { display: block; color: #b6adc2; }
-    @media (pointer: coarse) and (max-aspect-ratio: 4/5) {
-      body.ready #rotate { display: block; }
-    }
   </style>
 </head>
 <body>
   <canvas id="canvas" tabindex="0" aria-label="$GODOT_PROJECT_NAME. Платформер. Нажмите Enter для начала или Esc для паузы."></canvas>
-  <aside id="rotate">Поверните телефон горизонтально<small>Так кнопки и персонажи будут крупнее</small></aside>
   <div id="status">
     <img id="status-splash" src="$GODOT_SPLASH" alt="">
     <strong id="name">$GODOT_PROJECT_NAME</strong>
@@ -101,7 +84,6 @@
           }
         }).then(() => {
           document.querySelector('#status').remove()
-          document.body.classList.add('ready')
         }, fail)
       } catch (err) {
         fail(err)

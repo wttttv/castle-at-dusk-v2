@@ -25,6 +25,7 @@ config/features=PackedStringArray("4.7", "GL Compatibility")
 
 [autoload]
 
+CastleScreen="*res://scripts/castle_screen.gd"
 CastleClock="*res://scripts/castle_clock.gd"
 CastleSave="*res://scripts/castle_save.gd"
 CastleAudio="*res://scripts/castle_audio.gd"

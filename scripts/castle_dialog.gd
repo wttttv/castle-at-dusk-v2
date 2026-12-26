@@ -25,12 +25,21 @@ func _ready() -> void:
 	_list.custom_minimum_size.x = 354
 	_list.add_theme_constant_override("separation", 9)
 	card.add_child(_list)
+	CastleScreen.layout_changed.connect(_layout)
+	_layout()
+
+
+func _layout() -> void:
+	oversampling_with_scale = OVERSAMPLING_WITH_SCALE_ENABLED
+	var factor := 1.82 if CastleScreen.portrait else 1.0
+	pivot_offset = CastleScreen.middle()
+	scale = Vector2.ONE * factor
 
 
 func options() -> void:
 	UI.label(_list, Vector2.ZERO, 330, 21, UI.IVORY).text = "Настройки"
 	for key in NAMES:
-		var action := UI.action(_list, key, "", _toggle.bind(key))
+		var action := UI.action(_list, key, NAMES[key], _toggle.bind(key))
 		action.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		var state := UI.label(action, Vector2.ZERO, 53, 14)
 		state.name = "State"
