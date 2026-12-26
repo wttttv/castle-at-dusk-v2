@@ -61,6 +61,8 @@ const LAND_FRAME := 96
 const AIR_CUT := 104
 const STEP_CUT := 120
 const SALUTE_FRAME := 136
+const COUNTER_FRAME := 152
+const AIR_COUNTER_FRAME := 160
 const BATS := preload("res://assets/game/dusk/nightflight.png")
 const HURT_FRAME := 32
 const DEFEAT_FPS := 13.0
@@ -113,6 +115,7 @@ var _guard_time := 0.0
 var _on_ground := false
 var _swing_played := false
 var _return_swing := false
+var _countering := false
 var _chain_window := 0.0
 var _feeding_buffer := 0.0
 var _leading_foot := 0
@@ -274,6 +277,8 @@ func _physics_process(delta: float) -> void:
 
 
 func _swing_frame(index: int) -> int:
+	if _countering:
+		return (COUNTER_FRAME if is_on_floor() else AIR_COUNTER_FRAME) + index
 	var second := 8 if _return_swing else 0
 	if not is_on_floor():
 		return AIR_CUT + second + index
@@ -333,6 +338,7 @@ func _update_attack_input(axis: float, delta: float) -> void:
 		return
 	# Only a deliberate press guards. Repeating swings by holding never auto-parry.
 	_guard_time = PARRY_WINDOW if _attack_buffer > 0.0 else 0.0
+	_countering = false
 	_return_swing = not _return_swing and _chain_window > 0.0
 	swing_number += 1
 	_attack_time = 0.0
@@ -530,6 +536,10 @@ func can_parry(source_x: float) -> bool:
 
 
 func parry() -> void:
+	# Change the pose on contact. Keep the same attack clock, hit list and
+	# contact column whether the attacker updates before or after the player.
+	_countering = true
+	sprite.frame = _swing_frame(sprite.frame_coords.x)
 	_guard_time = 0.0
 	_hit_grace = 0.24
 	Flash.burst(self, Vector2(18 * _facing, -33), Color("8cfcff"))

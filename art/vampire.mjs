@@ -11,7 +11,8 @@ const gold=['432030','864437','ce7340','ffbd64','fff4b1']
 const red=['340e28','600e2c','941139','c9123b','f12642','ff7156']
 const pale='fff1de', ruby='ff224c'
 const poses=['idle','run','cut','leap','hurt','defeat','crouch','dash',
-  'drink','rise','crown','reign','land','airCut','airRise','stepCut','stepRise','salute','lower']
+  'drink','rise','crown','reign','land','airCut','airRise','stepCut','stepRise','salute','lower',
+  'counter','airCounter']
 // Foot and knee (x,y). Half a cycle on each side, with a 10 px ground stride.
 const run=[
   [15,0,13,-12],[5,0,10,-10],[-5,0,5,-11],[-15,-1,-3,-12],
@@ -30,6 +31,10 @@ const cut=[[10,-32,-.81],[-12,-48,-2.43],[16,-39,-1.28],[22,-26,-.04],
   [21,-20,.23],[17,-18,.37],[12,-20,.49],[7,-24,.66]]
 const rise=[[5,-23,.63],[-7,-18,2.88],[7,-17,.35],[21,-21,.02],
   [23,-24,-.24],[21,-28,-.48],[15,-30,-.85],[8,-27,.16]]
+// Catch the incoming blade high, drive it outwards and return a straight thrust.
+// The front knee travels over the planted foot. The back heel bears the recoil.
+const counter=[[17,-23,-1.34],[15,-24,-1.45],[14,-30,-1.02],[19,-27,-.16],
+  [22,-26,0],[19,-25,.02],[15,-24,.24],[8,-24,.54]]
 const breath=[0,0,-1,-1,-1,0,1,1]
 const lerp=(a,b,t)=>a+(b-a)*t
 const clamp=(a,b,x)=>min(b,max(a,x))
@@ -84,6 +89,16 @@ function pose(state,n){
     } else if(state.startsWith('step')){
       const f=[0,1,1,2,3,3,4,5][n]
       foot=run[f];back=run[(f+4)%8];wind=max(.72,wind)
+    }
+  }
+  if(state==='counter'||state==='airCounter'){
+    const lean=[0,-4,2,9,13,11,5,1][n], push=[1,3,2,4,5,4,2,1][n]
+    waist=[lean*.38,-24+push]; shoulder=[lean,-42+push*1.6]
+    weapon=counter[n]; free=[13-4*push,-31+2*push]
+    wind=.26+push*.14; height=push*.68; tilt=lean*.16
+    foot=[12+push,0,9+push*1.9,-12]; back=[-12,0,-6+lean*.17,-11]
+    if(state==='airCounter'){
+      foot=leading[n]; back=up[n]; height+=4; wind=max(.82,wind)
     }
   }
   if(state==='land'){
@@ -399,6 +414,20 @@ function paint(state,n){
     dot(...at(8,d*7),gold[3])
   }
   oval(...at(5),2,2,gold[3]);dot(...at(5),red[3]);dot(...at(5,-1),pale)
+  if((state==='counter'||state==='airCounter') && n<7){
+    const [x,y]=at([14,18,24,28,34,32,28][n])
+    const r=[3,6,5,3,5,3,1][n]
+    line(...at(8,1),...at(31,1),'2baac6')
+    line(...at(11,-1),...at(34,-1),'bcffff',2)
+    line(...at(9),...at(len),'ffffff')
+    poly([[x-r,y],[x,y-r-2],[x+r,y],[x,y+r+2]],'50e5fd')
+    poly([[x-r+1,y],[x,y-r],[x+r-1,y],[x,y+r]],'eaffff')
+    line(x-1-r,y,x+r+1,y,'ffffff')
+    line(x,y-r-3,x,y+r+3,'ffffff')
+    // Reflected light across the shoulder and the collar.
+    line(px+5,py-4,px+7,py-1,'91e6f4')
+    line(sx+7,sy,sx+10,sy-4,'c9f9ff')
+  }
   if((state==='salute'&&n>=6)||(state==='lower'&&n<3)){
     const k=state==='salute'?n-6:n+2
     const [x,y]=at(10+k*6)
@@ -442,6 +471,15 @@ function paint(state,n){
         const shade=parseInt(c,16)*256+round(255*opacity*phase*alpha)
         pen.line(...end(reach-offset),...end(reach-offset-width*phase),shade)
       }
+    }
+  }
+  if((state==='counter'||state==='airCounter') && n>=2 && n<=5){
+    // Unlike the red swinging edge, this streak points along the returning blade.
+    for(const side of [-1,1]){
+      const tail=[8,17,28,16][n-2]
+      pen.line(...point(at(34-tail,7*side)),...point(at(35,2*side)),0x38caf9ac,2)
+      pen.line(...point(at(34-tail*.62,5*side)),...point(at(35,2*side)),0xc4fdffde)
+      pen.line(...point(at(36,side)),...point(at(38,0)),'dfffff')
     }
   }
   if(state==='defeat'&&n>=4){

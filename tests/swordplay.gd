@@ -29,7 +29,9 @@ func _run() -> void:
 		return
 	Input.action_press("attack")
 	await _frames(8)
-	if not _check(parries == 1 and hero.health == 85 and guard._state == Enemy.State.HURT, "Guard timing staggers attacker"):
+	if not _check(parries == 1 and hero.health == 85 and guard._state == Enemy.State.HURT
+			and hero.sprite.frame in range(Player.COUNTER_FRAME, Player.COUNTER_FRAME + 8),
+			"Guard timing staggers the attacker and raises the vampire's blade"):
 		return
 	await _frames(36)
 	if not _check(guard.health == 10 and hero.sprite.frame in Player.FRAMES.riposte

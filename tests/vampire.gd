@@ -17,10 +17,10 @@ func _run() -> void:
 	await _frames(3)
 	var sprite := hero.sprite
 	if not _check(sprite.texture.get_size() / Vector2(sprite.hframes, sprite.vframes) == Vector2(144, 96)
-			and sprite.vframes == 19 and sprite.position.y == -48, "Sheet and ground anchor agree"):
+			and sprite.vframes == 21 and sprite.position.y == -48, "Sheet and ground anchor agree"):
 		return
 	await _frames(342)
-	if not _check(sprite.frame >= Player.SALUTE_FRAME and not hero.is_striking() and hero.swing_number == 0,
+	if not _check(sprite.frame in range(Player.SALUTE_FRAME, Player.COUNTER_FRAME) and not hero.is_striking() and hero.swing_number == 0,
 			"The idle flourish is harmless"):
 		return
 	Input.action_press("jump")
@@ -45,6 +45,20 @@ func _run() -> void:
 	if not _check(hero.velocity.y < 0 and sprite.frame in Player.FRAMES.jump, "Landing never locks movement"):
 		return
 	Input.action_release("jump")
+	Input.action_press("attack")
+	await _frames(3)
+	if not _check(hero.can_parry(hero.position.x + 25), "The guard is open in the air"):
+		return
+	var before := sprite.frame_coords.x
+	hero.parry()
+	if not _check(sprite.frame == Player.AIR_COUNTER_FRAME + before and not hero.is_striking(),
+			"The blade comes up immediately without starting a second attack"):
+		return
+	await _frames(8)
+	if not _check(hero.is_striking() and sprite.frame in range(Player.AIR_COUNTER_FRAME + 3, Player.AIR_COUNTER_FRAME + 6),
+			"The airborne counter keeps contact timing"):
+		return
+	Input.action_release("attack")
 	await _frames(65)
 	Input.action_press("move_right")
 	await _frames(7)
@@ -67,7 +81,7 @@ func _run() -> void:
 			and not hero._reappear_particles.visible, "Reduced motion keeps the dash without particles"):
 		return
 	Input.action_release("dash")
-	print("Vampire passed: 152 poses, flourish, air and step attacks, landing cancel and quiet dash.")
+	print("Vampire passed: 168 poses, flourish, air and step attacks, landing cancel and quiet dash.")
 	quit(0)
 
 
