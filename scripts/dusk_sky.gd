@@ -1,6 +1,6 @@
 extends Control
 
-# Hand-set, two-pixel grid. Only the bats and sparks need repainting.
+# Two-pixel grid. The backdrop stays cached while the cape and bats move.
 const BATS := [
 	["##.........##", ".###.....###.", "..###.#.###..", "...#######...", ".....###....."],
 	[".............", ".............", ".####.#.####.", "#############", "#..#.###.#..#"],
@@ -20,6 +20,7 @@ const LETTERS := {
 	"Х":["10001","10001","01010","00100","01010","10001","10001"],
 }
 const SPIRES := preload("res://assets/game/dusk/spires.png")
+const OVERLOOK := preload("res://assets/game/dusk/overlook.png")
 var _time := 0.0
 
 
@@ -47,6 +48,7 @@ func _layout() -> void:
 	_flight_layer.scale = _sky.scale
 	_flight_layer.position = _sky.position
 	_sky.queue_redraw()
+	_flight_layer.queue_redraw()
 	_wordmark.queue_redraw()
 
 
@@ -82,6 +84,12 @@ func _flight(c: Node2D) -> void:
 			for k in bat[j].length():
 				if bat[j][k] == "#":
 					c.draw_rect(Rect2(x + k, y + j, 1, 1), Color("171327"))
+	# Keep his boots and the rim of the parapet above the title in portrait.
+	var footing := 197
+	if CastleScreen.portrait:
+		footing = mini(footing, floori(CastleScreen.title_y() / _sky.scale.y) - 7)
+	var frame := floori(_time * 9) % 16
+	c.draw_texture_rect_region(OVERLOOK, Rect2(270, footing - 107, 114, 144), Rect2(frame * 120, 0, 114, 144))
 	for i in 45:
 		var t := fposmod(_time * 0.14 + i * 0.21, 1)
 		var point := Vector2((i * 43) % 384 + 5 * sin(i + t * 9), 218 - t * 71).round()
