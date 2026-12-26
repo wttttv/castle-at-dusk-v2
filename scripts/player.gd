@@ -85,6 +85,7 @@ var _feed_time := -1.0
 var _feed_target: Node2D
 var _coyote_time := 0.0
 var _jump_buffer := 0.0
+var in_updraft := false
 var _animation := ""
 var _animation_time := 0.0
 var _run_linger := 0.0
@@ -192,7 +193,7 @@ func _physics_process(delta: float) -> void:
 		velocity.y = minf(velocity.y + GRAVITY * delta, 900.0)
 	_jump_buffer = JUMP_GRACE if Input.is_action_just_pressed(&"jump") else maxf(0.0, _jump_buffer - delta)
 	if not crouching and _jump_buffer > 0.0 and _coyote_time > 0.0:
-		velocity.y = -JUMP_SPEED
+		velocity.y = -648.0 if in_updraft else -JUMP_SPEED
 		_jump_buffer = 0.0
 		_coyote_time = 0.0
 		Flash.burst(self, Vector2.ZERO, Color("ffcd82"), true)

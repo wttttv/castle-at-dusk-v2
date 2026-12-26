@@ -135,6 +135,13 @@ func _guidance() -> String:
 	if is_instance_valid(trial):
 		_chapter.text = trial.title()
 		return trial.hint()
+	var keeper = get_parent().get("guardian")
+	if is_instance_valid(keeper) and keeper.active:
+		_boss_bar.show()
+		_boss_bar.max_value = keeper.max_health
+		_boss_bar.value = keeper.health
+		_chapter.text = "%s   ·   %d HP" % [keeper.title(), keeper.health]
+		return keeper.hint()
 	var boss = get_parent().regent
 	_boss_bar.visible = is_instance_valid(boss) and boss.active
 	if _boss_bar.visible:
@@ -151,7 +158,7 @@ func _guidance() -> String:
 	if _notice_time > 0:
 		return _notice
 	var level := get_parent()
-	if _player.position.x > level.exit_area.position.x - 175:
+	if _player.position.x > level.exit_area.position.x - 175 and absf(_player.position.y - level.exit_area.position.y) < 125:
 		return "Подойдите к трону" if level.next_level.is_empty() else "Идите к двери справа"
 	if level.chapter == 3 and _player.position.x < 800:
 		return "Маг создал щит? Разбейте его первым ударом меча."

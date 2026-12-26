@@ -9,6 +9,7 @@ const HALO := preload("res://assets/game/dusk/halo.png")
 @onready var _flame_position := light.position
 @onready var _phase := fposmod(global_position.dot(Vector2(0.043, 0.081)), TAU)
 
+var suspended := false
 var _time := 0.0
 var _flicker := 0.0
 
@@ -27,6 +28,9 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
+	if suspended:
+		var chain := preload("res://assets/game/dusk/chain.png")
+		draw_texture_rect(chain, Rect2(-16, -404, 32, 388), true, Color("c3a380"))
 	var frame := posmod(floori((_time + _phase) * 11), 8)
 	var glow := Color(1.0, 0.49, 0.17, 0.54 + 0.08 * _flicker)
 	draw_texture_rect(HALO, Rect2(-79, -79, 158, 158), false, glow)

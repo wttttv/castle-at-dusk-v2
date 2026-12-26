@@ -1,5 +1,7 @@
 extends Node
 
+signal foe_defeated(method: String)
+
 var _web: JavaScriptObject
 var _run_id := ""
 var _previous_run_id := ""
@@ -37,6 +39,7 @@ func dash_unlocked() -> void:
 
 
 func enemy_killed(method: String) -> void:
+	foe_defeated.emit(method)
 	if not _run_id.is_empty():
 		_track("enemy_killed", {"kill_method": method})
 

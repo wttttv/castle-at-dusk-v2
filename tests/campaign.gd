@@ -29,7 +29,7 @@ func _run() -> void:
 	await scene_changed
 	current_scene.player.position = current_scene.get_node("LowerExit").position
 	await scene_changed
-	if not _expect(current_scene.chapter == 8, "Lower gallery door also leads to aqueduct"):
+	if not _expect(current_scene.chapter == 13, "Lower gallery door also leads to the clock tower"):
 		return
 
 	for chapter in Wings.AREAS:

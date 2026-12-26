@@ -154,9 +154,9 @@ size = Vector2(54, 76)
 script = ExtResource("1_level")
 chapter = 3
 level_title = "Парадная галерея"
-objective = "Поднимитесь на балконы и пересеките разрывы до акведука."
+objective = "Поднимитесь на балконы и пересеките разрывы до часовой башни."
 world_size = Vector2i(3050, 720)
-next_level = "res://scenes/levels/08_great_aqueduct.tscn"
+next_level = "res://scenes/levels/13_star_clock.tscn"
 has_windows = true
 
 [node name="Ambient" type="CanvasModulate" parent="." unique_id=1852212595]

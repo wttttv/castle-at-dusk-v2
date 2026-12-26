@@ -116,7 +116,7 @@ chapter = 2
 level_title = "Караульное крыло"
 objective = "Перейдите через обвал и разрушенный караульный мост."
 world_size = Vector2i(2896, 640)
-next_level = "res://scenes/levels/06_iron_foundry.tscn"
+next_level = "res://scenes/levels/12_thorn_garden.tscn"
 has_windows = true
 
 [node name="Ambient" type="CanvasModulate" parent="." unique_id=539790905]

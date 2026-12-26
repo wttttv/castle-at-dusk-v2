@@ -1,7 +1,7 @@
 extends Node2D
 
 # Chapter IDs stay stable for existing scenes and analytics.
-const ROUTE := [1, 2, 6, 7, 3, 8, 9, 4, 10, 11, 5]
+const ROUTE := [1, 2, 12, 6, 7, 3, 13, 8, 9, 4, 14, 10, 11, 5]
 const Atmosphere := preload("res://scripts/atmosphere.gd")
 const Fireball := preload("res://scripts/fireball.gd")
 const Trial := preload("res://scripts/altar_trial.gd")
@@ -24,6 +24,8 @@ const PLAYER_TRIGGER_LAYER := 4
 var finished := false
 var elapsed := 0.0
 var deaths := 0
+var kills := 0
+var parries := 0
 var _checkpoint_blood := -1
 var _beacon: Beacon
 var trial: Trial
@@ -71,6 +73,8 @@ func _ready() -> void:
 	player.health_changed.connect(_on_player_health_changed)
 	player.defeated.connect(_restart_after_defeat)
 	player.dash_ability_unlocked.connect(_analytics.dash_unlocked)
+	_analytics.foe_defeated.connect(_record_kill)
+	player.parried.connect(func(): parries += 1)
 	if exposed_to_daylight:
 		CastleClock.light_changed.connect(_update_daylight)
 		_update_daylight(CastleClock.night)
@@ -81,6 +85,21 @@ func _ready() -> void:
 		$HUD/Pause.show_daylight_hint(Player.DAY_MAX_HEALTH, Player.DAY_FEED_HEAL)
 	_analytics.enter_level(chapter, scene_file_path.get_file().get_basename(),
 		player.dash_unlocked(), _entry_attempt_source)
+
+
+func crown_count() -> int:
+	# All exits from a guardian's wing require its shard. No parallel save state.
+	var collected := 0
+	for id in ROUTE:
+		if id == chapter:
+			break
+		if id in [12, 13, 14]:
+			collected += 1
+	return collected
+
+
+func _record_kill(_method: String) -> void:
+	kills += 1
 
 
 func _on_player_health_changed(current: int, maximum: int) -> void:
@@ -109,7 +128,7 @@ func _physics_process(delta: float) -> void:
 		player.recover_from_fall()
 	if not _beacon or player.health <= 0:
 		return
-	if not _beacon.lit and player.position.x >= _beacon.global_position.x - 22:
+	if not _beacon.lit and _reached_checkpoint():
 		_beacon.lit = true
 		_checkpoint_blood = player.blood_drinks
 		player.refill_health()
@@ -118,6 +137,10 @@ func _physics_process(delta: float) -> void:
 	if _beacon.lit and chapter in Trial.PATTERNS and trial == null:
 		if _saved_wave < Trial.PATTERNS[chapter].size():
 			_start_trial()
+
+
+func _reached_checkpoint() -> bool:
+	return player.position.x >= _beacon.global_position.x - 22
 
 
 func _start_trial() -> void:
@@ -222,6 +245,8 @@ func _change_level(path: String, source: String) -> Error:
 	if source != "new_game":
 		level.set("elapsed", elapsed)
 		level.set("deaths", deaths)
+		level.set("kills", kills)
+		level.set("parries", parries)
 	if source == "advance":
 		level.set("_entry_health", player.health)
 		level.set("_entry_feed_cooldown", player.feed_cooldown_remaining)

@@ -48,9 +48,9 @@ size = Vector2(54, 76)
 script = ExtResource("1_level")
 chapter = 4
 level_title = "Кровельный обход"
-objective = "Пересеките мост над водостоком и найдите выход на грозовые крыши."
+objective = "Пересеките мост над водостоком и найдите выход к Вороньему гнезду."
 world_size = Vector2i(2540, 760)
-next_level = "res://scenes/levels/10_storm_roofs.tscn"
+next_level = "res://scenes/levels/14_raven_eyrie.tscn"
 has_windows = true
 
 [node name="Ambient" type="CanvasModulate" parent="."]

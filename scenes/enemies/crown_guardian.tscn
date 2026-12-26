@@ -1,0 +1,28 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/crown_guardian.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/game/dusk/wardens.png" id="2"]
+
+[sub_resource type="CapsuleShape2D" id="Guardian"]
+radius = 28.0
+height = 104.0
+
+[node name="CrownGuardian" type="CharacterBody2D" groups=["enemies"]]
+z_index = 4
+collision_layer = 4
+collision_mask = 0
+script = ExtResource("1")
+patrol_radius = 0.0
+armored = true
+max_health = 340
+attack_damage = 12
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -55)
+shape = SubResource("Guardian")
+
+[node name="Sprite" type="Sprite2D" parent="."]
+position = Vector2(0, -72)
+texture = ExtResource("2")
+hframes = 8
+vframes = 3

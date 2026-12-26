@@ -1,7 +1,8 @@
 extends SceneTree
 
 const Wings := preload("res://tests/wing_routes.gd")
-const ROUTE := [1, 2, 6, 7, 3, 8, 9, 4, 10, 11, 5]
+const WingPilot := preload("res://tests/wing_driver.gd")
+const ROUTE := [1, 2, 12, 6, 7, 3, 13, 8, 9, 4, 14, 10, 11, 5]
 const BASEMENT := "res://scenes/levels/01_basement.tscn"
 const JUMPS := {
 	1: [252.0, 393.0, 514.0, 815.0, 933.0, 1059.0, 1189.0, 1750.0, 1917.0, 2065.0],
@@ -81,11 +82,30 @@ func _run() -> void:
 	await _frames(5)
 	if not _check(current_scene.scene_file_path == BASEMENT, "Enter returns to the basement"):
 		return
-	print("Castle playthrough passed: all eleven levels, lanterns, windows, restart and ending.")
+	print("Castle playthrough passed: all fourteen levels, lanterns, windows, restart and ending.")
 	quit(0)
 
 
+func _cross_wing(level: Node, chapter: int) -> bool:
+	var pilot := WingPilot.new()
+	for i in 3600:
+		await physics_frame
+		if not is_instance_valid(level) or level != current_scene:
+			pilot.release()
+			while not current_scene:
+				await process_frame
+			return _check(current_scene.chapter == ROUTE[ROUTE.find(chapter) + 1]
+				and pilot.step == WingPilot.Paths.MAPS[chapter].size() - 1
+				and pilot.boosts == (3 if chapter == 14 else 0), "All crown platform routes end at their exit")
+		if not _check(level.player._fall_reappear == 0, "Fell in wing %d at step %d" % [chapter, pilot.step]):
+			return false
+		pilot.drive(level, level.player)
+	return _check(false, "Blocked on step %d in wing %d" % [pilot.step, chapter])
+
+
 func _cross_level(level: Node, chapter: int) -> bool:
+	if chapter in WingPilot.Paths.MAPS:
+		return await _cross_wing(level, chapter)
 	var body: CharacterBody2D = level.get_node("Vampire")
 	var jumps: Array = JUMPS[chapter] if chapter in JUMPS else Wings.JUMPS[chapter]
 	var next_jump := 0

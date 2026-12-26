@@ -3,6 +3,7 @@ extends SceneTree
 # Automated traversal, with all enemies, collisions, daylight and retries enabled.
 # Use the same platform takeoff points as the separate geometry tests.
 const Wings := preload("res://tests/wing_routes.gd")
+const WingPilot := preload("res://tests/wing_driver.gd")
 const Route := preload("res://tests/playthrough.gd")
 const Regent := preload("res://scripts/throne_regent.gd")
 const ACTIONS := [&"attack", &"feed", &"jump", &"move_right", &"move_left", &"crouch"]
@@ -11,7 +12,7 @@ var _seal_pilot := preload("res://tests/seal_driver.gd").new()
 var _swift := "--swift" in OS.get_cmdline_user_args()
 var _release_jump := -1
 var _frame := 0
-var _defeated := {}
+var _wing_pilot: WingPilot
 var _falls := 0
 var _was_falling := false
 var _visited := []
@@ -40,6 +41,7 @@ func _run() -> void:
 			continue
 		if current_scene != level:
 			level = current_scene
+			_wing_pilot = WingPilot.new() if level.chapter in WingPilot.Paths.MAPS else null
 			if _visited.is_empty() or _visited.back() != level.chapter:
 				_visited.append(level.chapter)
 			print("Entering %s at %.1f s, last segment %.1f s, deaths %d, blood %d" % [
@@ -54,8 +56,8 @@ func _run() -> void:
 			if _visited != Route.ROUTE or not level.get_node("HUD/Finish").visible:
 				_fail("Incomplete route: " + str(_visited))
 				return
-			print("Throne claimed in %.1f s. Kills %d, falls %d, deaths %d, blood %d" % [
-				level.elapsed, _defeated.size(), _falls, level.deaths, level.player.blood_drinks])
+			print("Throne claimed in %.1f s. Kills %d, parries %d, falls %d, deaths %d, blood %d" % [
+				level.elapsed, level.kills, level.parries, _falls, level.deaths, level.player.blood_drinks])
 			print("Objects %d, orphan nodes %d, static bytes %d" % [Performance.get_monitor(Performance.OBJECT_COUNT),
 				Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT), OS.get_static_memory_usage()])
 			runs -= 1
@@ -65,7 +67,6 @@ func _run() -> void:
 			for action in ACTIONS:
 				Input.action_release(action)
 			_visited.clear()
-			_defeated.clear()
 			_falls = 0
 			_release_jump = -1
 			level.get_node("HUD/Finish/Copy/Restart").pressed.emit()
@@ -75,9 +76,13 @@ func _run() -> void:
 		if hero._fall_reappear > 0 and not _was_falling:
 			_falls += 1
 		_was_falling = hero._fall_reappear > 0
-		for enemy in level.get_node("Enemies").get_children():
-			if enemy.health == 0:
-				_defeated[enemy.get_instance_id()] = true
+		if _wing_pilot:
+			if tick - start_frame > 7100 or level.deaths > 20:
+				_fail("Stalled at %s in %s, landing %d" % [hero.position, level.level_title, _wing_pilot.step])
+				return
+			if hero.health > 0:
+				_wing_pilot.drive(level, hero)
+			continue
 		Input.action_release(&"attack")
 		Input.action_release(&"feed")
 		if _frame == _release_jump:
@@ -93,9 +98,6 @@ func _run() -> void:
 			if _last_known != progress:
 				_last_known = progress
 				print("  Seal %d.%d (%s), t=%.1f, %d HP" % [level.trial.wave, level.trial.step, level.trial.goal, level.elapsed, hero.health])
-			var foe = level.trial.foe
-			if is_instance_valid(foe) and foe.health == 0:
-				_defeated[foe.get_instance_id()] = true
 			_seal_pilot.drive(level.trial, hero)
 			continue
 		if is_instance_valid(level.regent) and level.regent.active:
