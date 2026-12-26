@@ -14,6 +14,7 @@ var _options_button: Button
 
 
 func _ready() -> void:
+	CastlePad.lost.connect(_pause_if_playing)
 	$Shade/Center/Card.add_theme_stylebox_override("panel", UI.frame())
 	UI.button(daylight.get_node("Continue"))
 	UI.button(_resume_button)
@@ -36,12 +37,17 @@ func _notification(what: int) -> void:
 	if not is_node_ready():
 		return
 	if what in [NOTIFICATION_APPLICATION_FOCUS_OUT, NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_WM_WINDOW_FOCUS_OUT]:
-		if not visible and not get_tree().paused and not _level.finished and not _level._changing_scene:
-			_open()
+		_pause_if_playing()
+
+
+func _pause_if_playing() -> void:
+	if not visible and not get_tree().paused and not _level.finished and not _level._changing_scene:
+		_open()
 
 
 func _input(event: InputEvent) -> void:
-	if event.is_action_pressed(&"pause") and not _level.finished and not _level._changing_scene:
+	var close := visible and event.is_action_pressed(&"ui_cancel")
+	if (event.is_action_pressed(&"pause") or close) and not _level.finished and not _level._changing_scene:
 		get_viewport().set_input_as_handled()
 		if visible:
 			_resume()

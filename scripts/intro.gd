@@ -31,6 +31,7 @@ func _ready() -> void:
 	if CastleSave.best_seconds > 0:
 		$Record.text = "Лучшее время   " + UI.duration(CastleSave.best_seconds)
 	CastleScreen.layout_changed.connect(_layout)
+	CastlePad.changed.connect(_layout)
 	_layout()
 	$Start.grab_focus()
 
@@ -54,7 +55,14 @@ func _layout() -> void:
 	$Help.position = Vector2(32, actions_y + 125) if tall else Vector2(60, 366)
 	$Record.position = Vector2(32, actions_y + (208 if _resume else 170)) if tall else Vector2(60, 401)
 	if not _resume:
-		$Help.text = "Прыжок выше, если удерживать кнопку" if tall else "Управление на экране" if DisplayServer.is_touchscreen_available() else "Enter   •   начать         Esc   •   пауза"
+		if CastlePad.active:
+			$Help.text = "A   •   начать         Start   •   пауза"
+		elif tall:
+			$Help.text = "Прыжок выше, если удерживать кнопку"
+		elif DisplayServer.is_touchscreen_available():
+			$Help.text = "Управление на экране"
+		else:
+			$Help.text = "Enter   •   начать         Esc   •   пауза"
 
 
 func _progress(saved: Dictionary) -> String:

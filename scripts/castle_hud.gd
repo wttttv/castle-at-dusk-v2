@@ -14,6 +14,9 @@ var _location := ""
 var _notice := ""
 var _notice_time := 0.0
 var _touch := false
+var _pad := false
+@onready var _help: Label = $Pause/Shade/Center/Card/Copy/Controls
+@onready var _keyboard_help := _help.text
 var _trim := Trim.new()
 var _frame := preload("res://scripts/portrait_frame.gd").new()
 var _last_second := -1
@@ -76,11 +79,22 @@ func _ready() -> void:
 	UI.button($Finish/Copy/Restart)
 	$Finish/Copy/Restart.pressed.connect(get_parent().new_game)
 	$Touch.touch_mode_changed.connect(_input_mode)
+	CastlePad.changed.connect(_device_changed)
+	_device_changed()
+
+
+func _device_changed() -> void:
+	if CastlePad.active and $Touch.touch_mode and not CastleScreen.portrait:
+		$Touch._switch_mode(false)
 	_input_mode($Touch.touch_mode)
 
 
 func _input_mode(touch: bool) -> void:
 	_touch = touch
+	_pad = CastlePad.active and not touch
+	_help.text = ("Стик или крестовина   ·   движение и присед\nA   Прыжок      X   Меч      Y   Кровь      RB   Рывок\nДля парирования ударьте перед атакой врага" if _pad else _keyboard_help)
+	$Abilities/Attack/Key.text = "X" if _pad else "ЛКМ / K"
+	$PauseButton.tooltip_text = "Пауза  ·  Start" if _pad else "Пауза  ·  Esc"
 	_layout()
 
 
@@ -203,7 +217,7 @@ func track_player(player: Player) -> void:
 	player.parried.connect(_parry_effect)
 	player.blood_empowered.connect(func(): _skill_tip("Алое сердце   ·   лечение кровью +5 HP", 3.4))
 	player.dash_ability_unlocked.connect(func():
-		var key := "Две стрелки" if _touch else "Shift"
+		var key := "Две стрелки" if _touch else "RB" if _pad else "Shift"
 		_skill_tip(key + "   ·   рывок сквозь врага даёт HP", 3.4)
 	)
 	blood_bar.max_value = Player.BLOOD_TO_UNLOCK_DASH
@@ -267,18 +281,28 @@ func _guidance() -> String:
 		if lower and _player.position.x > level.exit_area.position.x - 170:
 			return "В башню ведут обе двери"
 		if (lower and _player.position.x < 1460) or (_player.position.x > 2920 and _player.position.x < 3590):
-			return "Ведите палец от стрелки вниз в сторону, чтобы идти пригнувшись" if _touch else "S или ↓   ·   пройдите под маятником пригнувшись"
+			if _touch:
+				return "Ведите палец от стрелки вниз в сторону, чтобы идти пригнувшись"
+			return ("Стик вниз" if _pad else "S или ↓") + "   ·   пройдите под маятником пригнувшись"
 	if level.chapter != 1:
 		return ""
 	var x := _player.position.x
 	if x < 225 and level.has_node("Enemies/CellHuntress") and level.get_node("Enemies/CellHuntress").health > 0:
 		if _player.position.distance_to(level.get_node("Enemies/CellHuntress").position) <= Player.FEED_RANGE:
-			return "Нажмите на каплю справа, чтобы выпить кровь" if _touch else "L или ПКМ  ·  выпейте кровь и восстановите здоровье"
-		return "Стрелка вправо  ·  подойдите к охотнице с каплей" if _touch else "D или стрелка вправо  ·  подойдите к охотнице с каплей"
+			if _touch:
+				return "Нажмите на каплю справа, чтобы выпить кровь"
+			return ("Y" if _pad else "L или ПКМ") + "  ·  выпейте кровь и восстановите здоровье"
+		var key := "Стрелка вправо" if _touch else "Стик вправо" if _pad else "D или стрелка вправо"
+		return key + "  ·  подойдите к охотнице с каплей"
 	if x < 525:
-		return "Удерживайте прыжок, чтобы подняться выше" if _touch else "D + Пробел  ·  прыгните вперёд и удерживайте для высоты"
+		if _touch:
+			return "Удерживайте прыжок, чтобы подняться выше"
+		return ("Стик + A" if _pad else "D + Пробел") + "  ·  прыгните вперёд и удерживайте для высоты"
 	if x < 790:
-		return "Бейте мечом до появления капли" if _touch else "K  ·  удар мечом     L  ·  выпейте кровь, когда появится капля"
+		if _touch:
+			return "Бейте мечом до появления капли"
+		var keys := ["X", "Y"] if _pad else ["K", "L"]
+		return "%s  ·  удар мечом     %s  ·  выпейте кровь, когда появится капля" % keys
 	if x < 1110:
 		return "Отпустите прыжок раньше, чтобы прыгнуть короче"
 	return ""
@@ -339,9 +363,9 @@ func _process(delta: float) -> void:
 		blood_bar.queue_redraw()
 	dash_icon.value = _player.dash_readiness()
 	dash_slot.modulate = Color.WHITE if unlocked else Color(0.78, 0.74, 0.81, 0.8)
-	var key := "Shift" if unlocked else "%d / 6" % _player.blood_drinks
+	var key := ("RB" if _pad else "Shift") if unlocked else "%d / 6" % _player.blood_drinks
 	$Abilities/Dash/Key.text = "%.1f с" % _player.dash_cooldown_remaining if _player.dash_cooldown_remaining > 0 else key
-	$Abilities/Feed/Key.text = "%.1f с" % _player.feed_cooldown_remaining if _player.feed_cooldown_remaining > 0 else "ПКМ / L"
+	$Abilities/Feed/Key.text = "%.1f с" % _player.feed_cooldown_remaining if _player.feed_cooldown_remaining > 0 else "Y" if _pad else "ПКМ / L"
 	var pulse_scale := 1.0
 	for enemy in get_tree().get_nodes_in_group(&"enemies"):
 		if not enemy.is_visible_in_tree() or enemy.blood_pulse_scale <= 1:

@@ -285,7 +285,7 @@ func _move_axis() -> float:
 		return _move_direction
 	if left or right:
 		_move_direction = -1.0 if left else 1.0
-		return _move_direction
+		return Input.get_axis(&"move_left", &"move_right")
 	return 0.0
 
 

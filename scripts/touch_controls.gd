@@ -144,6 +144,8 @@ func _input(event: InputEvent) -> void:
 		return
 	if event is InputEventKey and event.pressed and not event.echo:
 		_switch_mode(false)
+	elif event is InputEventJoypadButton and event.pressed:
+		_switch_mode(false)
 	elif event is InputEventScreenTouch:
 		if event.pressed and not event.canceled:
 			_switch_mode(true)
