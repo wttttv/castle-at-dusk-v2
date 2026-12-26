@@ -1,29 +1,191 @@
 Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
 
 Entering Подвал at 0.0 s, last segment 0.0 s, deaths 0, blood 0
-Entering Караульное крыло at 13.9 s, last segment 13.9 s, deaths 0, blood 1
-Entering Литейная at 25.9 s, last segment 12.0 s, deaths 0, blood 1
-Entering Колокольня at 103.9 s, last segment 78.0 s, deaths 0, blood 1
-Entering Парадная галерея at 181.1 s, last segment 77.3 s, deaths 0, blood 1
-Entering Акведук at 197.0 s, last segment 15.9 s, deaths 0, blood 2
-Entering Лунная часовня at 293.9 s, last segment 96.8 s, deaths 0, blood 3
-Entering Кровельный обход at 388.3 s, last segment 94.5 s, deaths 0, blood 3
-Entering Кровельный обход at 394.9 s, last segment 6.5 s, deaths 1, blood 3
-Entering Грозовые крыши at 407.6 s, last segment 12.7 s, deaths 1, blood 4
-Entering Алая цитадель at 501.5 s, last segment 93.9 s, deaths 1, blood 7
-Entering Тронный зал at 596.3 s, last segment 94.9 s, deaths 1, blood 8
-Throne claimed in 640.6 s. Kills 10, falls 2, deaths 1, blood 8
-Objects 1962, orphan nodes 0, static bytes 43240293
-Entering Подвал at 0.0 s, last segment 44.3 s, deaths 0, blood 0
-Entering Караульное крыло at 14.0 s, last segment 14.0 s, deaths 0, blood 2
-Entering Литейная at 26.2 s, last segment 12.2 s, deaths 0, blood 2
-Entering Колокольня at 104.2 s, last segment 78.0 s, deaths 0, blood 2
-Entering Парадная галерея at 181.4 s, last segment 77.3 s, deaths 0, blood 2
-Entering Акведук at 197.3 s, last segment 15.9 s, deaths 0, blood 3
-Entering Лунная часовня at 294.2 s, last segment 96.8 s, deaths 0, blood 4
-Entering Кровельный обход at 388.6 s, last segment 94.5 s, deaths 0, blood 4
-Entering Грозовые крыши at 401.3 s, last segment 12.7 s, deaths 0, blood 5
-Entering Алая цитадель at 493.7 s, last segment 92.3 s, deaths 0, blood 7
-Entering Тронный зал at 588.4 s, last segment 94.8 s, deaths 0, blood 8
-Throne claimed in 637.8 s. Kills 9, falls 2, deaths 0, blood 8
-Objects 1965, orphan nodes 0, static bytes 43534853
+Entering Караульное крыло at 15.1 s, last segment 15.1 s, deaths 0, blood 2
+Entering Терновый сад at 42.8 s, last segment 27.8 s, deaths 0, blood 2
+Entering Литейная at 99.4 s, last segment 56.6 s, deaths 0, blood 4
+  Seal 0.0 (cores), t=110.5, 100 HP
+  Seal 0.1 (cores), t=112.1, 100 HP
+  Seal 0.2 (cores), t=113.8, 100 HP
+  Seal 1.3 (cores), t=114.9, 100 HP
+  Seal 1.0 (duel), t=115.7, 100 HP
+  Seal 1.1 (duel), t=118.5, 100 HP
+  Seal 2.2 (duel), t=121.5, 100 HP
+  Seal 2.0 (high), t=122.3, 100 HP
+  Seal 2.1 (high), t=122.6, 100 HP
+  Seal 2.2 (high), t=124.3, 100 HP
+  Seal 2.3 (high), t=124.9, 100 HP
+  Seal 3.4 (high), t=125.6, 100 HP
+Entering Колокольня at 137.1 s, last segment 37.7 s, deaths 0, blood 5
+  Seal 0.0 (high), t=149.7, 100 HP
+  Seal 0.1 (high), t=150.3, 100 HP
+  Seal 0.2 (high), t=150.9, 100 HP
+  Seal 1.3 (high), t=151.6, 100 HP
+  Seal 1.0 (duel), t=152.4, 100 HP
+  Seal 1.1 (duel), t=156.7, 100 HP
+  Seal 2.2 (duel), t=160.0, 100 HP
+  Seal 2.0 (high), t=160.9, 100 HP
+  Seal 2.1 (high), t=162.1, 100 HP
+  Seal 2.2 (high), t=162.8, 100 HP
+  Seal 2.3 (high), t=164.0, 100 HP
+  Seal 2.4 (high), t=164.6, 100 HP
+  Seal 3.5 (high), t=165.3, 100 HP
+Entering Парадная галерея at 179.7 s, last segment 42.6 s, deaths 0, blood 8
+Entering Звёздные часы at 204.5 s, last segment 24.8 s, deaths 0, blood 10
+Entering Акведук at 275.3 s, last segment 70.8 s, deaths 0, blood 13
+  Seal 0.0 (valves), t=289.9, 85 HP
+  Seal 0.1 (valves), t=291.2, 85 HP
+  Seal 0.2 (valves), t=292.4, 85 HP
+  Seal 1.3 (valves), t=293.7, 85 HP
+  Seal 1.0 (duel), t=294.5, 85 HP
+  Seal 1.1 (duel), t=298.2, 85 HP
+  Seal 1.2 (duel), t=299.5, 85 HP
+  Seal 2.3 (duel), t=302.6, 85 HP
+  Seal 2.0 (valves), t=303.5, 85 HP
+  Seal 2.1 (valves), t=304.8, 85 HP
+  Seal 2.2 (valves), t=306.6, 85 HP
+  Seal 2.3 (valves), t=307.9, 85 HP
+  Seal 3.4 (valves), t=309.2, 97 HP
+Entering Лунная часовня at 323.0 s, last segment 47.7 s, deaths 0, blood 17
+  Seal 0.0 (mirrors), t=335.1, 100 HP
+  Seal 0.1 (mirrors), t=336.2, 100 HP
+  Seal 0.2 (mirrors), t=337.8, 90 HP
+  Seal 0.3 (mirrors), t=338.9, 90 HP
+  Seal 1.4 (mirrors), t=340.1, 100 HP
+  Seal 1.0 (duel), t=341.0, 100 HP
+  Seal 1.1 (duel), t=342.5, 88 HP
+  Seal 1.2 (duel), t=346.0, 100 HP
+  Seal 2.3 (duel), t=347.3, 100 HP
+  Seal 2.0 (high), t=348.2, 100 HP
+  Seal 2.1 (high), t=348.4, 100 HP
+  Seal 2.2 (high), t=349.7, 100 HP
+  Seal 2.3 (high), t=350.3, 100 HP
+  Seal 3.4 (high), t=351.0, 100 HP
+Entering Кровельный обход at 365.1 s, last segment 42.1 s, deaths 0, blood 20
+Entering Воронье гнездо at 388.1 s, last segment 23.0 s, deaths 0, blood 22
+Entering Грозовые крыши at 450.6 s, last segment 62.6 s, deaths 0, blood 24
+  Seal 0.0 (duel), t=464.0, 85 HP
+  Seal 0.1 (duel), t=467.9, 75 HP
+  Seal 1.2 (duel), t=470.3, 78 HP
+  Seal 1.0 (valves), t=471.1, 78 HP
+  Seal 1.1 (valves), t=473.0, 78 HP
+  Seal 1.2 (valves), t=474.2, 78 HP
+  Seal 1.3 (valves), t=476.1, 78 HP
+  Seal 2.4 (valves), t=477.3, 85 HP
+  Seal 2.0 (duel), t=478.2, 85 HP
+  Seal 2.1 (duel), t=481.5, 85 HP
+  Seal 2.2 (duel), t=484.3, 85 HP
+  Seal 3.3 (duel), t=487.7, 100 HP
+Entering Алая цитадель at 504.2 s, last segment 53.6 s, deaths 0, blood 30
+  Seal 0.0 (duel), t=517.7, 100 HP
+  Seal 0.1 (duel), t=521.1, 100 HP
+  Seal 0.2 (duel), t=523.9, 88 HP
+  Seal 1.3 (duel), t=528.1, 85 HP
+  Seal 1.0 (high), t=528.9, 85 HP
+  Seal 1.1 (high), t=529.5, 85 HP
+  Seal 1.2 (high), t=530.4, 76 HP
+  Seal 1.3 (high), t=531.0, 76 HP
+  Seal 2.4 (high), t=532.0, 85 HP
+  Seal 2.0 (duel), t=532.9, 85 HP
+  Seal 2.1 (duel), t=535.2, 85 HP
+  Seal 2.2 (duel), t=538.3, 75 HP
+  Seal 2.3 (duel), t=541.3, 78 HP
+  Seal 3.4 (duel), t=544.6, 80 HP
+Entering Тронный зал at 563.9 s, last segment 59.6 s, deaths 0, blood 36
+Throne claimed in 642.8 s. Kills 60, parries 9, falls 0, deaths 0, blood 37
+Objects 2105, orphan nodes 0, static bytes 68989751
+Entering Подвал at 0.0 s, last segment 78.9 s, deaths 0, blood 0
+Entering Караульное крыло at 15.1 s, last segment 15.1 s, deaths 0, blood 2
+Entering Терновый сад at 42.8 s, last segment 27.8 s, deaths 0, blood 2
+Entering Литейная at 99.4 s, last segment 56.6 s, deaths 0, blood 4
+  Seal 0.0 (cores), t=110.5, 100 HP
+  Seal 0.1 (cores), t=112.1, 100 HP
+  Seal 0.2 (cores), t=113.8, 100 HP
+  Seal 1.3 (cores), t=114.9, 100 HP
+  Seal 1.0 (duel), t=115.7, 100 HP
+  Seal 1.1 (duel), t=118.5, 100 HP
+  Seal 2.2 (duel), t=121.5, 100 HP
+  Seal 2.0 (high), t=122.3, 100 HP
+  Seal 2.1 (high), t=122.5, 100 HP
+  Seal 2.2 (high), t=124.3, 100 HP
+  Seal 2.3 (high), t=124.9, 100 HP
+  Seal 3.4 (high), t=125.5, 100 HP
+Entering Колокольня at 137.1 s, last segment 37.6 s, deaths 0, blood 5
+  Seal 0.0 (high), t=149.6, 100 HP
+  Seal 0.1 (high), t=150.3, 100 HP
+  Seal 0.2 (high), t=150.9, 100 HP
+  Seal 1.3 (high), t=151.6, 100 HP
+  Seal 1.0 (duel), t=152.4, 100 HP
+  Seal 1.1 (duel), t=156.7, 100 HP
+  Seal 2.2 (duel), t=160.0, 100 HP
+  Seal 2.0 (high), t=160.8, 100 HP
+  Seal 2.1 (high), t=162.1, 100 HP
+  Seal 2.2 (high), t=162.7, 100 HP
+  Seal 2.3 (high), t=164.0, 100 HP
+  Seal 2.4 (high), t=164.6, 100 HP
+  Seal 3.5 (high), t=165.3, 100 HP
+Entering Парадная галерея at 179.7 s, last segment 42.6 s, deaths 0, blood 8
+Entering Звёздные часы at 204.5 s, last segment 24.8 s, deaths 0, blood 10
+Entering Акведук at 275.3 s, last segment 70.8 s, deaths 0, blood 13
+  Seal 0.0 (valves), t=289.9, 85 HP
+  Seal 0.1 (valves), t=291.2, 85 HP
+  Seal 0.2 (valves), t=292.4, 85 HP
+  Seal 1.3 (valves), t=293.7, 85 HP
+  Seal 1.0 (duel), t=294.5, 85 HP
+  Seal 1.1 (duel), t=298.2, 85 HP
+  Seal 1.2 (duel), t=299.5, 85 HP
+  Seal 2.3 (duel), t=302.6, 85 HP
+  Seal 2.0 (valves), t=303.5, 85 HP
+  Seal 2.1 (valves), t=304.7, 85 HP
+  Seal 2.2 (valves), t=306.6, 85 HP
+  Seal 2.3 (valves), t=307.9, 85 HP
+  Seal 3.4 (valves), t=309.1, 97 HP
+Entering Лунная часовня at 323.0 s, last segment 47.7 s, deaths 0, blood 17
+  Seal 0.0 (mirrors), t=335.1, 100 HP
+  Seal 0.1 (mirrors), t=336.2, 100 HP
+  Seal 0.2 (mirrors), t=337.8, 90 HP
+  Seal 0.3 (mirrors), t=338.9, 90 HP
+  Seal 1.4 (mirrors), t=340.1, 100 HP
+  Seal 1.0 (duel), t=340.9, 100 HP
+  Seal 1.1 (duel), t=342.5, 88 HP
+  Seal 1.2 (duel), t=346.0, 100 HP
+  Seal 2.3 (duel), t=347.3, 100 HP
+  Seal 2.0 (high), t=348.1, 100 HP
+  Seal 2.1 (high), t=348.4, 100 HP
+  Seal 2.2 (high), t=349.6, 100 HP
+  Seal 2.3 (high), t=350.3, 100 HP
+  Seal 3.4 (high), t=351.0, 100 HP
+Entering Кровельный обход at 365.0 s, last segment 42.1 s, deaths 0, blood 20
+Entering Воронье гнездо at 388.0 s, last segment 23.0 s, deaths 0, blood 22
+Entering Грозовые крыши at 450.6 s, last segment 62.6 s, deaths 0, blood 24
+  Seal 0.0 (duel), t=464.0, 85 HP
+  Seal 0.1 (duel), t=467.9, 75 HP
+  Seal 1.2 (duel), t=470.2, 78 HP
+  Seal 1.0 (valves), t=471.1, 78 HP
+  Seal 1.1 (valves), t=472.9, 78 HP
+  Seal 1.2 (valves), t=474.2, 78 HP
+  Seal 1.3 (valves), t=476.1, 78 HP
+  Seal 2.4 (valves), t=477.3, 85 HP
+  Seal 2.0 (duel), t=478.2, 85 HP
+  Seal 2.1 (duel), t=481.5, 85 HP
+  Seal 2.2 (duel), t=484.3, 85 HP
+  Seal 3.3 (duel), t=487.7, 100 HP
+Entering Алая цитадель at 504.2 s, last segment 53.6 s, deaths 0, blood 30
+  Seal 0.0 (duel), t=517.7, 100 HP
+  Seal 0.1 (duel), t=521.1, 100 HP
+  Seal 0.2 (duel), t=523.9, 88 HP
+  Seal 1.3 (duel), t=528.0, 85 HP
+  Seal 1.0 (high), t=528.9, 85 HP
+  Seal 1.1 (high), t=529.5, 85 HP
+  Seal 1.2 (high), t=530.4, 76 HP
+  Seal 1.3 (high), t=530.9, 76 HP
+  Seal 2.4 (high), t=532.0, 85 HP
+  Seal 2.0 (duel), t=532.8, 85 HP
+  Seal 2.1 (duel), t=535.2, 85 HP
+  Seal 2.2 (duel), t=538.3, 75 HP
+  Seal 2.3 (duel), t=541.2, 78 HP
+  Seal 3.4 (duel), t=544.6, 80 HP
+Entering Тронный зал at 563.8 s, last segment 59.6 s, deaths 0, blood 36
+Throne claimed in 642.8 s. Kills 60, parries 9, falls 0, deaths 0, blood 37
+Objects 2108, orphan nodes 0, static bytes 69288095
+Live route passed: all fourteen chapters and coronation.

@@ -1,0 +1,204 @@
+version 26.5
+2026-12-26T13:31:04.077Z log Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+2026-12-26T13:31:04.104Z warning WebGL: non-portable extension enabled: WEBGL_polygon_mode
+2026-12-26T13:31:06.572Z log OpenGL API OpenGL ES 3.0 (WebGL 2.0) - Compatibility - Using Device: WebKit - WebKit WebGL
+2026-12-26T13:31:06.680Z log Build configuration: Emscripten 4.0.20, single-threaded, no GDExtension support.
+2026-12-26T13:31:08.994Z log Sample t=0.0, fps=1.0, count=1877, orphans=0
+2026-12-26T13:31:08.995Z log Entering Подвал at 0.0 s, last segment 0.0 s, deaths 0, blood 0
+Saved 1 1 Подвал 0
+loaded at 2026-12-26T13:31:09.693Z
+captured chapter-01
+2026-12-26T13:31:18.999Z log Sample t=10.0, fps=60.0, count=1896, orphans=0
+2026-12-26T13:31:24.435Z log Entering Караульное крыло at 15.1 s, last segment 15.1 s, deaths 0, blood 2
+Saved 2 2 Караульное крыло 0
+2026-12-26T13:31:29.233Z log Sample t=20.0, fps=60.0, count=2034, orphans=0
+captured chapter-02
+2026-12-26T13:31:39.623Z log Sample t=30.0, fps=58.0, count=2038, orphans=0
+2026-12-26T13:31:49.599Z log Sample t=40.0, fps=60.0, count=2038, orphans=0
+2026-12-26T13:31:52.542Z log Entering Терновый сад at 42.8 s, last segment 27.8 s, deaths 0, blood 2
+Saved 3 12 Терновый сад 0
+captured chapter-03
+2026-12-26T13:31:59.595Z log Sample t=50.0, fps=60.0, count=2065, orphans=0
+2026-12-26T13:32:10.650Z log Sample t=60.0, fps=46.0, count=2064, orphans=0
+2026-12-26T13:32:20.674Z log Sample t=70.0, fps=60.0, count=2083, orphans=0
+2026-12-26T13:32:30.606Z log Sample t=80.0, fps=61.0, count=2067, orphans=0
+2026-12-26T13:32:40.721Z log Sample t=90.0, fps=52.0, count=2070, orphans=0
+2026-12-26T13:32:50.276Z log Entering Литейная at 99.4 s, last segment 56.6 s, deaths 0, blood 4
+Saved 4 6 Литейная 0
+2026-12-26T13:32:50.734Z log Sample t=100.0, fps=56.0, count=1980, orphans=0
+captured chapter-04
+2026-12-26T13:33:00.741Z log Sample t=110.0, fps=56.0, count=1990, orphans=0
+2026-12-26T13:33:01.300Z log   Seal 0.0 (cores), t=110.5, 100 HP
+2026-12-26T13:33:02.934Z log   Seal 0.1 (cores), t=112.1, 100 HP
+2026-12-26T13:33:04.561Z log   Seal 0.2 (cores), t=113.8, 100 HP
+2026-12-26T13:33:05.670Z log   Seal 1.3 (cores), t=114.9, 100 HP
+2026-12-26T13:33:06.507Z log   Seal 1.0 (duel), t=115.7, 100 HP
+2026-12-26T13:33:09.276Z log   Seal 1.1 (duel), t=118.5, 100 HP
+2026-12-26T13:33:10.741Z log Sample t=120.0, fps=60.0, count=2002, orphans=0
+2026-12-26T13:33:12.240Z log   Seal 2.2 (duel), t=121.5, 100 HP
+2026-12-26T13:33:13.074Z log   Seal 2.0 (high), t=122.3, 100 HP
+2026-12-26T13:33:13.325Z log   Seal 2.1 (high), t=122.5, 100 HP
+2026-12-26T13:33:15.057Z log   Seal 2.2 (high), t=124.3, 100 HP
+2026-12-26T13:33:15.711Z log   Seal 2.3 (high), t=124.9, 100 HP
+2026-12-26T13:33:16.328Z log   Seal 3.4 (high), t=125.5, 100 HP
+2026-12-26T13:33:20.737Z log Sample t=130.0, fps=61.0, count=1995, orphans=0
+2026-12-26T13:33:27.972Z log Entering Колокольня at 137.1 s, last segment 37.6 s, deaths 0, blood 5
+Saved 5 7 Колокольня 0
+2026-12-26T13:33:30.728Z log Sample t=140.0, fps=60.0, count=2182, orphans=0
+captured chapter-05
+2026-12-26T13:33:40.444Z log   Seal 0.0 (high), t=149.7, 100 HP
+2026-12-26T13:33:40.724Z log Sample t=150.0, fps=61.0, count=2200, orphans=0
+2026-12-26T13:33:41.056Z log   Seal 0.1 (high), t=150.3, 100 HP
+2026-12-26T13:33:41.673Z log   Seal 0.2 (high), t=150.9, 100 HP
+2026-12-26T13:33:42.373Z log   Seal 1.3 (high), t=151.6, 100 HP
+2026-12-26T13:33:43.207Z log   Seal 1.0 (duel), t=152.4, 100 HP
+2026-12-26T13:33:47.507Z log   Seal 1.1 (duel), t=156.7, 100 HP
+2026-12-26T13:33:50.724Z log Sample t=160.0, fps=60.0, count=2196, orphans=0
+2026-12-26T13:33:50.807Z log   Seal 2.2 (duel), t=160.0, 100 HP
+2026-12-26T13:33:51.642Z log   Seal 2.0 (high), t=160.9, 100 HP
+2026-12-26T13:33:52.857Z log   Seal 2.1 (high), t=162.1, 100 HP
+2026-12-26T13:33:53.540Z log   Seal 2.2 (high), t=162.8, 100 HP
+2026-12-26T13:33:54.773Z log   Seal 2.3 (high), t=164.0, 100 HP
+2026-12-26T13:33:55.385Z log   Seal 2.4 (high), t=164.6, 100 HP
+2026-12-26T13:33:56.069Z log   Seal 3.5 (high), t=165.3, 100 HP
+2026-12-26T13:34:00.719Z log Sample t=170.0, fps=60.0, count=2186, orphans=0
+2026-12-26T13:34:10.561Z log Entering Парадная галерея at 179.7 s, last segment 42.6 s, deaths 0, blood 8
+Saved 6 3 Парадная галерея 0
+2026-12-26T13:34:10.732Z log Sample t=180.0, fps=60.0, count=2138, orphans=0
+captured chapter-06
+2026-12-26T13:34:20.728Z log Sample t=190.0, fps=60.0, count=2145, orphans=0
+2026-12-26T13:34:30.746Z log Sample t=200.0, fps=60.0, count=2135, orphans=0
+2026-12-26T13:34:35.346Z log Entering Звёздные часы at 204.5 s, last segment 24.8 s, deaths 0, blood 10
+Saved 7 13 Звёздные часы 0
+2026-12-26T13:34:40.744Z log Sample t=210.0, fps=60.0, count=2069, orphans=0
+captured chapter-07
+2026-12-26T13:34:50.745Z log Sample t=220.0, fps=60.0, count=2078, orphans=0
+2026-12-26T13:35:00.732Z log Sample t=230.0, fps=60.0, count=2075, orphans=0
+2026-12-26T13:35:10.702Z log Sample t=240.0, fps=60.0, count=2074, orphans=0
+2026-12-26T13:35:20.736Z log Sample t=250.0, fps=60.0, count=2082, orphans=0
+2026-12-26T13:35:30.728Z log Sample t=260.0, fps=60.0, count=2080, orphans=0
+2026-12-26T13:35:40.727Z log Sample t=270.0, fps=60.0, count=2076, orphans=0
+2026-12-26T13:35:46.612Z log Entering Акведук at 275.3 s, last segment 70.8 s, deaths 0, blood 13
+Saved 8 8 Акведук 0
+2026-12-26T13:35:51.022Z log Sample t=280.0, fps=60.0, count=2024, orphans=0
+captured chapter-08
+2026-12-26T13:36:00.972Z log Sample t=290.0, fps=60.0, count=2025, orphans=0
+2026-12-26T13:36:00.989Z log   Seal 0.0 (valves), t=289.9, 85 HP
+2026-12-26T13:36:02.255Z log   Seal 0.1 (valves), t=291.2, 85 HP
+2026-12-26T13:36:03.523Z log   Seal 0.2 (valves), t=292.4, 85 HP
+2026-12-26T13:36:04.773Z log   Seal 1.3 (valves), t=293.7, 85 HP
+2026-12-26T13:36:05.610Z log   Seal 1.0 (duel), t=294.5, 85 HP
+2026-12-26T13:36:09.332Z log   Seal 1.1 (duel), t=298.2, 85 HP
+2026-12-26T13:36:10.665Z log   Seal 1.2 (duel), t=299.5, 85 HP
+2026-12-26T13:36:11.047Z log Sample t=300.0, fps=60.0, count=2044, orphans=0
+2026-12-26T13:36:13.805Z log   Seal 2.3 (duel), t=302.6, 85 HP
+2026-12-26T13:36:14.640Z log   Seal 2.0 (valves), t=303.5, 85 HP
+2026-12-26T13:36:15.923Z log   Seal 2.1 (valves), t=304.8, 85 HP
+2026-12-26T13:36:17.806Z log   Seal 2.2 (valves), t=306.6, 85 HP
+2026-12-26T13:36:19.069Z log   Seal 2.3 (valves), t=307.9, 85 HP
+2026-12-26T13:36:20.314Z log   Seal 3.4 (valves), t=309.2, 97 HP
+2026-12-26T13:36:21.027Z log Sample t=310.0, fps=60.0, count=2022, orphans=0
+2026-12-26T13:36:31.035Z log Sample t=320.0, fps=60.0, count=2021, orphans=0
+2026-12-26T13:36:34.213Z log Entering Лунная часовня at 323.0 s, last segment 47.7 s, deaths 0, blood 17
+Saved 9 9 Лунная часовня 0
+captured chapter-09
+2026-12-26T13:36:41.010Z log Sample t=330.0, fps=61.0, count=2183, orphans=0
+2026-12-26T13:36:46.185Z log   Seal 0.0 (mirrors), t=335.1, 100 HP
+2026-12-26T13:36:47.301Z log   Seal 0.1 (mirrors), t=336.2, 100 HP
+2026-12-26T13:36:48.903Z log   Seal 0.2 (mirrors), t=337.8, 90 HP
+2026-12-26T13:36:50.002Z log   Seal 0.3 (mirrors), t=338.9, 90 HP
+2026-12-26T13:36:50.980Z log Sample t=340.0, fps=60.0, count=2186, orphans=0
+2026-12-26T13:36:51.231Z log   Seal 1.4 (mirrors), t=340.1, 100 HP
+2026-12-26T13:36:52.064Z log   Seal 1.0 (duel), t=341.0, 100 HP
+2026-12-26T13:36:53.652Z log   Seal 1.1 (duel), t=342.5, 88 HP
+2026-12-26T13:36:57.215Z log   Seal 1.2 (duel), t=346.0, 100 HP
+2026-12-26T13:36:58.515Z log   Seal 2.3 (duel), t=347.3, 100 HP
+2026-12-26T13:36:59.348Z log   Seal 2.0 (high), t=348.2, 100 HP
+2026-12-26T13:36:59.594Z log   Seal 2.1 (high), t=348.4, 100 HP
+2026-12-26T13:37:00.844Z log   Seal 2.2 (high), t=349.7, 100 HP
+2026-12-26T13:37:01.060Z log Sample t=350.0, fps=60.0, count=2209, orphans=0
+2026-12-26T13:37:01.456Z log   Seal 2.3 (high), t=350.3, 100 HP
+2026-12-26T13:37:02.156Z log   Seal 3.4 (high), t=351.0, 100 HP
+2026-12-26T13:37:11.035Z log Sample t=360.0, fps=60.0, count=2185, orphans=0
+2026-12-26T13:37:16.265Z log Entering Кровельный обход at 365.1 s, last segment 42.1 s, deaths 0, blood 20
+Saved 10 4 Кровельный обход 0
+2026-12-26T13:37:21.044Z log Sample t=370.0, fps=60.0, count=2032, orphans=0
+captured chapter-10
+2026-12-26T13:37:31.027Z log Sample t=380.0, fps=60.0, count=2024, orphans=0
+2026-12-26T13:37:39.244Z log Entering Воронье гнездо at 388.1 s, last segment 23.0 s, deaths 0, blood 22
+Saved 11 14 Воронье гнездо 0
+2026-12-26T13:37:41.009Z log Sample t=390.0, fps=60.0, count=2050, orphans=0
+captured chapter-11
+2026-12-26T13:37:50.981Z log Sample t=400.0, fps=60.0, count=2040, orphans=0
+2026-12-26T13:38:01.068Z log Sample t=410.0, fps=60.0, count=2053, orphans=0
+2026-12-26T13:38:10.995Z log Sample t=420.0, fps=60.0, count=2053, orphans=0
+2026-12-26T13:38:20.979Z log Sample t=430.0, fps=60.0, count=2057, orphans=0
+2026-12-26T13:38:30.973Z log Sample t=440.0, fps=61.0, count=2051, orphans=0
+2026-12-26T13:38:40.994Z log Sample t=450.0, fps=59.0, count=2054, orphans=0
+2026-12-26T13:38:41.797Z log Entering Грозовые крыши at 450.6 s, last segment 62.6 s, deaths 0, blood 24
+Saved 12 10 Грозовые крыши 0
+captured chapter-12
+2026-12-26T13:38:51.015Z log Sample t=460.0, fps=60.0, count=2047, orphans=0
+2026-12-26T13:38:55.276Z log   Seal 0.0 (duel), t=464.0, 85 HP
+2026-12-26T13:38:59.114Z log   Seal 0.1 (duel), t=467.9, 75 HP
+2026-12-26T13:39:01.002Z log Sample t=470.0, fps=60.0, count=2051, orphans=0
+2026-12-26T13:39:01.448Z log   Seal 1.2 (duel), t=470.3, 78 HP
+2026-12-26T13:39:02.268Z log   Seal 1.0 (valves), t=471.1, 78 HP
+2026-12-26T13:39:04.127Z log   Seal 1.1 (valves), t=473.0, 78 HP
+2026-12-26T13:39:05.372Z log   Seal 1.2 (valves), t=474.2, 78 HP
+2026-12-26T13:39:07.230Z log   Seal 1.3 (valves), t=476.1, 78 HP
+2026-12-26T13:39:08.493Z log   Seal 2.4 (valves), t=477.3, 85 HP
+2026-12-26T13:39:09.318Z log   Seal 2.0 (duel), t=478.2, 85 HP
+2026-12-26T13:39:10.943Z log Sample t=480.0, fps=60.0, count=2050, orphans=0
+2026-12-26T13:39:12.677Z log   Seal 2.1 (duel), t=481.5, 85 HP
+2026-12-26T13:39:15.413Z log   Seal 2.2 (duel), t=484.3, 85 HP
+2026-12-26T13:39:18.826Z log   Seal 3.3 (duel), t=487.7, 100 HP
+2026-12-26T13:39:20.885Z log Sample t=490.0, fps=60.0, count=2042, orphans=0
+2026-12-26T13:39:30.826Z log Sample t=500.0, fps=61.0, count=2032, orphans=0
+2026-12-26T13:39:35.298Z log Entering Алая цитадель at 504.2 s, last segment 53.6 s, deaths 0, blood 30
+Saved 13 11 Алая цитадель 0
+2026-12-26T13:39:40.826Z log Sample t=510.0, fps=60.0, count=2203, orphans=0
+captured chapter-13
+2026-12-26T13:39:48.727Z log   Seal 0.0 (duel), t=517.7, 100 HP
+2026-12-26T13:39:50.822Z log Sample t=520.0, fps=60.0, count=2193, orphans=0
+2026-12-26T13:39:52.092Z log   Seal 0.1 (duel), t=521.1, 100 HP
+2026-12-26T13:39:54.893Z log   Seal 0.2 (duel), t=523.9, 88 HP
+2026-12-26T13:39:59.063Z log   Seal 1.3 (duel), t=528.1, 85 HP
+2026-12-26T13:39:59.909Z log   Seal 1.0 (high), t=528.9, 85 HP
+2026-12-26T13:40:00.530Z log   Seal 1.1 (high), t=529.5, 85 HP
+2026-12-26T13:40:00.817Z log Sample t=530.0, fps=59.0, count=2202, orphans=0
+2026-12-26T13:40:01.437Z log   Seal 1.2 (high), t=530.4, 76 HP
+2026-12-26T13:40:01.989Z log   Seal 1.3 (high), t=531.0, 76 HP
+2026-12-26T13:40:03.047Z log   Seal 2.4 (high), t=532.0, 85 HP
+2026-12-26T13:40:03.872Z log   Seal 2.0 (duel), t=532.9, 85 HP
+2026-12-26T13:40:06.185Z log   Seal 2.1 (duel), t=535.2, 85 HP
+2026-12-26T13:40:09.330Z log   Seal 2.2 (duel), t=538.3, 75 HP
+2026-12-26T13:40:10.764Z log Sample t=540.0, fps=61.0, count=2202, orphans=0
+2026-12-26T13:40:12.218Z log   Seal 2.3 (duel), t=541.3, 78 HP
+2026-12-26T13:40:15.543Z log   Seal 3.4 (duel), t=544.6, 80 HP
+2026-12-26T13:40:20.801Z log Sample t=550.0, fps=61.0, count=2184, orphans=0
+2026-12-26T13:40:30.771Z log Sample t=560.0, fps=59.0, count=2175, orphans=0
+2026-12-26T13:40:34.902Z log Entering Тронный зал at 563.9 s, last segment 59.6 s, deaths 0, blood 36
+Saved 14 5 Тронный зал 0
+2026-12-26T13:40:40.793Z log Sample t=570.0, fps=61.0, count=1952, orphans=0
+2026-12-26T13:40:50.759Z log Sample t=580.0, fps=61.0, count=1948, orphans=0
+captured chapter-14
+2026-12-26T13:41:00.735Z log Sample t=590.0, fps=60.0, count=1952, orphans=0
+2026-12-26T13:41:10.735Z log Sample t=600.0, fps=60.0, count=1946, orphans=0
+2026-12-26T13:41:20.736Z log Sample t=610.0, fps=60.0, count=1949, orphans=0
+2026-12-26T13:41:30.735Z log Sample t=620.0, fps=60.0, count=1947, orphans=0
+2026-12-26T13:41:40.735Z log Sample t=630.0, fps=60.0, count=1946, orphans=0
+2026-12-26T13:41:50.735Z log Sample t=640.0, fps=60.0, count=1955, orphans=0
+2026-12-26T13:41:53.720Z log Throne claimed in 642.8 s. Kills 60, parries 9, falls 0, deaths 0, blood 37
+2026-12-26T13:41:53.720Z log Objects 1961, orphan nodes 0, static bytes 0
+2026-12-26T13:41:53.720Z log Live route passed: all fourteen chapters and coronation.
+finished OK 651.559 real seconds 14 scenes
+captured throne
+Victory storage {"best":643,"run":{},"settings":{"effects":true,"hints":true,"motion":true,"music":true},"version":1}
+2026-12-26T13:41:57.456Z log Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+2026-12-26T13:41:57.481Z warning WebGL: non-portable extension enabled: WEBGL_polygon_mode
+2026-12-26T13:41:57.588Z log OpenGL API OpenGL ES 3.0 (WebGL 2.0) - Compatibility - Using Device: WebKit - WebKit WebGL
+2026-12-26T13:41:57.678Z log Build configuration: Emscripten 4.0.20, single-threaded, no GDExtension support.
+captured record
+Record on reload 643
+issues 0 []

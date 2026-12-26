@@ -1,0 +1,97 @@
+Entering Подвал at 0.0 s, last segment 0.0 s, deaths 0, blood 0
+Entering Караульное крыло at 15.1 s, last segment 15.1 s, deaths 0, blood 2
+Entering Терновый сад at 42.8 s, last segment 27.8 s, deaths 0, blood 2
+Entering Литейная at 99.4 s, last segment 56.6 s, deaths 0, blood 4
+Entering Колокольня at 137.1 s, last segment 37.7 s, deaths 0, blood 5
+Entering Парадная галерея at 179.7 s, last segment 42.6 s, deaths 0, blood 8
+Entering Звёздные часы at 204.5 s, last segment 24.8 s, deaths 0, blood 10
+Entering Акведук at 275.3 s, last segment 70.8 s, deaths 0, blood 13
+Entering Лунная часовня at 323.0 s, last segment 47.7 s, deaths 0, blood 17
+Entering Кровельный обход at 365.1 s, last segment 42.1 s, deaths 0, blood 20
+Entering Воронье гнездо at 388.1 s, last segment 23.0 s, deaths 0, blood 22
+Entering Грозовые крыши at 450.6 s, last segment 62.6 s, deaths 0, blood 24
+Entering Алая цитадель at 504.2 s, last segment 53.6 s, deaths 0, blood 30
+Entering Тронный зал at 563.9 s, last segment 59.6 s, deaths 0, blood 36
+Throne claimed in 642.8 s. Kills 60, parries 9, falls 0, deaths 0, blood 37
+Objects 2105, orphan nodes 0, static bytes 68989763
+Entering Подвал at 0.0 s, last segment 78.9 s, deaths 0, blood 0
+Entering Караульное крыло at 15.1 s, last segment 15.1 s, deaths 0, blood 2
+Entering Терновый сад at 42.8 s, last segment 27.8 s, deaths 0, blood 2
+Entering Литейная at 99.4 s, last segment 56.6 s, deaths 0, blood 4
+Entering Колокольня at 137.1 s, last segment 37.6 s, deaths 0, blood 5
+Entering Парадная галерея at 179.7 s, last segment 42.6 s, deaths 0, blood 8
+Entering Звёздные часы at 204.5 s, last segment 24.8 s, deaths 0, blood 10
+Entering Акведук at 275.3 s, last segment 70.8 s, deaths 0, blood 13
+Entering Лунная часовня at 323.0 s, last segment 47.7 s, deaths 0, blood 17
+Entering Кровельный обход at 365.0 s, last segment 42.1 s, deaths 0, blood 20
+Entering Воронье гнездо at 388.0 s, last segment 23.0 s, deaths 0, blood 22
+Entering Грозовые крыши at 450.6 s, last segment 62.6 s, deaths 0, blood 24
+Entering Алая цитадель at 504.2 s, last segment 53.6 s, deaths 0, blood 30
+Entering Тронный зал at 563.8 s, last segment 59.6 s, deaths 0, blood 36
+Throne claimed in 642.8 s. Kills 60, parries 9, falls 0, deaths 0, blood 37
+Objects 2108, orphan nodes 0, static bytes 69288107
+Entering Подвал at 0.0 s, last segment 78.9 s, deaths 0, blood 0
+Entering Караульное крыло at 15.1 s, last segment 15.1 s, deaths 0, blood 2
+Entering Терновый сад at 42.8 s, last segment 27.8 s, deaths 0, blood 2
+Entering Литейная at 99.4 s, last segment 56.6 s, deaths 0, blood 4
+Entering Колокольня at 137.1 s, last segment 37.6 s, deaths 0, blood 5
+Entering Парадная галерея at 179.7 s, last segment 42.6 s, deaths 0, blood 8
+Entering Звёздные часы at 204.5 s, last segment 24.8 s, deaths 0, blood 10
+Entering Акведук at 275.3 s, last segment 70.8 s, deaths 0, blood 13
+Entering Лунная часовня at 323.0 s, last segment 47.7 s, deaths 0, blood 17
+Entering Кровельный обход at 365.0 s, last segment 42.1 s, deaths 0, blood 20
+Entering Воронье гнездо at 388.0 s, last segment 23.0 s, deaths 0, blood 22
+Entering Грозовые крыши at 450.6 s, last segment 62.6 s, deaths 0, blood 24
+Entering Алая цитадель at 504.2 s, last segment 53.6 s, deaths 0, blood 30
+Entering Тронный зал at 563.8 s, last segment 59.6 s, deaths 0, blood 36
+Throne claimed in 642.8 s. Kills 60, parries 9, falls 0, deaths 0, blood 37
+Objects 2108, orphan nodes 0, static bytes 69349547
+Entering Подвал at 0.0 s, last segment 78.9 s, deaths 0, blood 0
+Entering Караульное крыло at 15.1 s, last segment 15.1 s, deaths 0, blood 2
+Entering Терновый сад at 42.8 s, last segment 27.8 s, deaths 0, blood 2
+Entering Литейная at 99.4 s, last segment 56.6 s, deaths 0, blood 4
+Entering Колокольня at 137.1 s, last segment 37.6 s, deaths 0, blood 5
+Entering Парадная галерея at 179.7 s, last segment 42.6 s, deaths 0, blood 8
+Entering Звёздные часы at 204.5 s, last segment 24.8 s, deaths 0, blood 10
+Entering Акведук at 275.3 s, last segment 70.8 s, deaths 0, blood 13
+Entering Лунная часовня at 323.0 s, last segment 47.7 s, deaths 0, blood 17
+Entering Кровельный обход at 365.0 s, last segment 42.1 s, deaths 0, blood 20
+Entering Воронье гнездо at 388.0 s, last segment 23.0 s, deaths 0, blood 22
+Entering Грозовые крыши at 450.6 s, last segment 62.6 s, deaths 0, blood 24
+Entering Алая цитадель at 504.2 s, last segment 53.6 s, deaths 0, blood 30
+Entering Тронный зал at 563.8 s, last segment 59.6 s, deaths 0, blood 36
+Throne claimed in 642.8 s. Kills 60, parries 9, falls 0, deaths 0, blood 37
+Objects 2108, orphan nodes 0, static bytes 69349547
+Entering Подвал at 0.0 s, last segment 78.9 s, deaths 0, blood 0
+Entering Караульное крыло at 15.1 s, last segment 15.1 s, deaths 0, blood 2
+Entering Терновый сад at 42.8 s, last segment 27.8 s, deaths 0, blood 2
+Entering Литейная at 99.4 s, last segment 56.6 s, deaths 0, blood 4
+Entering Колокольня at 137.1 s, last segment 37.6 s, deaths 0, blood 5
+Entering Парадная галерея at 179.7 s, last segment 42.6 s, deaths 0, blood 8
+Entering Звёздные часы at 204.5 s, last segment 24.8 s, deaths 0, blood 10
+Entering Акведук at 275.3 s, last segment 70.8 s, deaths 0, blood 13
+Entering Лунная часовня at 323.0 s, last segment 47.7 s, deaths 0, blood 17
+Entering Кровельный обход at 365.0 s, last segment 42.1 s, deaths 0, blood 20
+Entering Воронье гнездо at 388.0 s, last segment 23.0 s, deaths 0, blood 22
+Entering Грозовые крыши at 450.6 s, last segment 62.6 s, deaths 0, blood 24
+Entering Алая цитадель at 504.2 s, last segment 53.6 s, deaths 0, blood 30
+Entering Тронный зал at 563.8 s, last segment 59.6 s, deaths 0, blood 36
+Throne claimed in 642.8 s. Kills 60, parries 9, falls 0, deaths 0, blood 37
+Objects 2108, orphan nodes 0, static bytes 69349547
+Entering Подвал at 0.0 s, last segment 78.9 s, deaths 0, blood 0
+Entering Караульное крыло at 15.1 s, last segment 15.1 s, deaths 0, blood 2
+Entering Терновый сад at 42.8 s, last segment 27.8 s, deaths 0, blood 2
+Entering Литейная at 99.4 s, last segment 56.6 s, deaths 0, blood 4
+Entering Колокольня at 137.1 s, last segment 37.6 s, deaths 0, blood 5
+Entering Парадная галерея at 179.7 s, last segment 42.6 s, deaths 0, blood 8
+Entering Звёздные часы at 204.5 s, last segment 24.8 s, deaths 0, blood 10
+Entering Акведук at 275.3 s, last segment 70.8 s, deaths 0, blood 13
+Entering Лунная часовня at 323.0 s, last segment 47.7 s, deaths 0, blood 17
+Entering Кровельный обход at 365.0 s, last segment 42.1 s, deaths 0, blood 20
+Entering Воронье гнездо at 388.0 s, last segment 23.0 s, deaths 0, blood 22
+Entering Грозовые крыши at 450.6 s, last segment 62.6 s, deaths 0, blood 24
+Entering Алая цитадель at 504.2 s, last segment 53.6 s, deaths 0, blood 30
+Entering Тронный зал at 563.8 s, last segment 59.6 s, deaths 0, blood 36
+Throne claimed in 642.8 s. Kills 60, parries 9, falls 0, deaths 0, blood 37
+Objects 2108, orphan nodes 0, static bytes 69472467
+Live route passed: all fourteen chapters and coronation.
