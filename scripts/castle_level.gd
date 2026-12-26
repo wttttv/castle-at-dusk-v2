@@ -2,6 +2,7 @@ extends Node2D
 
 # Chapter IDs stay stable for existing scenes and analytics.
 const ROUTE := [1, 2, 6, 7, 3, 8, 9, 4, 10, 11, 5]
+const Atmosphere := preload("res://scripts/atmosphere.gd")
 const Fireball := preload("res://scripts/fireball.gd")
 const Trial := preload("res://scripts/altar_trial.gd")
 const Beacon := preload("res://scripts/blood_beacon.gd")
@@ -42,6 +43,7 @@ var _show_daylight_hint := false
 
 
 func _ready() -> void:
+	add_child(Atmosphere.new())
 	player.health = _entry_health if _entry_health > 0 else starting_health
 	player.feed_cooldown_remaining = _entry_feed_cooldown
 	player.blood_drinks = _entry_blood_drinks

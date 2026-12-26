@@ -1,6 +1,8 @@
 shader_type canvas_item;
 render_mode unshaded;
 
+uniform sampler2D bastion : filter_nearest, repeat_enable;
+uniform bool storm = false;
 uniform sampler2D clouds : filter_nearest, repeat_enable;
 uniform sampler2D mountains : filter_nearest, repeat_enable;
 uniform sampler2D treeline : filter_nearest, repeat_enable;
@@ -21,9 +23,9 @@ vec3 layer(vec3 background, vec4 art, vec3 day_tint, vec3 night_tint, float stre
 
 void fragment() {
 	vec2 p = floor(UV * world_size * 0.5) * 2.0;
-	vec2 sky = p - camera_offset * vec2(0.82, 0.84);
+	vec2 sky = p - camera_offset * vec2(0.93, 0.955);
 	float horizon = smoothstep(22.0, 381.0, sky.y);
-	vec3 day_sky = mix(vec3(0.24, 0.24, 0.39), vec3(0.87, 0.57, 0.46), horizon);
+	vec3 day_sky = mix(vec3(0.17, 0.15, 0.33), vec3(1.0, 0.49, 0.37), horizon);
 	vec3 night_sky = mix(vec3(0.055, 0.081, 0.19), vec3(0.26, 0.31, 0.46), horizon);
 	vec3 color = mix(day_sky, night_sky, night);
 
@@ -33,8 +35,8 @@ void fragment() {
 	float starlight = (1.0 - step(mix(0.85, 1.63, seed), distance(mod(sky, 34.0), star))) * step(0.67, seed) * seed;
 	color = mix(color, vec3(0.74, 0.82, 0.96), starlight * night * (1.0 - smoothstep(129.0, 240.0, sky.y)));
 
-	float sun_distance = distance(sky, vec2(188.0, 238.0));
-	float sun = max((1.0 - step(32.0, sun_distance)) * 0.82, (1.0 - smoothstep(27.0, 79.0, sun_distance)) * 0.20);
+	float sun_distance = distance(sky, vec2(535.0, 178.0));
+	float sun = max((1.0 - step(52.0, sun_distance)) * 0.82, (1.0 - smoothstep(48.0, 131.0, sun_distance)) * 0.20);
 	color = mix(color, vec3(1.0, 0.80, 0.57), sun * (1.0 - night));
 	vec2 moon = sky - vec2(625.0, 142.0);
 	float moon_radius = length(moon);
@@ -59,5 +61,11 @@ void fragment() {
 	color = layer(color, landscape(treeline, trees_p, vec2(795.0, 310.0)), vec3(0.92, 0.91, 1.09), vec3(0.41, 0.66, 0.97), 0.91);
 	vec2 forest_p = p - camera_offset * vec2(0.30, 0.35) - vec2(172.0, 437.0);
 	color = layer(color, landscape(forest, forest_p, vec2(585.0, 310.0)), vec3(0.72, 0.80, 0.93), vec3(0.38, 0.59, 0.79), 1.0);
+	vec2 skyline = p - camera_offset * vec2(0.74, 0.86) - vec2(0.0, 74.0);
+	color = layer(color, landscape(bastion, skyline, vec2(1008.0, 354.0)),
+		vec3(1.15, 0.89, 1.0), vec3(0.68, 0.83, 1.04), 0.78);
+	if (storm) {
+		color = mix(color, vec3(0.16, 0.17, 0.34), 0.17);
+	}
 	COLOR = vec4(color, 1.0);
 }

@@ -4,8 +4,6 @@ render_mode unshaded;
 uniform sampler2D cloud_art : filter_nearest, repeat_enable;
 uniform sampler2D hill_art : filter_nearest, repeat_enable;
 uniform sampler2D wood_art : filter_nearest, repeat_enable;
-uniform sampler2D window_art : filter_nearest, repeat_disable;
-uniform vec4 glass_rect;
 uniform float ironwork = 0.75;
 uniform float night : hint_range(0.0, 1.0);
 uniform float opening_ratio = 0.5;
@@ -20,17 +18,6 @@ vec3 exterior_layer(vec3 under, vec4 art, vec3 day_tint, float alpha) {
 
 void fragment() {
 	vec2 p = UV;
-	vec2 texel = floor(p * glass_rect.zw);
-	vec2 atlas_coords = (glass_rect.xy + texel + 0.5) / vec2(textureSize(window_art, 0));
-	float glass = step(0.85, texture(window_art, atlas_coords).r);
-	// Keep the original sash silhouette in the pointed crown and rectangular lower panes.
-	vec2 crown = (texel - vec2(27.5, 32.0)) / vec2(24.5, 31.4);
-	bool opening = texel.y < 32.0 ? dot(crown, crown) <= 1.0
-		: abs(texel.x - 27.5) < (texel.y < 66.0 ? 25.5 : 26.5);
-	if (!opening && glass == 0.0) {
-		discard;
-	}
-
 	vec3 sky_top = mix(vec3(0.44, 0.64, 0.66), vec3(0.08, 0.13, 0.25), night);
 	vec3 sky_low = mix(vec3(0.82, 0.80, 0.66), vec3(0.22, 0.29, 0.41), night);
 	vec3 out_color = mix(sky_top, sky_low, p.y);
@@ -70,6 +57,7 @@ void fragment() {
 		out_color = mix(out_color, mix(vec3(0.39, 0.34, 0.44), vec3(0.15, 0.16, 0.29), night), step(min(spire, far_roof), p.y));
 		out_color = mix(out_color, mix(vec3(0.26, 0.27, 0.35), vec3(0.08, 0.12, 0.21), night), step(near_roof, p.y));
 	}
-	vec3 tint = mix(vec3(0.78, 0.95, 0.84), vec3(0.66, 0.81, 1.0), night);
-	COLOR = vec4(out_color * tint * (1.0 - ironwork * (1.0 - glass)), 1.0);
+	// Warm glass at dusk turns lapis as the sun drops.
+	vec3 tint = mix(vec3(1.11, 0.81, 0.84), vec3(0.84, 0.87, 1.10), night);
+	COLOR = vec4(out_color * tint * (1.0 - ironwork * 0.18), 1.0);
 }

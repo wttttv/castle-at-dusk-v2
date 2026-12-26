@@ -1,14 +1,8 @@
 @tool
 extends Node2D
 
-const CASTLE_PROPS := preload("res://assets/game/castle/gothic_props.png")
-const SOURCE_CENTER := Vector2(142, 103)
-const IRONWORK := [
-	Vector2(137, 90), Vector2(147, 90), Vector2(148, 94), Vector2(147, 99),
-	Vector2(148, 107), Vector2(150, 109), Vector2(145, 113), Vector2(144, 115),
-	Vector2(140, 115), Vector2(139, 112), Vector2(135, 109), Vector2(137, 105),
-	Vector2(138, 98), Vector2(136, 95),
-]
+const LAMP := preload("res://assets/game/dusk/lantern.png")
+const HALO := preload("res://assets/game/dusk/halo.png")
 
 @onready var light: PointLight2D = $Light
 @onready var _steady_energy := light.energy
@@ -17,14 +11,9 @@ const IRONWORK := [
 
 var _time := 0.0
 var _flicker := 0.0
-var _outline := PackedVector2Array()
-var _uv := PackedVector2Array()
 
 
 func _ready() -> void:
-	for point: Vector2 in IRONWORK:
-		_outline.append((point - SOURCE_CENTER) * 1.6)
-		_uv.append(point / CASTLE_PROPS.get_size())
 	set_process(not Engine.is_editor_hint())
 
 
@@ -38,6 +27,12 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
-	# Cut just the fixture out of the atlas. The live lamp lights the wall around it.
-	var flame := 1.28 + 0.12 * _flicker
-	draw_polygon(_outline, PackedColorArray([Color(flame, flame, flame, 1.0)]), _uv, CASTLE_PROPS)
+	var frame := posmod(floori((_time + _phase) * 11), 8)
+	var glow := Color(1.0, 0.49, 0.17, 0.54 + 0.08 * _flicker)
+	draw_texture_rect(HALO, Rect2(-79, -79, 158, 158), false, glow)
+	draw_texture_rect_region(LAMP, Rect2(-13, -20, 26, 40),
+		Rect2(frame * 32, 0, 32, 48), Color(1.24, 1.27, 1.3))
+	for j in 3:
+		var y := fposmod(_time * 16 + j * 11 + _phase * 10, 34)
+		var at := Vector2(roundf(6 * sin(y * 0.2 + j)), -13 - roundf(y))
+		draw_rect(Rect2(at, Vector2(1, 2)), Color(1.0, 0.78, 0.34, 1 - y / 34))

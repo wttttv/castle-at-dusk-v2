@@ -10,6 +10,8 @@ var _wind := 0.0
 
 
 func _ready() -> void:
+	_sky.set_shader_parameter("bastion", preload("res://assets/game/dusk/spires.png"))
+	_sky.set_shader_parameter("storm", get_parent().chapter == 10)
 	CastleClock.light_changed.connect(_update_light)
 	_update_light(CastleClock.night)
 

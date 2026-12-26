@@ -1,11 +1,9 @@
 @tool
 extends Node2D
 
-const STONE := preload("res://assets/game/castle/old_castle_tiles.png")
-const PROPS := preload("res://assets/game/castle/gothic_props.png")
-const STONE_TILES := [Vector2(320, 176), Vector2(368, 176), Vector2(272, 176)]
-const TURRET_WINDOW := Rect2(213, 64, 37, 64)
-
+const STONE := preload("res://assets/game/dusk/ashlar.png")
+const HALO := preload("res://assets/game/dusk/halo.png")
+const LANCET := preload("res://assets/game/dusk/lancet.png")
 @export var size := Vector2(160, 37)
 @export var roof_height := 0.0
 @export var slit_window := true
@@ -22,8 +20,8 @@ func _parapet() -> void:
 	_stone(Rect2(0, -size.y, size.x, size.y + 2.0))
 	for x in range(6, floori(size.x) - 21, 43):
 		_stone(Rect2(x, -size.y - 19.0, 23, 20))
-		draw_rect(Rect2(x - 2, -size.y - 21.0, 27, 3), Color("626768"))
-	draw_rect(Rect2(0, -size.y, size.x, 3), Color("555d61"))
+		draw_rect(Rect2(x - 2, -size.y - 21.0, 27, 3), Color("7d768d"))
+	draw_rect(Rect2(0, -size.y, size.x, 3), Color("6b6277"))
 	draw_rect(Rect2(0, -4, size.x, 4), Color("151c27"))
 
 
@@ -33,8 +31,11 @@ func _turret() -> void:
 	draw_rect(Rect2(size.x - 9.0, -size.y, 9, size.y), Color("191e28"))
 	draw_rect(Rect2(-4, -size.y + 8.0, size.x + 8.0, 6), Color("474955"))
 	if slit_window:
-		draw_texture_rect_region(PROPS, Rect2(size.x * 0.5 - 13.0, -size.y + 21.0, 26, 46),
-			TURRET_WINDOW, Color(0.91, 0.87, 1.05))
+		var x := roundf(size.x * 0.5)
+		var y := 18 - size.y
+		draw_texture_rect(HALO, Rect2(x - 64, y - 41, 128, 132), false, Color("f37c5751"))
+		draw_rect(Rect2(x - 8, y + 23, 16, 29), Color("ffa155"))
+		draw_texture_rect(LANCET, Rect2(x - 15, y, 30, 58), false)
 	_draw_roof()
 
 
@@ -42,6 +43,8 @@ func _draw_roof() -> void:
 	var middle := size.x * 0.5
 	var end_width := middle + 13.0
 	var top := -size.y - roof_height
+	draw_rect(Rect2(middle - 1, top - 15, 2, 20), Color("22192f"))
+	draw_rect(Rect2(middle - 2, top - 18, 4, 4), Color("df995d"))
 	var rows := ceili(roof_height / 8.0)
 	for row in range(rows):
 		var fraction := float(row + 1) / rows
@@ -58,10 +61,4 @@ func _draw_roof() -> void:
 
 
 func _stone(bounds: Rect2) -> void:
-	draw_rect(bounds, Color("323842"))
-	for y in range(0, ceili(bounds.size.y), 20):
-		for x in range(0, ceili(bounds.size.x), 24):
-			var tile_size := Vector2(minf(24.0, bounds.size.x - x), minf(20.0, bounds.size.y - y))
-			var source: Vector2 = STONE_TILES[(x / 24 + y / 20) % STONE_TILES.size()]
-			draw_texture_rect_region(STONE, Rect2(bounds.position + Vector2(x, y), tile_size),
-				Rect2(source, tile_size * Vector2(1.25, 1.4)), Color(0.87, 0.94, 1.08, 0.82))
+	draw_texture_rect(STONE, bounds, true, Color(1.33, 1.28, 1.31))

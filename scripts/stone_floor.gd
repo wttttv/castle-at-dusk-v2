@@ -1,12 +1,9 @@
 @tool
 extends StaticBody2D
 
-const OLD_TILES := preload("res://assets/game/castle/old_castle_tiles.png")
-const GOTHIC_TILES := preload("res://assets/game/castle/gothic_tiles.png")
-const OLD_FACE := [Vector2(320, 176), Vector2(368, 176), Vector2(272, 176)]
-const GOTHIC_FACE := [Vector2(192, 192), Vector2(240, 192), Vector2(288, 192)]
-const OLD_CAP := [Vector2(320, 152), Vector2(368, 152)]
-
+const ASHLAR := preload("res://assets/game/dusk/ashlar.png")
+const CAP := preload("res://assets/game/dusk/coping.png")
+const CORBEL := preload("res://assets/game/dusk/corbel.png")
 @export var size := Vector2(160, 48)
 @export var rise := 0.0
 @export var gothic := false
@@ -34,45 +31,60 @@ func _ready() -> void:
 
 
 func _draw() -> void:
+	var bottom := maxf(-rise, 0.0) + size.y
+	var level := get_parent().get_parent() if is_inside_tree() else null
+	var outside: bool = level != null and level.get("open_air") == true
+	var course := 1 if carpet else 2 if outside else 0
+	var steps := ceili(size.x / 16.0) if not is_zero_approx(rise) else 1
+	# All risers share a texture origin, so the blocks run continuously under the steps.
+	for i in steps:
+		var x := roundf(size.x * i / steps)
+		var right := roundf(size.x * (i + 1) / steps)
+		var top := roundf(-rise * (i + 0.5) / steps)
+		var bounds := Rect2(x, top, right - x, bottom - top)
+		_stone(bounds, course)
+	if bottom >= 44 and size.x >= 90 and steps == 1:
+		var spans := maxi(1, roundi((size.x - 56) / 154))
+		for i in spans + 1:
+			var x := roundf(28 + (size.x - 56) * i / spans)
+			var h := minf(56.0, size.y - 12.0)
+			draw_texture_rect_region(CORBEL, Rect2(x - 20, 12, 40, h), Rect2(0, 0, 40, h))
+
+
+func _stone(rect: Rect2, course: int) -> void:
+	var left := rect.position.x
+	var top := rect.position.y
+	var width := rect.size.x
+	var bottom := rect.end.y
+	var tint := Color("f6e1de") if gothic else Color("f6f6ff")
+	draw_rect(rect, Color("0d0e1e"))
+	var row := floorf(top / 96.0) * 96
+	while row < bottom:
+		var y := maxf(top, row)
+		var height := minf(row + 96, bottom) - y
+		var x := left
+		while x < rect.end.x:
+			var u := fposmod(x, 192.0)
+			var span := minf(192 - u, rect.end.x - x)
+			draw_texture_rect_region(ASHLAR, Rect2(x, y, span, height),
+				Rect2(u, y - row, span, height), tint)
+			x += span
+		row += 96
+	var shade_y := minf(bottom, top + 124)
+	var shade := Color(0.02, 0.02, 0.07, 0.82)
+	var clear := Color(shade, 0)
+	draw_polygon(PackedVector2Array([rect.position, Vector2(rect.end.x, top),
+		Vector2(rect.end.x, shade_y), Vector2(left, shade_y)]), PackedColorArray([clear, clear, shade, shade]))
+	if shade_y < bottom:
+		draw_rect(Rect2(left, shade_y, width, bottom - shade_y), shade)
+	draw_rect(Rect2(left, bottom - 3, width, 3), Color("0a0a18"))
+	var offset := 0.0
+	while offset < width:
+		var h := minf(rect.size.y, 20)
+		var w := minf(width - offset, 192)
+		draw_texture_rect_region(CAP, Rect2(left + offset, top, w, h), Rect2(0, course * 20, w, h))
+		offset += w
 	if is_zero_approx(rise):
-		_stone(Rect2(Vector2.ZERO, size))
-		return
-	var bottom := maxf(0.0, -rise) + size.y
-	var steps := ceili(size.x / 24.0)
-	for step in range(steps):
-		var start := float(step) * size.x / steps
-		var end := float(step + 1) * size.x / steps
-		var y := -rise * ((start + end) * 0.5) / size.x
-		_stone(Rect2(start, roundf(y), end - start, bottom - roundf(y)))
-
-
-func _stone(rect: Rect2) -> void:
-	draw_rect(rect, Color("#14130e") if gothic else Color("#101c1b"))
-	var texture := GOTHIC_TILES if gothic else OLD_TILES
-	var faces := GOTHIC_FACE if gothic else OLD_FACE
-	var columns := ceili(rect.size.x / 32.0)
-	var ledge_height := minf(27.0 if gothic else 23.0, rect.size.y)
-	for row in range(ceili((rect.size.y - ledge_height) / 32.0)):
-		var y := ledge_height + row * 32.0
-		var height := minf(32.0, rect.size.y - y)
-		for column in range(columns):
-			var x := column * 32.0
-			var cell := Vector2(minf(32.0, rect.size.x - x), height)
-			var source: Vector2 = faces[posmod(column + row * 2 + int(rect.position.x / 24.0), faces.size())]
-			var shade := 0.54 if gothic else 0.88
-			shade *= lerpf(1.0, 0.53, y / maxf(rect.size.y, 32.0))
-			draw_texture_rect_region(texture, Rect2(rect.position + Vector2(x, y), cell),
-				Rect2(source, cell), Color(shade, shade, shade, 1.0))
-	for column in range(columns):
-		var x := column * 32.0
-		var cap := Vector2(minf(32.0, rect.size.x - x), ledge_height)
-		var source := Vector2(32, 32)
-		if not gothic:
-			source = OLD_CAP[posmod(column + int(rect.position.x / 24.0), OLD_CAP.size())]
-		draw_texture_rect_region(texture, Rect2(rect.position + Vector2(x, 0), cap),
-			Rect2(source, cap), Color(1.14, 1.12, 1.05))
-	if carpet:
-		draw_rect(Rect2(rect.position, Vector2(rect.size.x, 5)), Color("#692433"))
-		draw_rect(Rect2(rect.position + Vector2(0, 4), Vector2(rect.size.x, 1)), Color("#ad9051"))
-		for x in range(6, floori(rect.size.x) - 3, 16):
-			draw_rect(Rect2(rect.position + Vector2(x, 1), Vector2(3, 2)), Color("#ac7856"))
+		for x in [left, rect.end.x - 3]:
+			draw_rect(Rect2(x, top + 1, 3, 10), Color("8c6760"))
+			draw_rect(Rect2(x, top + 1, 2, 4), Color("ffd288"))

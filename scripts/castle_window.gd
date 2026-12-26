@@ -5,11 +5,8 @@ const SHADER := preload("res://shaders/window_view.gdshader")
 const CLOUDS := preload("res://assets/game/castle/clouds.png")
 const MOUNTAINS := preload("res://assets/game/castle/mountains.png")
 const FOREST := preload("res://assets/game/castle/forest.png")
-const CASTLE := preload("res://assets/game/castle/old_castle_props.png")
-const FRAME_SHADER := preload("res://shaders/prop_alpha.gdshader")
-const WINDOW_BAY := Rect2(735, 41, 150, 179)
-const GLASS := Rect2(782, 69, 56, 144)
-const SILL := Vector2(810, 218)
+const TRACERY := preload("res://assets/game/dusk/lancet.png")
+const HALO := preload("res://assets/game/dusk/halo.png")
 const DAY_LIGHT := Color("#ddd8b4")
 const NIGHT_LIGHT := Color("#8baafa")
 
@@ -35,10 +32,9 @@ func _ready() -> void:
 	shader_material.set_shader_parameter("cloud_art", CLOUDS)
 	shader_material.set_shader_parameter("hill_art", MOUNTAINS)
 	shader_material.set_shader_parameter("wood_art", FOREST)
-	shader_material.set_shader_parameter("window_art", CASTLE)
-	shader_material.set_shader_parameter("glass_rect", Vector4(GLASS.position.x, GLASS.position.y, GLASS.size.x, GLASS.size.y))
-	shader_material.set_shader_parameter("ironwork", 0.82 if bars else 0.24)
-	var glass := _bay_rect(GLASS)
+	shader_material.set_shader_parameter("ironwork", 0.9 if bars else 0.55)
+	var scale_factor := opening / TRACERY.get_size()
+	var glass := Rect2(Vector2(-28, -132) * scale_factor, Vector2(56, 117) * scale_factor)
 	shader_material.set_shader_parameter("opening_ratio", glass.size.x / glass.size.y)
 	_sky.position = glass.position
 	_sky.size = glass.size
@@ -46,11 +42,6 @@ func _ready() -> void:
 	_sky.material = shader_material
 	add_child(_sky)
 
-	var frame_material := ShaderMaterial.new()
-	frame_material.shader = FRAME_SHADER
-	frame_material.set_shader_parameter("cut_glass", true)
-	frame_material.set_shader_parameter("glass_rect", Vector4(GLASS.position.x, GLASS.position.y, GLASS.size.x, GLASS.size.y))
-	_frame.material = frame_material
 	_frame.draw.connect(_draw_frame)
 	add_child(_frame)
 
@@ -81,11 +72,17 @@ func set_night(night: float) -> void:
 	_lamp.energy = lerpf(0.96, 0.24, night)
 
 
+	_frame.self_modulate = Color.WHITE.lerp(Color(0.65, 0.77, 1.0), night)
+
+
 func _draw_frame() -> void:
-	_frame.draw_texture_rect_region(CASTLE, _bay_rect(WINDOW_BAY), WINDOW_BAY, Color(1.43, 1.45, 1.42))
-
-
-func _bay_rect(region: Rect2) -> Rect2:
-	var fit := opening / Vector2(132.0, 176.0)
-	# Frame and glass share this transform so their source pixels line up.
-	return Rect2((region.position - SILL) * fit, region.size * fit)
+	var pos := Vector2(-opening.x * 0.5, -opening.y)
+	_frame.draw_texture_rect(TRACERY, Rect2(pos, opening), false, Color(1.13, 1.08, 1.15))
+	var glow := Color("ffbf7e") if get_parent().get_parent().chapter in [2, 5, 11] else Color("adbefb")
+	_frame.draw_texture_rect(HALO, Rect2(pos - opening * 0.5, opening * 2), false, Color(glow, 0.24))
+	var start := pos + opening * Vector2(0.30, 0.49)
+	for x in [0.0, 0.25]:
+		var a := start + Vector2(opening.x * x, 0)
+		var b := a + Vector2(opening.x * 0.14, 0)
+		_frame.draw_polygon(PackedVector2Array([a, b, b + Vector2(-52, 180), a + Vector2(-104, 180)]),
+			PackedColorArray([Color(glow, 0.14), Color(glow, 0.10), Color(glow, 0), Color(glow, 0)]))

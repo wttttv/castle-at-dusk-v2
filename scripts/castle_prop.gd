@@ -1,10 +1,11 @@
 @tool
 extends Node2D
 
-const GOTHIC := preload("res://assets/game/castle/gothic_props.png")
+const RELIEFS := preload("res://assets/game/dusk/reliefs.png")
 const TILES := preload("res://assets/game/castle/old_castle_tiles.png")
-const MASK := preload("res://shaders/prop_alpha.gdshader")
 const WALL_LANTERN := preload("res://scenes/props/wall_lantern.tscn")
+const GATES := preload("res://assets/game/dusk/gates.png")
+const HALO := preload("res://assets/game/dusk/halo.png")
 const BANNER := 5
 const THRONE := 6
 const DECOR_NIGHT := Color(0.45, 0.52, 0.69)
@@ -25,9 +26,7 @@ const EMBROIDERY := [
 
 
 func _ready() -> void:
-	var mask := ShaderMaterial.new()
-	mask.shader = MASK
-	material = mask
+	material = null
 	if kind == 0:
 		add_child(WALL_LANTERN.instantiate())
 	elif (kind == BANNER or kind == THRONE) and not Engine.is_editor_hint():
@@ -38,23 +37,32 @@ func _ready() -> void:
 func _draw() -> void:
 	match kind:
 		1:
-			draw_texture_rect_region(GOTHIC, Rect2(-15, -134, 30, 134), Rect2(20, 42, 24, 100), Color(1.7, 1.65, 1.61))
+			draw_texture_rect_region(RELIEFS, Rect2(-56, -126, 112, 126), Rect2(0, 0, 128, 144))
 		2:
-			draw_texture_rect_region(TILES, Rect2(-32, -92, 64, 92), Rect2(656, 48, 48, 64), Color(1.85, 1.68, 1.43))
+			var outgoing := position.x > 320
+			if outgoing:
+				draw_texture_rect(HALO, Rect2(-122, -210, 244, 284), false, Color(1, 0.5, 0.2, 0.6))
+			draw_texture_rect_region(GATES, Rect2(-43, -116, 86, 116),
+				Rect2(96 if outgoing else 0, 0, 96, 128), Color(1.3, 1.2, 1.15))
 		3:
-			draw_texture_rect_region(GOTHIC, Rect2(-44, -102, 88, 102), Rect2(302, 62, 55, 77), Color(1.7, 1.65, 1.62))
+			draw_texture_rect_region(RELIEFS, Rect2(-64, -144, 128, 144), Rect2(384, 0, 128, 144))
 		4:
-			draw_texture_rect_region(GOTHIC, Rect2(-38, 0, 76, 80), Rect2(54, 0, 61, 59), Color(1.6, 1.51, 1.29))
+			draw_texture_rect(HALO, Rect2(-93, -20, 186, 128), false, Color("ff9f4d57"))
+			draw_texture_rect_region(RELIEFS, Rect2(-64, -48, 128, 144), Rect2(256, 0, 128, 144))
+			draw_texture_rect(preload("res://assets/game/dusk/chain.png"), Rect2(-16, -350, 32, 305), true)
 		BANNER:
 			_banner()
 		THRONE:
 			_throne()
 		7:
-			draw_texture_rect_region(GOTHIC, Rect2(-30, -80, 60, 80), Rect2(304, 219, 48, 57), Color(1.61, 1.53, 1.48))
+			draw_texture_rect_region(GATES, Rect2(-35, -94, 70, 94), Rect2(192, 0, 96, 128))
 		8:
-			draw_texture_rect_region(GOTHIC, Rect2(-63, -58, 126, 58), Rect2(16, 213, 144, 62), Color(1.43, 1.42, 1.36))
+			draw_texture_rect_region(RELIEFS, Rect2(-64, -144, 128, 144), Rect2(128, 0, 128, 144))
 		9:
-			draw_texture_rect_region(GOTHIC, Rect2(-54, -83, 108, 83), Rect2(23, 76, 94, 70), Color(1.5, 1.42, 1.22))
+			for i in 12:
+				var p := Vector2(-48 + i * 7, -6 - i * 6)
+				draw_rect(Rect2(p, Vector2(26, 6 + i * 6)), Color("1e192f"))
+				draw_rect(Rect2(p, Vector2(26, 2)), Color("484158"))
 
 
 func _set_decor_light(night: float) -> void:
