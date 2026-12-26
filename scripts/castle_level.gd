@@ -3,6 +3,7 @@ extends Node2D
 # Chapter IDs stay stable for existing scenes and analytics.
 const Book := preload("res://scripts/castle_save.gd")
 const ROUTE := Book.ROUTE
+const DoorProp := preload("res://scripts/castle_prop.gd")
 const Atmosphere := preload("res://scripts/atmosphere.gd")
 const Fireball := preload("res://scripts/fireball.gd")
 const Trial := preload("res://scripts/altar_trial.gd")
@@ -94,6 +95,10 @@ func _ready() -> void:
 	$HUD.update_health(player.health, player.max_health)
 	exit_area.set_collision_mask_value(PLAYER_TRIGGER_LAYER, true)
 	exit_area.body_entered.connect(_reach_exit)
+	# The two gallery exits share the same tower, one on each storey.
+	for prop in $Decor.get_children():
+		if prop is DoorProp and prop.kind == DoorProp.DOOR and is_equal_approx(prop.position.x, exit_area.position.x):
+			prop.watch_exit(self)
 	if _show_daylight_hint and CastleSave.settings.hints:
 		$HUD/Pause.show_daylight_hint(Player.DAY_MAX_HEALTH, Player.DAY_FEED_HEAL)
 	_analytics.enter_level(chapter, scene_file_path.get_file().get_basename(),
@@ -259,10 +264,16 @@ func _unhandled_input(event: InputEvent) -> void:
 		_load_level(FIRST_LEVEL, "new_game")
 
 
+func exit_locked() -> bool:
+	if is_instance_valid(boss) and boss.health > 0:
+		return true
+	return chapter in Trial.PATTERNS and (_saved_wave < Trial.PATTERNS[chapter].size() or is_instance_valid(trial))
+
+
 func _reach_exit(body: Node2D) -> void:
 	if body != player or _changing_scene or finished or player.health == 0:
 		return
-	if is_instance_valid(boss) and boss.health > 0:
+	if exit_locked():
 		return
 	if not next_level.is_empty():
 		_load_level(next_level, "advance")

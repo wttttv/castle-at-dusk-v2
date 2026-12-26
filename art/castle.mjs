@@ -257,7 +257,7 @@ for(let i=0;i<6;i++) sash.rect(2+i,196+i*2,108-i*2,2,stone[[1,5,3,2,1,0][i]])
 for(let i=0;i<9;i++) sash.rect(10+i*11,199,6,1,bronze)
 sash.save('lancet')
 
-const gates = new Pixels(96*3,128)
+const gates = new Pixels(96*11,128)
 for(let k=0;k<3;k++){
   const p=new Pixels(96,128)
   const open=k===1
@@ -305,6 +305,38 @@ for(let k=0;k<3;k++){
     }
   }
   gates.blit(p,k*96,0)
+}
+// The portcullis rises behind the pointed arch. Crop each bar to the
+// opening, leaving the jambs still as the room beyond fills with light.
+for(let i=0;i<8;i++){
+  const p=new Pixels(96,128)
+  const lift=[0,3,9,20,34,52,68,81][i],floor=117-lift
+  for(let y=0;y<128;y++)for(let x=0;x<96;x++){
+    let c=gates.at(96+x,y)
+    if((c&255)===0)continue
+    const inside=y>34&&y<118&&abs(x-48)<=round(arch(25,y-24,37))
+    if(inside){
+      c=mix(iron,c,.13+.87*i/7)
+      const col=(x+2)%10
+      const length=floor-y
+      if(length>0&&col<5&&length>abs(col-2)*2){
+        c=[black,stone[4],stone[5],stone[2],black][col]
+        if(length===6||length===5)c=gold
+      }
+      if([10,32,55].some(d=>length>=d&&length<=d+5)){
+        const band=length>=55?55:length>=32?32:10
+        c=[black,iron,stone[3],stone[3],bronze,black][length-band]
+        if(col===2&&length===band+3)c=ivory
+      }
+    }
+    p.dot(x,y,c)
+  }
+  if(floor>81){
+    star(p,48,floor-30,10,iron,black)
+    p.oval(48,floor-30,6,6,black)
+    star(p,48,floor-30,5,'ed475c',ivory)
+  }
+  gates.blit(p,(i+3)*96,0)
 }
 gates.save('gates')
 const lights = new Pixels(32*8,48)

@@ -27,6 +27,17 @@ func _run() -> void:
 
 	change_scene_to_file("res://scenes/levels/03_grand_gallery.tscn")
 	await scene_changed
+	var upper := current_scene.get_node("Decor/TowerDoor")
+	var lower := current_scene.get_node("Decor/LowerTowerDoor")
+	current_scene.player.position = Vector2(4240, 576)
+	await _frames(8)
+	if not _expect(upper._gate_step > 0 and upper._gate_step < 8 and upper._gate_step == lower._gate_step,
+			"Both gallery gates lift together"):
+		return
+	await _frames(30)
+	if not _expect(lower._gate_step == 8 and current_scene.get_node("Decor/Entrance")._gate_step == 0,
+			"The entrance stays closed and the exit is lit"):
+		return
 	current_scene.player.position = current_scene.get_node("LowerExit").position
 	await scene_changed
 	if not _expect(current_scene.chapter == 13, "Lower gallery door also leads to the clock tower"):
@@ -42,6 +53,9 @@ func _run() -> void:
 		hero.position = point
 		await _frames(4)
 		if not _expect(hero.health == hero.max_health and current_scene.trial != null, "Altar starts and heals"):
+			return
+		current_scene._reach_exit(hero)
+		if not _expect(current_scene.exit_locked() and not current_scene._changing_scene, "Unbroken seal blocks exit"):
 			return
 		var trial = current_scene.trial
 		var before: float = trial.danger.time

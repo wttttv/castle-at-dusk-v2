@@ -45,7 +45,7 @@ func _run() -> void:
 				"Guardian wakes, cannot be drained or enchanted"):
 			return
 		stage._reach_exit(hero)
-		if not _expect(not stage._changing_scene, "Live guardian bars the door"):
+		if not _expect(stage.exit_locked() and not stage._changing_scene, "Live guardian bars the door"):
 			return
 		await _frames(210)
 		if not _expect(guard.guard_up and not guard.take_damage(20, "sword"), "Read the shield"):
@@ -94,7 +94,7 @@ func _run() -> void:
 		if not _expect(echo == (i == 2), "The second dive is telegraphed on low health"):
 			return
 		await _frames(57)
-		if not _expect(not is_instance_valid(guard), "Guardian departs cleanly"):
+		if not _expect(not is_instance_valid(guard) and not stage.exit_locked(), "Guardian departs and the exit opens"):
 			return
 	print("Crown wings passed: three safe entries, six checkpoints, warnings, shielding, no-hit duels and three shards.")
 	quit(0)

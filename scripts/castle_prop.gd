@@ -6,6 +6,7 @@ const TILES := preload("res://assets/game/castle/old_castle_tiles.png")
 const WALL_LANTERN := preload("res://scenes/props/wall_lantern.tscn")
 const GATES := preload("res://assets/game/dusk/gates.png")
 const HALO := preload("res://assets/game/dusk/halo.png")
+const DOOR := 2
 const BANNER := 5
 const THRONE := 6
 const DECOR_NIGHT := Color(0.45, 0.52, 0.69)
@@ -25,7 +26,13 @@ const EMBROIDERY := [
 @export var accent := Color("#623039")
 
 
+var _exit_level: Node2D
+var _lift_time := 0.0
+var _gate_step := 0
+
+
 func _ready() -> void:
+	set_process(false)
 	material = null
 	if kind == 0:
 		add_child(WALL_LANTERN.instantiate())
@@ -34,16 +41,39 @@ func _ready() -> void:
 		_set_decor_light(CastleClock.night)
 
 
+func watch_exit(level: Node2D) -> void:
+	_exit_level = level
+	set_process(true)
+	queue_redraw()
+
+
+func _process(delta: float) -> void:
+	if not _exit_level or _exit_level.exit_locked():
+		return
+	if global_position.x - _exit_level.player.global_position.x > 348:
+		return
+	_lift_time += delta
+	var motion: bool = get_node("/root/CastleSave").settings.motion
+	var step := mini(8, floori(_lift_time * 18)) if motion else 8
+	if step != _gate_step:
+		_gate_step = step
+		queue_redraw()
+	if _gate_step == 8:
+		set_process(false)
+
+
 func _draw() -> void:
 	match kind:
 		1:
 			draw_texture_rect_region(RELIEFS, Rect2(-56, -126, 112, 126), Rect2(0, 0, 128, 144))
-		2:
-			var outgoing := position.x > 320
-			if outgoing:
-				draw_texture_rect(HALO, Rect2(-122, -210, 244, 284), false, Color(1, 0.5, 0.2, 0.6))
+		DOOR:
+			var tile := 0
+			if _exit_level:
+				tile = 1 if _gate_step == 8 else 3 + _gate_step
+				draw_texture_rect(HALO, Rect2(-122, -210, 244, 284), false,
+					Color(1, 0.5, 0.2, 0.13 + _gate_step * 0.06))
 			draw_texture_rect_region(GATES, Rect2(-43, -116, 86, 116),
-				Rect2(96 if outgoing else 0, 0, 96, 128), Color(1.3, 1.2, 1.15))
+				Rect2(96 * tile, 0, 96, 128), Color(1.3, 1.2, 1.15))
 		3:
 			draw_texture_rect_region(RELIEFS, Rect2(-64, -144, 128, 144), Rect2(384, 0, 128, 144))
 		4:
