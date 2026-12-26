@@ -90,6 +90,7 @@ var _animation_time := 0.0
 var _run_linger := 0.0
 var _move_direction := 1.0
 var _facing := 1
+var swing_number := 0
 var _attack_time := -1.0
 var _attack_recovery := 0.0
 var _attack_buffer := 0.0
@@ -285,6 +286,7 @@ func _update_attack_input(axis: float, delta: float) -> void:
 	# Only a deliberate press guards. Repeating swings by holding never auto-parry.
 	_guard_time = PARRY_WINDOW if _attack_buffer > 0.0 else 0.0
 	_return_swing = not _return_swing and _chain_window > 0.0
+	swing_number += 1
 	_attack_time = 0.0
 	_attack_buffer = 0.0
 	_swing_played = false
@@ -479,6 +481,11 @@ func take_damage(amount: int, direction := 0.0) -> void:
 		health_changed.emit(health, max_health)
 
 
+func heal(amount: int) -> void:
+	if health > 0:
+		_restore_health(amount)
+
+
 func refill_health() -> void:
 	if health > 0:
 		_restore_health(max_health)
@@ -508,7 +515,7 @@ func _try_start_feed() -> bool:
 	var best_distance := INF
 	var nearest: Node2D
 	for enemy: Node2D in get_tree().get_nodes_in_group(&"enemies"):
-		if not enemy.is_drainable() or not enemy.is_on_floor() or enemy.is_being_drained():
+		if not enemy.is_visible_in_tree() or not enemy.is_drainable() or not enemy.is_on_floor() or enemy.is_being_drained():
 			continue
 		var distance := global_position.distance_squared_to(enemy.global_position)
 		if distance < best_distance and _feed_reachable(enemy):

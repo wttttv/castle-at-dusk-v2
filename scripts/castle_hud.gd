@@ -134,8 +134,6 @@ func _guidance() -> String:
 	var trial = get_parent().trial
 	if is_instance_valid(trial):
 		_chapter.text = trial.title()
-		if trial.move == "C" and trial.remaining > 0 and not _touch:
-			return "S или вниз   ·   " + trial.hint()
 		return trial.hint()
 	var boss = get_parent().regent
 	_boss_bar.visible = is_instance_valid(boss) and boss.active

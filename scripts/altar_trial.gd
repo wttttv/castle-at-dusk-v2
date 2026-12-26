@@ -1,186 +1,298 @@
 extends Node2D
 
-## Each altar teaches one pattern before mixing it with earlier ones.
-## J = floor fire, C = high blades, M = lightning, S = sanctuary, B = break crystal.
-const PATTERNS := {
-	6:  ["MMSJJS", "JMSMJS", "JJSJMS"],
-	7:  ["CCSJCS", "JCJMCS", "CJMCJS"],
-	8:  ["SSMSMS", "MCSJMS", "SJSMCS", "SMSJCS"],
-	9:  ["BBSBMS", "BCSBJS", "JBCBMS", "BSMJBS"],
-	10: ["MMJSMS", "MJCMJS", "CSMMBS", "JMCSMS"],
-	11: ["BCJMBS", "MCBJMS", "BSJCBS", "CJMBJS"],
-}
-const NAMES := ["Горн", "Звон", "Прилив", "Зеркала", "Гроза", "Клятва"]
-const PROMPTS := {
-	"J": "Прыгните за 0,3 с до огня",
-	"C": "Присядьте под лезвиями",
-	"M": "Уйдите от молнии",
-	"S": "Встаньте в голубой круг",
-	"B": "Разбейте кристалл мечом",
-}
-const EMBER := Color("fb6845")
-const ICE := Color("74edff")
-const GOLD := Color("ffcd73")
+## A seal has short, player-driven stages. The hazards cycle but never advance the objective.
+## Target positions are relative to the altar floor. Elevated stages add real one-way ledges.
 const Player := preload("res://scripts/player.gd")
+const Enemy := preload("res://scripts/melee_enemy.gd")
+const Gargoyle := preload("res://scripts/gargoyle.gd")
 const Sound := preload("res://scripts/castle_audio.gd")
 const Flash := preload("res://scripts/combat_flash.gd")
-const HALF_WIDTH := 155.0
-const AFTERGLOW := 0.42
-
+const Hazard := preload("res://scripts/seal_hazard.gd")
+const HALO := preload("res://assets/game/dusk/halo.png")
+const SYMBOLS := preload("res://assets/game/dusk/sigils.png")
+const STONE := preload("res://assets/game/dusk/coping.png")
+const CHAIN := preload("res://assets/game/dusk/chain.png")
+const GOLD := Color("ffcd73")
+const ICE := Color("74edff")
+const HALF_WIDTH := 182.0
+const LEDGES := [Vector2(-115, -52), Vector2(0, -104), Vector2(115, -52)]
+const GUARDS := {
+	"lance": preload("res://scenes/enemies/huntress.tscn"),
+	"blade": preload("res://scenes/enemies/terrible_knight.tscn"),
+	"wing": preload("res://scenes/enemies/gargoyle.tscn"),
+	"mage": preload("res://scenes/enemies/mage.tscn")
+}
+const NAMES := ["Горн", "Звон", "Прилив", "Зеркала", "Гроза", "Клятва"]
+# The third field is a sequence of opponents, or a route between the three sockets.
+const PATTERNS := {
+	6: [
+		["cores", "fire", [2, 0, 1]],
+		["duel", "fire", ["lance", "blade"]],
+		["high", "fire", [0, 1, 2, 1]],
+	],
+	7: [
+		["high", "blade", [0, 1, 2]],
+		["duel", "blade", ["wing", "wing"]],
+		["high", "storm", [1, 0, 2, 1, 0]],
+	],
+	8: [
+		["valves", "tide", [2, 1, 0]],
+		["duel", "blade", ["lance", "mage", "blade"]],
+		["valves", "storm", [0, 2, 1, 0]],
+	],
+	9: [
+		["mirrors", "orb", [2, 0, 1, 2]],
+		["duel", "orb", ["mage", "wing", "mage"]],
+		["high", "orb", [2, 0, 1, 2]],
+	],
+	10: [
+		["duel", "storm", ["wing", "lance"]],
+		["valves", "storm", [1, 2, 0, 1]],
+		["duel", "storm", ["wing", "blade", "wing"]],
+	],
+	11: [
+		["duel", "fire", ["blade", "mage", "wing"]],
+		["high", "storm", [0, 1, 2, 0]],
+		["duel", "orb", ["mage", "lance", "blade", "wing"]],
+	]
+}
 signal completed
 signal wave_saved(wave: int)
 
-@onready var _audio := get_node("/root/CastleAudio") as Sound
-var move := ""
-var remaining := 0.0
-var target_x := 0.0
 var wave := 0
 var step := 0
+var goal := ""
+var targets: Array = []
+var foe: Enemy
+var danger: Hazard
+var charge := 0.0
+var hits := 0
 var _chapter: int
 var _player: Player
-var _span := 0.0
-var _hit := false
-var _success := false
-var _elapsed := 0.0
-var _broken := false
+var _time := 0.0
+var _transition := 0.0
+var _delay := 0.0
+var _last_swing := -1
+var _platforms: Array[StaticBody2D] = []
+
+@onready var _audio := get_node("/root/CastleAudio") as Sound
 
 
 func start(hero: Player, chapter: int, resume_wave: int) -> void:
 	_chapter = chapter
 	_player = hero
 	wave = resume_wave
-	z_index = 6
 	material = CanvasItemMaterial.new()
 	material.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
 	_begin()
 
 
 func _begin() -> void:
-	move = PATTERNS[_chapter][wave][step]
-	_span = 2.64 - 0.08 * (_chapter - 6) - 0.08 * wave
-	if step == 0:
-		_span += 0.65
-	elif move == "B":
-		_span += 0.35
-	remaining = _span
-	_hit = false
-	_broken = false
-	var side := -1 if _player.global_position.x > global_position.x else 1
-	target_x = global_position.x + side * (103 if move == "B" else 115)
-	if move == "M":
-		target_x = _player.global_position.x
-	if step == 5:
-		target_x = global_position.x
-	_audio.play_at(global_position, Sound.KINDLE, -21.0, 0.8 if move in ["J", "M"] else 1.15)
+	var spec: Array = PATTERNS[_chapter][wave]
+	step = 0
+	hits = 0
+	charge = 0
+	goal = spec[0]
+	targets = spec[2]
+	_delay = 0.48 if goal == "duel" else 0
+	if _elevated():
+		for ledge: Vector2 in LEDGES:
+			_build_ledge(ledge)
+	danger = Hazard.new()
+	add_child(danger)
+	danger.setup(_player, spec[1], HALF_WIDTH, _chapter)
+	_audio.play_at(global_position, Sound.KINDLE, -18, 0.93)
+	queue_redraw()
+
+
+func _build_ledge(at: Vector2) -> void:
+	var body := StaticBody2D.new()
+	var shape := CollisionShape2D.new()
+	shape.shape = RectangleShape2D.new()
+	shape.shape.size = Vector2(90, 10)
+	shape.position = Vector2(0, 5)
+	shape.one_way_collision = true
+	shape.one_way_collision_margin = 3
+	body.position = at
+	body.add_child(shape)
+	add_child(body)
+	_platforms.append(body)
+
+
+func _elevated() -> bool:
+	return goal in ["high", "valves"]
+
+
+func _socket(index: int) -> Vector2:
+	if _elevated():
+		return LEDGES[index] - Vector2(0, 28)
+	return Vector2((index - 1) * 124, -32)
+
+
+func target_position() -> Vector2:
+	if goal == "duel":
+		return foe.global_position if is_instance_valid(foe) else global_position
+	return global_position + _socket(targets[mini(step, targets.size() - 1)])
 
 
 func title() -> String:
-	return "%s   ·   Волна %d / %d    ·    %d / 6" % [NAMES[_chapter - 6], wave + 1, PATTERNS[_chapter].size(), step + 1]
+	return "%s   ·   %d / %d" % [NAMES[_chapter - 6], mini(wave + 1, 3), PATTERNS[_chapter].size()]
 
 
 func hint() -> String:
-	if _broken:
-		return "Кристалл разбит"
-	if move == "J" and remaining > 0 and remaining <= 0.45:
-		return "Прыгайте!"
-	if _hit and step == 5 and _player.health > 0:
-		return "Волна пройдена   ·   прогресс сохранён"
-	if _hit:
-		return "Печать ослабла" if _success else "Печать нанесла удар"
-	return "%s    ·    %.1f с" % [PROMPTS[move], remaining]
+	if _transition > 0:
+		return "Рубеж пройден   ·   прогресс сохранён"
+	var count := "    %d / %d" % [step, targets.size()]
+	if goal == "duel":
+		if is_instance_valid(foe) and foe is Gargoyle:
+			return "Избегайте пикирования и бейте после посадки" + count
+		if is_instance_valid(foe) and foe.spellcaster:
+			return "Отразите снаряд взмахом меча или подойдите вплотную" + count
+		return "Победите стражу печати" + count
+	if goal == "valves":
+		return "Стойте у светящегося затвора, пока круг не замкнётся" + count
+	if goal == "mirrors":
+		return "Бейте золотое зеркало мечом" + count
+	if goal == "high":
+		return ("Ударьте в сияющий колокол" if _chapter == 7 else "Бейте печати на уступах") + count
+	return "Дважды ударьте по ядру и перепрыгивайте огонь" + count
 
 
 func _physics_process(delta: float) -> void:
 	if _player.health == 0:
 		return
-	_elapsed += delta
-	remaining -= delta
-	_player.global_position.x = clampf(_player.global_position.x, global_position.x - HALF_WIDTH, global_position.x + HALF_WIDTH)
-	var dx := target_x - _player.global_position.x
-	var height := global_position.y - _player.global_position.y
-	if move == "B" and not _broken and not _hit and _player.is_striking() and height < 36:
-		if absf(dx - _player.strike.position.x) <= 35:
-			_broken = true
-			_audio.play_at(global_position, Sound.WARD_BREAK, -14)
-			Flash.burst(self, Vector2(target_x - global_position.x, -28), GOLD)
-	if remaining <= 0.0 and not _hit:
-		_hit = true
-		match move:
-			"J": _success = height > 31
-			"C": _success = _player.crouching or height > 52
-			"M": _success = absf(dx) > 61
-			"S": _success = absf(dx) <= 39
-			"B": _success = _broken
-		if not _success:
-			_player.take_damage(9)
-		_audio.play_at(global_position, Sound.WARD if _success else Sound.FIRE_HIT, -18)
-	if remaining <= -AFTERGLOW:
-		step += 1
-		if step == 6:
-			wave += 1
-			step = 0
-			wave_saved.emit(wave)
+	_time += delta
+	var x := global_position.x
+	_player.global_position.x = clampf(_player.global_position.x, x - HALF_WIDTH, x + HALF_WIDTH)
+	if _transition > 0:
+		_transition = maxf(0, _transition - delta)
+		if _transition == 0:
 			if wave == PATTERNS[_chapter].size():
 				set_physics_process(false)
 				completed.emit()
 				return
-		_begin()
+			_begin()
+	elif goal == "duel":
+		_update_guard(delta)
+	elif _delay > 0:
+		_delay = maxf(0, _delay - delta)
+	else:
+		_update_target(delta)
 	queue_redraw()
 
 
+func _update_guard(delta: float) -> void:
+	if is_instance_valid(foe):
+		if foe.health == 0:
+			foe = null
+			_complete_step()
+		else:
+			# Leave a body width behind the guard, even after a landing at the boundary.
+			var limit := HALF_WIDTH - 30.0
+			foe.global_position.x = clampf(foe.global_position.x,
+				global_position.x - limit, global_position.x + limit)
+		return
+	_delay = maxf(0, _delay - delta)
+	if _delay > 0:
+		return
+	var kind: String = targets[step]
+	var side := -1 if _player.global_position.x >= global_position.x else 1
+	foe = GUARDS[kind].instantiate()
+	foe.position = Vector2(side * 154, 0)
+	foe.patrol_radius = 12.0
+	if foe is Gargoyle:
+		foe.left = global_position.x - 156
+		foe.right = global_position.x + 156
+	elif not foe.spellcaster:
+		# Follow even if the player is waiting at the opposite edge of the seal.
+		foe._last_seen = _player.global_position
+		foe._alert_time = 3.0
+		foe._jump_attack_in = 0.65
+	foe.attack_damage = mini(foe.attack_damage, 16)
+	add_child(foe)
+	Flash.burst(self, foe.position + Vector2.UP * 28, GOLD)
+
+
+func _update_target(delta: float) -> void:
+	var diff := target_position() - _player.global_position
+	if goal == "valves":
+		var near := absf(diff.x) < 33 and absf(diff.y + 28) < 9 and _player.is_on_floor()
+		charge = move_toward(charge, 1.0 if near else 0.0, delta * (1.45 if near else 0.68))
+		if charge >= 1:
+			_complete_step()
+		return
+	if _last_swing == _player.swing_number or not _player.is_striking():
+		return
+	if absf(diff.x - _player.strike.position.x) > 33 or absf(diff.y + 26) > 24:
+		return
+	_last_swing = _player.swing_number
+	hits += 1
+	Flash.burst(self, to_local(target_position()), GOLD)
+	if hits >= (2 if goal in ["cores", "mirrors"] else 1):
+		_complete_step()
+	else:
+		_audio.play_at(target_position(), Sound.ARMOR_HITS[0], -12)
+
+
+func _complete_step() -> void:
+	if goal != "duel":
+		_audio.play_at(target_position(), Sound.WARD_BREAK, -14, 0.9 + step * 0.08)
+	hits = 0
+	charge = 0
+	step += 1
+	_delay = 0.56 if goal == "duel" else 0.16
+	if step < targets.size():
+		return
+	wave += 1
+	wave_saved.emit(wave)
+	danger.stop()
+	for body in _platforms:
+		body.queue_free()
+	_platforms.clear()
+	_player.heal(12)
+	_transition = 0.82
+	_audio.play_at(global_position, Sound.WARD, -14, 1.2)
+
+
 func _draw() -> void:
-	var x := roundf(target_x - global_position.x)
-	var pulse := clampf(1.0 - remaining / _span, 0.0, 1.0)
-	var color := ICE if move == "S" else GOLD if move == "B" else EMBER
-	var moment := clampf(-remaining / AFTERGLOW, 0.0, 1.0)
-	for side: int in [-1, 1]:
-		var edge := side * 166
-		draw_rect(Rect2(edge, -124, 2, 124), Color(GOLD, 0.5))
-		for j in 7:
-			var y := -roundf(fposmod(j * 17 + _elapsed * 27, 119))
-			draw_rect(Rect2(edge - 1, y, 4, 4), GOLD)
-		# Two burning fuses meet above the altar on the exact impact frame.
-		for i in 30:
-			var pos := Vector2(side * (150 - 5 * i) - 2, -126)
-			draw_rect(Rect2(pos, Vector2(4, 5)), color if i < pulse * 30 else Color("423042"))
-	if move == "S":
-		var shine := Color(ICE, 0.22 + 0.08 * sin(_elapsed * 9))
-		draw_rect(Rect2(x - 39, -65, 78, 64), shine)
-		for j in 40:
-			var pos := Vector2(39 * cos(j * TAU / 40), 6 * sin(j * TAU / 40))
-			draw_rect(Rect2(Vector2(x, -6) + pos.round(), Vector2(4, 3)), ICE)
+	for side in [-1, 1]:
+		var edge: int = side * (int(HALF_WIDTH) + 10)
+		draw_rect(Rect2(edge, -198, 1, 198), Color(GOLD, 0.31))
 		for j in 10:
-			var pos := Vector2(x - 35 + j * 7, -fposmod(_elapsed * 34 + j * 13, 61))
-			draw_rect(Rect2(pos.round(), Vector2(2, 4)), ICE)
-	elif move == "B" and not _broken:
-		for i in range(-10, 11):
-			var w := 11 - absi(i)
-			var y := -28 + i * 2 + roundf(sin(_elapsed * 4) * 3)
-			draw_rect(Rect2(x - w, y, w * 2, 2), Color("b8492f"))
-			draw_rect(Rect2(x - w, y, w, 2), GOLD)
-			draw_rect(Rect2(x - w, y, 2, 2), Color("fff7cb"))
-	elif move == "C":
-		for side: int in [-1, 1]:
-			var tip := side * roundf(190 * (1 - pulse * pulse))
-			draw_rect(Rect2(minf(tip, side * 190), -43, 190 - absf(tip), 6), Color("b65448"))
-			for j in 7:
-				draw_rect(Rect2(tip + side * j * 3, -40 - j, 4, j * 2 + 1), GOLD)
-		draw_dashed_line(Vector2(-170, -40), Vector2(170, -40), Color(GOLD, 0.55), 2, 5)
-	elif move == "M":
-		draw_rect(Rect2(x - 61, -142, 122, 142), Color(EMBER, 0.18 + pulse * 0.13))
-		draw_rect(Rect2(x - 61, -5, 122, 5), EMBER)
-		for i in 12:
-			var a := Vector2(x + (i % 2 - 0.5) * 15, -146 + i * 12)
-			var b := Vector2(x - (i % 2 - 0.5) * 15, -134 + i * 12)
-			draw_line(a, b, Color.WHITE if _hit else Color(GOLD, 0.78), 6 if _hit else 2)
-	elif move == "J":
-		for i in 85:
-			var h := 4 + roundi((28 * (1 - moment) if _hit else 8 * pulse) * (0.85 + sin(_elapsed * 16 + i) * 0.35))
-			draw_rect(Rect2(-170 + i * 4, -h, 4, h), EMBER if i % 2 else GOLD)
-	if _hit and move == "J":
-		for i in 10:
-			var frame := mini(7, floori(moment * 8))
-			draw_texture_rect_region(preload("res://assets/game/throne/pyre.png"),
-				Rect2(-170 + i * 34, -35, 34, 36), Rect2(28 * frame, 0, 28, 32))
-	if _hit:
-		draw_rect(Rect2(-165, -130, 330, 130), Color(ICE if _success else EMBER, 0.2 * (1 - moment)))
+			var y := -roundf(fposmod(j * 20 + _time * 26, 200))
+			draw_rect(Rect2(edge - 1, y, 3, 4), Color(GOLD, 1 + y / 205.0))
+		draw_texture_rect(HALO, Rect2(edge - 60, -104, 120, 168), false, Color(GOLD, 0.38))
+	if _transition > 0:
+		return
+	if _elevated():
+		for a: Vector2 in LEDGES:
+			var origin := a - Vector2(45, 0)
+			draw_texture_rect_region(STONE, Rect2(origin, Vector2(90, 16)), Rect2(0, 40, 90, 16))
+			draw_rect(Rect2(origin, Vector2(90, 2)), ICE)
+			for s in [-1, 1]:
+				var p := a + Vector2(s * 36, 16)
+				draw_rect(Rect2(p, Vector2(3, 8)), GOLD)
+	if goal == "duel":
+		return
+	for i in 3:
+		var active: bool = i == targets[step]
+		var at := _socket(i)
+		if not active and not _elevated() and goal != "mirrors":
+			continue
+		if _chapter == 7:
+			draw_texture_rect_region(CHAIN, Rect2(at - Vector2(16, 200), Vector2(32, 184)), Rect2(0, 0, 32, 184))
+		var glow := ICE if goal == "valves" else GOLD
+		if active:
+			var tint := Color(glow, 0.47 + sin(_time * 6) * 0.19)
+			draw_texture_rect(HALO, Rect2(at - Vector2(68, 68), Vector2(136, 136)), false, tint)
+			for k in 24:
+				var p := at + Vector2.from_angle(k * TAU / 24 - PI / 2) * 26
+				var lit := charge * 24 > k if goal == "valves" else k % 3 == 0 or hits > 0
+				draw_rect(Rect2(p.round() - Vector2.ONE, Vector2(3, 3)), glow if lit else Color(glow, 0.28))
+		var tint := Color.WHITE if active else Color("9393ba70")
+		var bob := Vector2(0, roundf(2 * sin(_time * 3 + i)))
+		draw_texture_rect_region(SYMBOLS, Rect2(at + bob - Vector2(26, 26), Vector2(52, 52)),
+			Rect2((_chapter - 6) * 64, 0, 64, 64), tint)
+		if active:
+			for dir in [-1, 1]:
+				draw_line(at + Vector2(0, -31), at + Vector2(dir * 5, -36), glow, 3)

@@ -151,7 +151,7 @@ func _physics_process(delta: float) -> void:
 
 
 func can_receive_ward() -> bool:
-	return health > 0 and not is_being_drained() and not is_instance_valid(_ward)
+	return is_visible_in_tree() and health > 0 and not is_being_drained() and not is_instance_valid(_ward)
 
 
 func grant_ward() -> void:

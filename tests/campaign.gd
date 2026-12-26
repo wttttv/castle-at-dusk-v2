@@ -1,6 +1,7 @@
 extends SceneTree
 
 const Player := preload("res://scripts/player.gd")
+const Pilot := preload("res://tests/seal_driver.gd")
 const Wings := preload("res://tests/wing_routes.gd")
 
 
@@ -43,28 +44,36 @@ func _run() -> void:
 		if not _expect(hero.health == hero.max_health and current_scene.trial != null, "Altar starts and heals"):
 			return
 		var trial = current_scene.trial
-		var until: float = trial.remaining
+		var before: float = trial.danger.time
 		paused = true
 		await _frames(6)
 		paused = false
-		if not _expect(is_equal_approx(until, trial.remaining), "Pause stops the pattern"):
+		if not _expect(is_equal_approx(before, trial.danger.time), "Pause stops the pattern"):
 			return
-		# Stand still through six attacks. Check the damage and the saved wave.
-		await _frames(240)
-		if not _expect(hero.health == hero.max_health - 9, "One hit, once per rune in %d, HP %d of %d" % [chapter, hero.health, hero.max_health]):
-			return
-		for i in 1150:
+		var pilot := Pilot.new()
+		if chapter == 6:
+			await _frames(154)
+			if not _expect(trial.step == 0 and hero.health == hero.max_health - 9,
+					"Standing idle cannot break the core, one wave burns only once"):
+				return
+		for i in 1900:
 			await physics_frame
-			if trial.wave == 1:
+			if not is_instance_valid(trial) or trial.wave == 1:
 				break
-		if not _expect(trial.wave == 1, "Second wave reached"):
+			pilot.drive(trial, hero)
+		for action in [&"attack", &"feed", &"move_left", &"move_right", &"jump"]:
+			Input.action_release(action)
+		if not _expect(is_instance_valid(trial) and trial.wave == 1, "Second stage reached in %d" % chapter):
 			return
+		var saved := hero.blood_drinks
+		var elapsed: float = current_scene.elapsed
 		hero.take_damage(999)
 		await scene_changed
 		await _frames(3)
 		hero = current_scene.player
-		if not _expect(hero.position.distance_to(point) < 3 and hero.blood_drinks == 12 and current_scene.deaths == 1
-				and current_scene.trial.wave == 1 and current_scene.elapsed > 14, "Checkpoint keeps the saved wave, time and blood"):
+		if not _expect(hero.position.distance_to(point) < 3 and hero.blood_drinks == saved and current_scene.deaths == 1
+				and current_scene.trial.wave == 1 and current_scene.elapsed >= elapsed,
+				"Checkpoint keeps the saved stage, time and blood"):
 			return
 		current_scene.restart()
 		await scene_changed

@@ -7,12 +7,15 @@ const Route := preload("res://tests/playthrough.gd")
 const Regent := preload("res://scripts/throne_regent.gd")
 const ACTIONS := [&"attack", &"feed", &"jump", &"move_right", &"move_left", &"crouch"]
 
+var _seal_pilot := preload("res://tests/seal_driver.gd").new()
+var _swift := "--swift" in OS.get_cmdline_user_args()
 var _release_jump := -1
 var _frame := 0
 var _defeated := {}
 var _falls := 0
 var _was_falling := false
 var _visited := []
+var _last_known := -1
 
 
 func _initialize() -> void:
@@ -79,14 +82,21 @@ func _run() -> void:
 		Input.action_release(&"feed")
 		if _frame == _release_jump:
 			Input.action_release(&"jump")
-		if Input.is_action_pressed(&"crouch") and (not is_instance_valid(level.trial) or level.trial.move != "C"):
+		if Input.is_action_pressed(&"crouch") and not is_instance_valid(level.trial):
 			Input.action_release(&"crouch")
 		if hero.health <= 0:
 			continue
 		if is_instance_valid(level.trial):
 			last_progress = tick
 			furthest = hero.position.x
-			_trial(level.trial, hero)
+			var progress: int = level.trial.wave * 10 + level.trial.step
+			if _last_known != progress:
+				_last_known = progress
+				print("  Seal %d.%d (%s), t=%.1f, %d HP" % [level.trial.wave, level.trial.step, level.trial.goal, level.elapsed, hero.health])
+			var foe = level.trial.foe
+			if is_instance_valid(foe) and foe.health == 0:
+				_defeated[foe.get_instance_id()] = true
+			_seal_pilot.drive(level.trial, hero)
 			continue
 		if is_instance_valid(level.regent) and level.regent.active:
 			# The duel can end on the leftmost perch, behind the initial approach.
@@ -97,7 +107,7 @@ func _run() -> void:
 		if hero.position.x > furthest + 6.0:
 			furthest = hero.position.x
 			last_progress = tick
-		if tick > last_progress + 480 or level.deaths > 20:
+		if tick > last_progress + 680 or level.deaths > 20:
 			_fail("Stalled at %s in %s" % [hero.position, level.level_title])
 			return
 		_drive(level, hero)
@@ -118,36 +128,6 @@ func _walk(direction: int) -> void:
 func _jump() -> void:
 	Input.action_press(&"jump")
 	_release_jump = _frame + 19
-
-
-func _trial(trial, hero) -> void:
-	var x: float = hero.global_position.x
-	var middle: float = trial.global_position.x
-	var target: float = trial.target_x
-	var direction := 0
-	match trial.move:
-		"J":
-			if trial.remaining > 0 and trial.remaining <= 0.25 and hero.is_on_floor():
-				_jump()
-		"C":
-			Input.action_press(&"crouch")
-		"M":
-			# Move away from the mark on the longer side of the arena.
-			if absf(x - target) < 82:
-				direction = -1 if target > middle else 1
-		"S":
-			if absf(x - target) > 18:
-				direction = int(signf(target - x))
-		"B":
-			# Stop a sword length from the target. Back up if we landed on top of it.
-			var dx := target - x
-			if absf(dx) < 15:
-				direction = -1 if target > middle else 1
-			elif absf(dx) > 42 or signf(dx) != hero._facing:
-				direction = int(signf(dx))
-			elif hero.is_on_floor() and hero.attack_readiness() >= 1.0:
-				Input.action_press(&"attack")
-	_walk(direction)
 
 
 func _duel(boss: Regent, hero) -> void:
@@ -177,10 +157,10 @@ func _drive(level, hero) -> void:
 		if not floor_now or dist.x < -5.0:
 			continue
 		# Vault guards on flat stretches, fight them if a ledge is too close.
-		if dx > 195 and dist.x < 72 and not enemy.passive and not enemy.is_drainable() and enemy.is_on_floor():
+		if _swift and dx > 195 and dist.x < 72 and not enemy.passive and not enemy.is_drainable() and enemy.is_on_floor():
 			dodge = true
 			break
-		if _frame % 4 == 0:
+		if _frame % 4 == 0 and dist.x < 60:
 			if enemy.is_drainable() and hero.feed_cooldown_remaining <= 0 and hero._feed_reachable(enemy):
 				Input.action_press(&"feed")
 			elif hero.attack_readiness() > 0.86:

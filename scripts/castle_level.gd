@@ -123,6 +123,7 @@ func _physics_process(delta: float) -> void:
 func _start_trial() -> void:
 	$Enemies.process_mode = Node.PROCESS_MODE_DISABLED
 	$Enemies.hide()
+	_beacon.hide()
 	for child in get_children():
 		if child is Fireball:
 			child.queue_free()
@@ -131,8 +132,13 @@ func _start_trial() -> void:
 	# Keep both borders on solid ground even in the asymmetrical foundry.
 	trial.global_position = _beacon.global_position + Vector2(130 if chapter == 6 else 50 if chapter == 7 else 0, 0)
 	trial.completed.connect(_end_trial)
-	trial.wave_saved.connect(func(index: int): _saved_wave = index)
+	trial.wave_saved.connect(_wave_saved)
 	trial.start(player, chapter, _saved_wave)
+
+
+func _wave_saved(index: int) -> void:
+	_saved_wave = index
+	_checkpoint_blood = player.blood_drinks
 
 
 func _end_trial() -> void:
@@ -140,6 +146,7 @@ func _end_trial() -> void:
 	trial = null
 	$Enemies.process_mode = Node.PROCESS_MODE_INHERIT
 	$Enemies.show()
+	_beacon.show()
 	player.refill_health()
 	$HUD.notify("Печать снята   ·   путь свободен")
 
