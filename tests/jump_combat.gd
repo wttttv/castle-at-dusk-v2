@@ -20,6 +20,10 @@ func _run() -> void:
 	for armored: bool in [false, true]:
 		if not await _check_body_landing(armored) or not await _check_throw_off(armored):
 			return
+	if not await _air_control():
+		return
+	if not await _vault(false) or not await _vault(true):
+		return
 	if not await _load(false, 31.0) or not await _takeoff():
 		return
 	if not await _load(true, 44.0) or not await _takeoff():
@@ -42,7 +46,7 @@ func _run() -> void:
 		return
 	if not await _check_landing(true, Vector2(62.0, -44.0), 100):
 		return
-	print("Jump combat passed: solid bodies, direct landings, rider throws, opening leaps, knight recovery, narrow landing, wide slam and dodge.")
+	print("Jump combat passed: solid bodies, direct landings, rider throws, controlled vaults, opening leaps, knight recovery, narrow landing, wide slam and dodge.")
 	quit(0)
 
 
@@ -122,6 +126,65 @@ func _check_throw_off(armored: bool) -> bool:
 			return _expect(absf(player.position.x - enemy.position.x) > 30.0 and player.health == Player.MAX_HEALTH,
 				"The rider is thrown clear without taking contact damage")
 	return _expect(false, "%s should jump when the vampire lands on its head" % enemy.name)
+
+
+func _air_control() -> bool:
+	if not await _load(false, 267.0):
+		return false
+	enemy.passive = true
+	await _frames(3)
+	Input.action_press("move_right")
+	Input.action_press("jump")
+	await _frames(6)
+	Input.action_press("attack")
+	await _frames(11)
+	if not _expect(player.velocity.x == Player.SPEED and player.position.y < 378,
+			"Sword in flight preserves the jump even from a standing start"):
+		return false
+	Input.action_release("jump")
+	Input.action_release("attack")
+	await _frames(27)
+	Input.action_release("move_right")
+	if not _expect(player.position.x > 660 and player.is_on_floor(), "Travel at least 120 px in a jump from rest"):
+		return false
+	player.blood_drinks = Player.BLOOD_TO_UNLOCK_DASH
+	Input.action_press("dash")
+	await _frames(7)
+	Input.action_release("dash")
+	Input.action_press("jump")
+	await _frames(6)
+	Input.action_release("jump")
+	return _expect(player.velocity.y < -300, "Jump pressed just before the dash ends is consumed")
+
+
+func _vault(continue_jump: bool) -> bool:
+	if not await _load(false, 0.0, 105.0):
+		return false
+	enemy.passive = true
+	enemy.patrol_radius = 0.0
+	for tick in 45:
+		await physics_frame
+		if player.velocity.y > 320:
+			Input.action_press("move_right")
+		if player._vault_time > 0:
+			break
+	if not _expect(player._vault_time > 0 and player.velocity.x > 0 and enemy.is_on_floor(),
+			"A moving rider keeps control and the huntress stays grounded"):
+		return false
+	await _frames(3)
+	if continue_jump:
+		Input.action_press("jump")
+		await _frames(4)
+		Input.action_release("jump")
+		if not _expect(player._vault_time == 0 and player.velocity.y < -310, "A fresh tap extends the vault"):
+			return false
+	else:
+		await _frames(23)
+		if not _expect(player.is_on_floor() and player.position.x - enemy.position.x < 116,
+				"Without a tap the rebound lands on the same small platform"):
+			return false
+	Input.action_release("move_right")
+	return true
 
 
 func _check_huntress_air_hit(lands_on_player := false) -> bool:

@@ -17,6 +17,8 @@ const RUN_LINGER := 0.08
 const JUMP_SPEED := 452.0
 const THROW_OFF_SPEED := 290.0
 const THROW_OFF_LIFT := 400.0
+const VAULT_LIFT := 162.0
+const VAULT_GRACE := 0.146
 const GRAVITY := 1320.0
 const JUMP_GRACE := 0.10
 const STEP_STRIDE := 42.0
@@ -84,6 +86,7 @@ var _dash_restore_mask := 0
 var _feed_time := -1.0
 var _feed_target: Node2D
 var _coyote_time := 0.0
+var _vault_time := 0.0
 var _jump_buffer := 0.0
 var in_updraft := false
 var _animation := ""
@@ -142,6 +145,7 @@ func _input(event: InputEvent) -> void:
 
 func _physics_process(delta: float) -> void:
 	_hit_grace = maxf(0.0, _hit_grace - delta)
+	_vault_time = maxf(0, _vault_time - delta)
 	_guard_time = maxf(0.0, _guard_time - delta)
 	if _on_ground != is_on_floor():
 		_on_ground = is_on_floor()
@@ -161,6 +165,8 @@ func _physics_process(delta: float) -> void:
 		_show_frame(BRACE_FRAME, delta)
 		return
 	_remember_safe_ground()
+	# Keep a late tap through the last few frames of a bite or a dash.
+	_jump_buffer = JUMP_GRACE if Input.is_action_just_pressed(&"jump") else maxf(0.0, _jump_buffer - delta)
 	if _dash_time >= 0.0:
 		_update_dash(delta)
 		return
@@ -178,7 +184,8 @@ func _physics_process(delta: float) -> void:
 		_update_dash(delta)
 		return
 	_update_attack_input(axis, delta)
-	var speed := SPEED * ATTACK_MOVE_FACTOR if _attack_time >= 0.0 else SPEED
+	# The weight of a ground swing must not cut an ongoing jump short.
+	var speed := SPEED * ATTACK_MOVE_FACTOR if was_grounded and _attack_time >= 0.0 else SPEED
 	if crouching:
 		speed = CROUCH_SPEED
 	var acceleration := GROUND_ACCELERATION if was_grounded else AIR_ACCELERATION
@@ -191,8 +198,8 @@ func _physics_process(delta: float) -> void:
 	_coyote_time = JUMP_GRACE if is_on_floor() else maxf(0.0, _coyote_time - delta)
 	if not is_on_floor():
 		velocity.y = minf(velocity.y + GRAVITY * delta, 900.0)
-	_jump_buffer = JUMP_GRACE if Input.is_action_just_pressed(&"jump") else maxf(0.0, _jump_buffer - delta)
-	if not crouching and _jump_buffer > 0.0 and _coyote_time > 0.0:
+	if not crouching and _jump_buffer > 0.0 and maxf(_coyote_time, _vault_time) > 0.0:
+		_vault_time = 0
 		velocity.y = -648.0 if in_updraft else -JUMP_SPEED
 		_jump_buffer = 0.0
 		_coyote_time = 0.0
@@ -326,6 +333,7 @@ func _try_start_dash(axis: float) -> bool:
 	_attack_buffer = 0.0
 	_jump_buffer = 0.0
 	_coyote_time = 0.0
+	_vault_time = 0.0
 	_step_distance = 0.0
 	_dash_particles.direction = Vector2(-_facing, 0)
 	_dash_particles.emitting = true
@@ -415,10 +423,9 @@ func recover_from_fall() -> void:
 	_run_linger = 0.0
 	_step_distance = 0.0
 	velocity = Vector2.ZERO
+	_vault_time = 0.0
 	global_position = _last_safe_ground - Vector2(0, 2)
-	var camera: Camera2D = $Camera2D
-	camera.reset_smoothing()
-	camera.force_update_scroll()
+	$Camera2D.snap_to_hero()
 	# Falling always costs HP, even if the previous return's protection has not expired.
 	_fall_invulnerability = 0.0
 	take_damage(FALL_DAMAGE)
@@ -498,6 +505,19 @@ func _restore_health(amount: int) -> void:
 		health_delta.emit(restored - health)
 		health = restored
 		health_changed.emit(health, max_health)
+
+
+func vault() -> bool:
+	# A moving vampire can step off a guard’s shoulder and choose a second leap.
+	# Without this, the same knockback crosses both a short ledge and its far rim.
+	var axis := _move_axis()
+	if axis == 0 or health <= 0 or _feed_time >= 0 or _dash_time >= 0:
+		return false
+	velocity = Vector2(axis * SPEED, -VAULT_LIFT)
+	_vault_time = VAULT_GRACE
+	Flash.burst(self, Vector2.ZERO, Color("f6d590"), true)
+	_audio.play_at(position, Sound.LANDING, -20.0, 1.24)
+	return true
 
 
 func throw_off(direction: float) -> void:

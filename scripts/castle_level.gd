@@ -62,12 +62,7 @@ func _ready() -> void:
 		regent.awakened.connect(_regent_awakened)
 		regent.phase_reached.connect(_phase_reached)
 		regent.slain.connect(_regent_slain)
-	var camera: Camera2D = player.get_node("Camera2D")
-	camera.limit_left = 0
-	camera.limit_top = 0
-	camera.limit_right = world_size.x
-	camera.limit_bottom = world_size.y
-	camera.reset_smoothing()
+	player.get_node("Camera2D").configure(self)
 	var exposed_to_daylight := has_windows or open_air
 	$HUD.configure(exposed_to_daylight)
 	$HUD.track_player(player)

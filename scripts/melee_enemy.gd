@@ -321,6 +321,10 @@ func _shake_rider() -> bool:
 		return false
 	if not _is_supported_by(_player, self):
 		return false
+	if _player.vault():
+		_jump_retry = 0.38
+		_cooldown = 0.32
+		return true
 	var direction := signf(offset.x) if absf(offset.x) > 1.0 else _facing
 	if _player.test_move(_player.global_transform, Vector2(direction * SHAKE_CLEARANCE, 0.0)):
 		direction = -direction
@@ -381,7 +385,9 @@ func _guard(delta: float) -> void:
 
 func _follow(target: Vector2, speed: float, delta: float) -> void:
 	var target_is_higher := global_position.y - target.y > 23.0
-	var can_try_jump := _jump_retry == 0.0
+	# Pursue a known landing instead of jumping to intercept a player above a pit.
+	var chasing := _alert_time > 0 and _player_available()
+	var can_try_jump := _jump_retry == 0.0 and (not chasing or _player.is_on_floor())
 	if target_is_higher and can_try_jump:
 		_jump_retry = 0.16
 		if _plan_jump(target, delta, true):
@@ -408,7 +414,7 @@ func _walk(target_x: float, speed: float, delta: float) -> bool:
 
 
 func _try_attack_jump(distance: float, delta: float) -> bool:
-	if _jump_retry > 0.0 or _jump_attack_in > 0.0 or _cooldown > 0.0:
+	if not _player.is_on_floor() or _jump_retry > 0.0 or _jump_attack_in > 0.0 or _cooldown > 0.0:
 		return false
 	var min_range := 76.0 if armored else 60.0
 	var max_range := 176.0 if armored else 156.0

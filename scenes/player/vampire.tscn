@@ -1,5 +1,6 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene load_steps=8 format=3]
 
+[ext_resource type="Script" path="res://scripts/castle_camera.gd" id="camera"]
 [ext_resource type="Script" path="res://scripts/player.gd" id="1_player"]
 [ext_resource type="Texture2D" path="res://assets/game/dusk/vampire.png" id="2_vampire"]
 [ext_resource type="AudioStream" path="res://assets/game/audio/blood_drain.wav" id="3_drain"]
@@ -45,6 +46,7 @@ collision_mask = 4
 position = Vector2(0, -44)
 position_smoothing_enabled = true
 position_smoothing_speed = 8.0
+script = ExtResource("camera")
 
 [node name="DashStrike" type="ShapeCast2D" parent="."]
 position = Vector2(0, -19)
