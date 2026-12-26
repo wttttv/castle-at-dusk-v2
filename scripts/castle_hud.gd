@@ -148,6 +148,8 @@ func _guidance() -> String:
 	var level := get_parent()
 	if _player.position.x > level.exit_area.position.x - 175 and absf(_player.position.y - level.exit_area.position.y) < 125:
 		return "Подойдите к трону" if level.next_level.is_empty() else "Идите к двери справа"
+	if not CastleSave.settings.hints:
+		return ""
 	if level.chapter == 3:
 		if _player.position.x < 800:
 			return "Разбейте щит мага первым ударом меча"

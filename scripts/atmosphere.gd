@@ -16,7 +16,8 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
-	_time += delta
+	if CastleSave.settings.motion:
+		_time += delta
 	_atmosphere.queue_redraw()
 
 
@@ -25,7 +26,7 @@ func _draw_air() -> void:
 	var view := get_viewport().get_canvas_transform().origin
 	var embers := _chapter in [5, 6, 11]
 	var sparks := Color("ff964c") if embers else Color("fff0bc")
-	var count := 66 if embers else 36
+	var count := (66 if embers else 36) if CastleSave.settings.motion else 0
 	for i in count:
 		var t := fposmod(_time * (0.057 + 0.012 * (i % 5)) + i * 0.61, 1)
 		var x := fposmod(i * i * 19 + view.x * 0.43 + sin(t * TAU + i) * 21, size.x)

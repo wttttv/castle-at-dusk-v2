@@ -51,8 +51,11 @@ func _ready() -> void:
 	guardian.slain.connect(_unlock)
 	$Enemies.add_child(guardian)
 	player.add_collision_exception_with(guardian)
-	if _checkpoint_blood >= 0 and player.position.distance_to(_gate) < 12:
+	if _saved_point in [Book.Point.GUARDIAN, Book.Point.CLEARED]:
 		$CheckpointAnchor.position = _gate
+		player.position = _gate
+		_taken = _saved_point == Book.Point.CLEARED
+		_arrival = _taken
 	super()
 
 
@@ -109,7 +112,7 @@ func _enter_court() -> void:
 	_arrival = true
 	$CheckpointAnchor.position = _gate
 	_beacon.lit = true
-	_checkpoint_blood = player.blood_drinks
+	_save_point(Book.Point.GUARDIAN)
 	player.refill_health()
 	_clear_court()
 	if is_instance_valid(guardian):
@@ -119,6 +122,7 @@ func _enter_court() -> void:
 
 func _unlock() -> void:
 	_taken = true
+	_save_point(Book.Point.CLEARED)
 	$HUD.notify("Осколок короны   %d / 3   ·   дверь открыта" % crown_count(), 4)
 	player.refill_health()
 	if exit_area.overlaps_body(player):

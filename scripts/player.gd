@@ -134,6 +134,12 @@ var crouching := false
 func _ready() -> void:
 	# The standing capsule is also used by DashStrike.
 	_low_shape.height = CROUCH_HEIGHT
+	get_node("/root/CastleSave").settings_changed.connect(_apply_settings)
+
+
+func _apply_settings() -> void:
+	if not _audio.effects:
+		_feed_sound.stop()
 
 
 func _input(event: InputEvent) -> void:
@@ -551,7 +557,7 @@ func _try_start_feed() -> bool:
 	_jump_buffer = 0.0
 	_run_linger = 0.0
 	_facing = 1 if nearest.global_position.x >= global_position.x else -1
-	if DisplayServer.get_name() != "headless":
+	if _audio.effects and DisplayServer.get_name() != "headless":
 		_feed_sound.play()
 	return true
 

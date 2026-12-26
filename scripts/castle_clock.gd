@@ -26,3 +26,18 @@ func _process(delta: float) -> void:
 func toggle() -> void:
 	target_night = 1.0 - target_night
 	_remaining = HOLD_SECONDS
+
+
+func reset_to(seconds: float) -> void:
+	var cycle := HOLD_SECONDS + TRANSITION_SECONDS
+	var part := fposmod(seconds, cycle)
+	var goal := float(floori(seconds / cycle) % 2)
+	_remaining = maxf(0, HOLD_SECONDS - part)
+	target_night = goal
+	_phase = goal
+	if part >= HOLD_SECONDS:
+		target_night = 1.0 - goal
+		_remaining = HOLD_SECONDS
+		_phase = lerpf(goal, target_night, (part - HOLD_SECONDS) / TRANSITION_SECONDS)
+	night = smoothstep(0.0, 1.0, _phase)
+	light_changed.emit(night)

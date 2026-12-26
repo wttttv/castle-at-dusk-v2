@@ -35,6 +35,8 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	if not CastleSave.settings.motion:
+		return
 	_time += delta
 	$Flight.queue_redraw()
 

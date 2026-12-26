@@ -18,7 +18,8 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
-	_wind = fposmod(_wind + delta * 5.0, 1080.0)
+	if CastleSave.settings.motion:
+		_wind = fposmod(_wind + delta * 5.0, 1080.0)
 	_sky.set_shader_parameter("wind", _wind)
 	_sky.set_shader_parameter("camera_offset", -get_viewport().get_canvas_transform().origin)
 

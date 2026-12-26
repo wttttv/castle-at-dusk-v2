@@ -32,7 +32,8 @@ func _ready() -> void:
 
 
 func _process(_delta: float) -> void:
-	_time = _wing.wing_time
+	if CastleSave.settings.motion:
+		_time = _wing.wing_time
 	_view = Rect2(-get_viewport().get_canvas_transform().origin.round(),
 		get_viewport().get_visible_rect().size)
 	queue_redraw()

@@ -23,6 +23,8 @@ const WARD_BREAK := "ward_break.wav"
 const STEPS := ["step_1.ogg", "step_2.ogg"]
 const VOICE_COUNT := 12
 
+var effects := true
+var _music: AudioStreamPlayer
 var _voices: Array[AudioStreamPlayer2D] = []
 var _clips: Dictionary[String, AudioStream] = {}
 var _next_voice := 0
@@ -31,6 +33,8 @@ var _rng := RandomNumberGenerator.new()
 
 
 func _ready() -> void:
+	get_node("/root/CastleSave").settings_changed.connect(_apply_settings)
+	_apply_settings()
 	if DisplayServer.get_name() == "headless":
 		return
 	var clips := [
@@ -40,18 +44,31 @@ func _ready() -> void:
 	]
 	for clip: String in clips + LIGHT_SWINGS + ARMOR_HITS + STEPS:
 		_clips[clip] = load(AUDIO_DIR + clip) as AudioStream
-	var music := AudioStreamPlayer.new()
-	music.name = "BackgroundMusic"
-	music.process_mode = Node.PROCESS_MODE_ALWAYS
-	music.stream = load(AUDIO_DIR + CASTLE_THEME)
-	music.volume_db = -14.5
-	add_child(music)
-	music.play()
+	_music = AudioStreamPlayer.new()
+	_music.name = "BackgroundMusic"
+	_music.process_mode = Node.PROCESS_MODE_ALWAYS
+	_music.stream = load(AUDIO_DIR + CASTLE_THEME)
+	_music.volume_db = -14.5
+	add_child(_music)
+	_apply_settings()
 	for _index in range(VOICE_COUNT):
 		var voice := AudioStreamPlayer2D.new()
 		voice.max_distance = 600.0
 		add_child(voice)
 		_voices.append(voice)
+
+
+func _apply_settings() -> void:
+	var settings: Dictionary = get_node("/root/CastleSave").settings
+	effects = settings.effects
+	if not effects:
+		for voice in _voices:
+			voice.stop()
+	if not _music:
+		return
+	if settings.music and not _music.playing:
+		_music.play()
+	_music.stream_paused = not settings.music
 
 
 func play_armor_hit(at: Vector2) -> void:
@@ -63,7 +80,7 @@ func play_armor_hit(at: Vector2) -> void:
 
 
 func play_at(at: Vector2, clip: String, volume_db: float, pitch_scale := 1.0) -> void:
-	if _voices.is_empty():
+	if not effects or _voices.is_empty():
 		return
 	# Reuse an idle voice first so a flurry of impacts won't cut off a longer spell.
 	for i in _voices.size():

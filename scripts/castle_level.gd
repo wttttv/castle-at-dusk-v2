@@ -1,7 +1,8 @@
 extends Node2D
 
 # Chapter IDs stay stable for existing scenes and analytics.
-const ROUTE := [1, 2, 12, 6, 7, 3, 13, 8, 9, 4, 14, 10, 11, 5]
+const Book := preload("res://scripts/castle_save.gd")
+const ROUTE := Book.ROUTE
 const Atmosphere := preload("res://scripts/atmosphere.gd")
 const Fireball := preload("res://scripts/fireball.gd")
 const Trial := preload("res://scripts/altar_trial.gd")
@@ -30,6 +31,7 @@ var parries := 0
 var _checkpoint_blood := -1
 var _beacon: Beacon
 var trial: Trial
+var _saved_point := Book.Point.ENTRANCE
 var _saved_wave := 0
 var _saved_phase := 1
 var _changing_scene := false
@@ -61,9 +63,15 @@ func _ready() -> void:
 			_beacon.lit = true
 			player.blood_drinks = _checkpoint_blood
 	boss = regent if regent else captain if captain else get("guardian")
-	if captain:
+	if _saved_point == Book.Point.CLEARED and boss:
+		_clear_court()
+		boss.health = 0
+		boss.process_mode = PROCESS_MODE_DISABLED
+		boss.hide()
+		boss.queue_free()
+	elif captain:
 		captain.slain.connect(_captain_slain)
-	if regent:
+	elif regent:
 		regent.resume_phase(_saved_phase)
 		regent.awakened.connect(_clear_court)
 		regent.phase_reached.connect(_phase_reached)
@@ -74,7 +82,7 @@ func _ready() -> void:
 	$HUD.track_player(player)
 	$HUD.set_chapter(ROUTE.find(chapter) + 1, ROUTE.size(), level_title, objective)
 	if _checkpoint_blood >= 0:
-		$HUD.notify("Возвращение к алтарю")
+		$HUD.notify("Путь свободен   ·   идите направо" if _saved_point == Book.Point.CLEARED else "Возвращение к алтарю")
 	player.health_changed.connect(_on_player_health_changed)
 	player.defeated.connect(_restart_after_defeat)
 	player.dash_ability_unlocked.connect(_analytics.dash_unlocked)
@@ -86,10 +94,11 @@ func _ready() -> void:
 	$HUD.update_health(player.health, player.max_health)
 	exit_area.set_collision_mask_value(PLAYER_TRIGGER_LAYER, true)
 	exit_area.body_entered.connect(_reach_exit)
-	if _show_daylight_hint:
+	if _show_daylight_hint and CastleSave.settings.hints:
 		$HUD/Pause.show_daylight_hint(Player.DAY_MAX_HEALTH, Player.DAY_FEED_HEAL)
 	_analytics.enter_level(chapter, scene_file_path.get_file().get_basename(),
 		player.dash_unlocked(), _entry_attempt_source)
+	CastleSave.checkpoint(self)
 
 
 func crown_count() -> int:
@@ -135,7 +144,7 @@ func _physics_process(delta: float) -> void:
 		return
 	if not _beacon.lit and _reached_checkpoint():
 		_beacon.lit = true
-		_checkpoint_blood = player.blood_drinks
+		_save_point(Book.Point.ALTAR)
 		player.refill_health()
 		$HUD.notify("Алтарь зажжён   ·   здоровье восстановлено")
 		CastleAudio.play_at(_beacon.global_position, CastleAudio.WARD, -16.0, 0.8)
@@ -170,9 +179,15 @@ func _start_trial() -> void:
 	trial.start(player, chapter, _saved_wave)
 
 
+func _save_point(point: Book.Point) -> void:
+	_saved_point = point
+	_checkpoint_blood = player.blood_drinks
+	CastleSave.checkpoint(self)
+
+
 func _wave_saved(index: int) -> void:
 	_saved_wave = index
-	_checkpoint_blood = player.blood_drinks
+	_save_point(Book.Point.ALTAR)
 
 
 func _end_trial() -> void:
@@ -196,6 +211,7 @@ func _clear_court() -> void:
 
 
 func _captain_slain() -> void:
+	_save_point(Book.Point.CLEARED)
 	player.refill_health()
 	$HUD.notify("Капитан повержен   ·   вход в сад открыт", 3)
 	if exit_area.overlaps_body(player):
@@ -204,11 +220,12 @@ func _captain_slain() -> void:
 
 func _phase_reached(index: int) -> void:
 	_saved_phase = index
-	_checkpoint_blood = player.blood_drinks
+	_save_point(Book.Point.ALTAR)
 	$HUD.notify("Оковы разбиты   ·   фаза сохранена", 2.0)
 
 
 func _regent_slain() -> void:
+	_save_point(Book.Point.CLEARED)
 	$HUD.notify("Регент пал   ·   подойдите к трону")
 	if exit_area.overlaps_body(player):
 		_reach_exit(player)
@@ -222,9 +239,22 @@ func new_game() -> void:
 	_load_level(FIRST_LEVEL, "new_game")
 
 
+func main_menu() -> void:
+	if _changing_scene:
+		return
+	if not finished:
+		CastleSave.checkpoint(self)
+		_analytics.finish_attempt("menu")
+	_changing_scene = true
+	var result := get_tree().change_scene_to_file(Book.MENU)
+	if result != OK:
+		_changing_scene = false
+		push_error("Cannot show main menu (%d)" % result)
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed(&"restart") and not finished:
-		restart()
+		$HUD/Pause.ask_retry()
 	elif event.is_action_pressed(&"ui_accept") and finished:
 		_load_level(FIRST_LEVEL, "new_game")
 
@@ -243,6 +273,7 @@ func _reach_exit(body: Node2D) -> void:
 		# A final hit at the throne can start the ending before the ash animation.
 		if foe.health > 0:
 			foe.set_physics_process(false)
+	CastleSave.victory(elapsed)
 	$HUD.show_finish()
 	_analytics.finish_attempt("victory")
 
@@ -291,10 +322,13 @@ func _change_level(path: String, source: String) -> Error:
 		level.set("_entry_blood_drinks", _entry_blood_drinks)
 		if source == "auto_retry" and _checkpoint_blood >= 0:
 			level.set("_checkpoint_blood", _checkpoint_blood)
+			level.set("_saved_point", _saved_point)
 			level.set("_saved_wave", _saved_wave)
 			level.set("_saved_phase", _saved_phase)
 			level.get_node("Vampire").position = _beacon.global_position
 	var result := get_tree().change_scene_to_node(level)
 	if result != OK:
 		level.free()
+	elif source == "new_game":
+		CastleClock.reset_to(0)
 	return result
