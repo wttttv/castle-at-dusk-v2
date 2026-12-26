@@ -72,7 +72,7 @@ func _ready() -> void:
 	add_child(_surface)
 	_finish.visibility_changed.connect(_refresh)
 	_screen.layout_changed.connect(_layout)
-	touch_mode = _prefer_touch or _screen.portrait
+	touch_mode = _prefer_touch
 	_refresh()
 	_capture_camera.call_deferred()
 
@@ -85,8 +85,6 @@ func _capture_camera() -> void:
 
 func _layout() -> void:
 	_release_all()
-	if _screen.portrait:
-		_switch_mode(true)
 	_fit_camera()
 	_surface.queue_redraw()
 
@@ -130,7 +128,7 @@ func _exit_tree() -> void:
 
 
 func _switch_mode(enabled: bool) -> void:
-	if enabled == touch_mode or (not enabled and _screen.portrait):
+	if enabled == touch_mode:
 		return
 	_prefer_touch = enabled
 	touch_mode = enabled

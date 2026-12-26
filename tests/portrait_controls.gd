@@ -17,6 +17,7 @@ func _initialize() -> void:
 func _run() -> void:
 	_screen = root.get_node("CastleScreen")
 	root.size_changed.disconnect(_screen._queue_resize)
+	Controls._prefer_touch = true
 	_screen.configure(HEIGHTS.back())
 	change_scene_to_file("res://scenes/intro.tscn")
 	await scene_changed

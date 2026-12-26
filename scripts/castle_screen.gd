@@ -1,10 +1,11 @@
 extends Node
 
-## Keep the course 768 units wide in both orientations. On tall touch screens
+## Keep the course 768 units wide in both orientations. On tall screens
 ## the HUD and controls live above and below a separate view of the same world.
 signal layout_changed
 const BASE := Vector2i(768, 432)
-const MIN_HEIGHT := 984
+const TOUCH_HEIGHT := 984
+const MIN_HEIGHT := 856
 var portrait := false
 var height := BASE.y
 var field := Rect2(Vector2.ZERO, Vector2(BASE))
@@ -30,7 +31,8 @@ func _resize() -> void:
 		return
 	var touch := DisplayServer.is_touchscreen_available()
 	var target := roundi(float(BASE.x) * size.y / size.x)
-	configure(target if touch and target >= MIN_HEIGHT else BASE.y)
+	var minimum := TOUCH_HEIGHT if touch else MIN_HEIGHT
+	configure(target if target >= minimum else BASE.y)
 
 
 func configure(units: int) -> void:
@@ -39,7 +41,7 @@ func configure(units: int) -> void:
 	height = units
 	portrait = height >= MIN_HEIGHT
 	if portrait:
-		var margin := roundf(clampf(152 + (height - MIN_HEIGHT) * 0.125, 152, 238))
+		var margin := roundf(clampf(152 + (height - TOUCH_HEIGHT) * 0.125, 152, 238))
 		var span := 432 + 2 * clampi(roundi((height - 1090) * 0.17), 0, 94)
 		field = Rect2(0, margin, BASE.x, span)
 	else:

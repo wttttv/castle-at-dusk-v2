@@ -42,9 +42,10 @@ func _ready() -> void:
 
 func _layout() -> void:
 	var tall: bool = CastleScreen.portrait
-	var factor := (CastleScreen.title_y() + 72) / 216.0 if tall else 2.0
+	var factor := maxf(2, (CastleScreen.title_y() + 72) / 216.0) if tall else 2.0
 	_sky.scale = Vector2.ONE * factor
 	_sky.position.x = 768 - 384 * factor
+	_sky.position.y = minf(0, roundf((CastleScreen.title_y() - 360) * 0.5)) if tall else 0
 	_flight_layer.scale = _sky.scale
 	_flight_layer.position = _sky.position
 	_sky.queue_redraw()
@@ -87,7 +88,7 @@ func _flight(c: Node2D) -> void:
 	# Keep his boots and the rim of the parapet above the title in portrait.
 	var footing := 197
 	if CastleScreen.portrait:
-		footing = mini(footing, floori(CastleScreen.title_y() / _sky.scale.y) - 7)
+		footing = mini(footing, floori((CastleScreen.title_y() - _sky.position.y) / _sky.scale.y) - 7)
 	var frame := floori(_time * 9) % 16
 	c.draw_texture_rect_region(OVERLOOK, Rect2(270, footing - 107, 114, 144), Rect2(frame * 120, 0, 114, 144))
 	for i in 45:

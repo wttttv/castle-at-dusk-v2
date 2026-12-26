@@ -37,26 +37,32 @@ func _ready() -> void:
 
 func _layout() -> void:
 	var tall: bool = CastleScreen.portrait
+	var compact := tall and CastleScreen.height < CastleScreen.TOUCH_HEIGHT
 	var y: float = CastleScreen.title_y()
-	var actions_y := roundf(y + clampf(CastleScreen.height * 0.27, 361, 480))
+	var actions_y := roundf(y + clampf(CastleScreen.height * 0.27, 339 if compact else 361, 480))
+	var button_scale := 1.72 if compact else 2.0
 	for button in [$Start, $Options, $New]:
-		button.scale = Vector2.ONE * (2 if tall else 1)
-	$Start.position = Vector2(126, actions_y) if tall else Vector2(60, 300)
-	$Options.position = Vector2(542, actions_y) if tall else Vector2(268, 300)
-	$New.position = Vector2(126, actions_y + 110) if tall else Vector2(60, 352)
+		button.scale = Vector2.ONE * (button_scale if tall else 1.0)
+	$Start.position = Vector2(162 if compact else 126, actions_y) if tall else Vector2(60, 300)
+	$Options.position = Vector2(520 if compact else 542, actions_y) if tall else Vector2(268, 300)
+	$New.position = Vector2($Start.position.x, actions_y + (86 if compact else 110)) if tall else Vector2(60, 352)
 	for label in [$Story, $Record, $Help]:
 		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER if tall else HORIZONTAL_ALIGNMENT_LEFT
-		label.add_theme_font_size_override("font_size", (28 if tall else 15) if label == $Story else (22 if tall else 12))
-		label.reset_size()
+		var size_px := 15 if label == $Story else 12
+		if tall:
+			size_px = (24 if compact else 28) if label == $Story else 22
+		label.add_theme_font_size_override("font_size", size_px)
 		if tall:
 			label.size.x = 704
+		else:
+			label.reset_size.call_deferred()
 	$Story.position = Vector2(32, roundf((y + 230 + actions_y) / 2 - 43)) if tall else Vector2(60, 233)
 	$Help.position = Vector2(32, actions_y + 125) if tall else Vector2(60, 366)
-	$Record.position = Vector2(32, actions_y + (208 if _resume else 170)) if tall else Vector2(60, 401)
+	$Record.position = Vector2(32, minf(CastleScreen.height - 37, actions_y + (208 if _resume else 170))) if tall else Vector2(60, 401)
 	if not _resume:
 		if CastlePad.active:
 			$Help.text = "A   •   начать         Start   •   пауза"
-		elif tall:
+		elif tall and DisplayServer.is_touchscreen_available():
 			$Help.text = "Прыжок выше, если удерживать кнопку"
 		elif DisplayServer.is_touchscreen_available():
 			$Help.text = "Управление на экране"

@@ -69,10 +69,11 @@ func _ready() -> void:
 	$PauseButton.pressed.connect($Pause._open)
 	for slot in $Abilities.get_children():
 		slot.add_theme_stylebox_override("panel", UI.frame(UI.SLOT, 9, 0))
+		slot.get_node("Key").label_settings = slot.get_node("Key").label_settings.duplicate()
 	add_child(_trim)
 	move_child(_trim, 0)
 	add_child(_frame)
-	for layer in [$Top, $Time, $Pause/Shade, finish, _skill, _progress, _chapter]:
+	for layer in [$Top, $Time, $Pause/Shade, finish, _skill, _progress, _chapter, $Abilities, _hint]:
 		layer.oversampling_with_scale = CanvasItem.OVERSAMPLING_WITH_SCALE_ENABLED
 	CastleScreen.layout_changed.connect(_layout)
 	finish.add_theme_stylebox_override("panel", UI.frame())
@@ -84,7 +85,7 @@ func _ready() -> void:
 
 
 func _device_changed() -> void:
-	if CastlePad.active and $Touch.touch_mode and not CastleScreen.portrait:
+	if CastlePad.active and $Touch.touch_mode:
 		$Touch._switch_mode(false)
 	_input_mode($Touch.touch_mode)
 
@@ -120,11 +121,25 @@ func _layout() -> void:
 	_hint.custom_minimum_size.x = 706 if tall else 0
 	_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART if tall else TextServer.AUTOWRAP_OFF
 	_hint.add_theme_font_size_override("font_size", 24 if tall else 14)
-	_hint.reset_size()
-	_hint.position = Vector2(floorf((768 - _hint.size.x) * 0.5), CastleScreen.field.end.y + 14 if tall else 51)
-	var overlap: bool = CastleScreen.height - CastleScreen.field.end.y <= COMPACT_FOOTER
+	_hint.position.y = CastleScreen.field.end.y + 14 if tall else 51
+	# Label recomputes its minimum after the wrap mode changes.
+	_fit_hint.call_deferred()
+	var room := CastleScreen.height - CastleScreen.field.end.y
+	var overlap := room <= COMPACT_FOOTER
 	_skill.scale = Vector2.ONE * (1.68 if tall else 1.0)
 	_skill.position = Vector2(127, CastleScreen.field.end.y + (18 if overlap else 107)) if tall else Vector2(231, 340)
+	# Tall keyboard windows have space for a readable hotbar beneath the playfield.
+	$Abilities.scale = Vector2.ONE * (2.1 if tall else 1.0)
+	$Abilities.pivot_offset = Vector2(89, 45)
+	$Abilities.position.y = CastleScreen.height - (roundf(minf(174, 0.34 * room)) + 20 if tall else 58)
+	for slot in $Abilities.get_children():
+		var key := slot.get_node("Key") as Label
+		var units := 2 if tall else 1
+		key.label_settings.font_size = 10 * units
+		key.scale = Vector2.ONE / units
+		key.set_deferred("size", Vector2(46, 14) * units)
+	$PauseButton.scale = Vector2.ONE * (1.84 if tall else 1.0)
+	$PauseButton.position = Vector2(659, roundf(hud_y - 32)) if tall else Vector2(720, 9)
 	$Abilities.visible = not _touch and not finish.visible
 	$PauseButton.visible = not _touch and not finish.visible
 	$Pause/Shade/Center/Card/Copy/Controls.visible = not _touch
@@ -132,6 +147,11 @@ func _layout() -> void:
 	$Pause/Shade.pivot_offset = CastleScreen.middle()
 	$Pause/Shade.scale = Vector2.ONE * zoom
 	_fit_finish()
+
+
+func _fit_hint() -> void:
+	_hint.reset_size()
+	_hint.position.x = floorf((768 - _hint.size.x) * 0.5)
 
 
 func _fit_finish() -> void:
@@ -282,7 +302,7 @@ func _guidance() -> String:
 		if (lower and _player.position.x < 1460) or (_player.position.x > 2920 and _player.position.x < 3590):
 			if _touch:
 				return "Ведите палец от стрелки вниз в сторону, чтобы идти пригнувшись"
-			return ("Стик вниз" if _pad else "S или ↓") + "   ·   пройдите под маятником пригнувшись"
+			return ("Стик вниз" if _pad else "Вниз (S)") + "   ·   пройдите под маятником пригнувшись"
 	if level.chapter != 1:
 		return ""
 	var x := _player.position.x
@@ -291,12 +311,12 @@ func _guidance() -> String:
 			if _touch:
 				return "Нажмите на каплю справа, чтобы выпить кровь"
 			return ("Y" if _pad else "L или ПКМ") + "  ·  выпейте кровь и восстановите здоровье"
-		var key := "Стрелка вправо" if _touch else "Стик вправо" if _pad else "D или стрелка вправо"
+		var key := "Стрелка вправо" if _touch else "Стик вправо" if _pad else "Вправо (D)"
 		return key + "  ·  подойдите к охотнице с каплей"
 	if x < 525:
 		if _touch:
 			return "Удерживайте прыжок, чтобы подняться выше"
-		return ("Стик + A" if _pad else "D + Пробел") + "  ·  прыгните вперёд и удерживайте для высоты"
+		return ("Стик + A" if _pad else "D + Пробел") + "  ·  удерживайте прыжок для высоты"
 	if x < 790:
 		if _touch:
 			return "Бейте мечом до появления капли"
@@ -340,8 +360,7 @@ func _process(delta: float) -> void:
 	var guidance := _guidance()
 	if guidance != _hint.text:
 		_hint.text = guidance
-		_hint.reset_size()
-		_hint.position.x = floorf((get_viewport().get_visible_rect().size.x - _hint.size.x) * 0.5)
+		_fit_hint()
 	_hint.visible = not guidance.is_empty() and not (CastleScreen.portrait and _skill.visible and CastleScreen.height - CastleScreen.field.end.y <= COMPACT_FOOTER)
 	if $Time.visible and _last_second != CastleClock.seconds_left():
 		_last_second = CastleClock.seconds_left()
