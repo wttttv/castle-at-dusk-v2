@@ -1,9 +1,12 @@
 extends SceneTree
 
-const Regent := preload("res://scripts/throne_regent.gd")
-const Player := preload("res://scripts/player.gd")
-
+const Pilot := preload("res://tests/duel_driver.gd")
+const Regent := Pilot.Boss
+const Magic := Pilot.Magic
+const Player := Pilot.Player
+const THRONE := "res://scenes/levels/05_throne_room.tscn"
 var _victories := 0
+var _harm := 0
 
 
 func _initialize() -> void:
@@ -11,80 +14,124 @@ func _initialize() -> void:
 
 
 func _run() -> void:
-	if not _expect(change_scene_to_file("res://scenes/levels/05_throne_room.tscn") == OK, "Load the throne room"):
+	# Keep the HP cap constant while we count exactly which attacks land.
+	root.get_node("CastleClock").set_process(false)
+	for reflect in [false, true]:
+		if not await _duel(reflect):
+			return
+	if not await _retry():
 		return
+	print("Throne passed: all spells, all stages, six locks, sword parries and phase retries.")
+	quit(0)
+
+
+func _duel(reflect: bool) -> bool:
+	if not _expect(change_scene_to_file(THRONE) == OK, "Load the throne room"):
+		return false
 	await scene_changed
-	var boss := current_scene.get_node_or_null("Enemies/ThroneRegent") as Regent
-	if not _expect(boss != null, "ThroneRegent is in the throne room"):
-		return
-	var player: Player = current_scene.get_node("Vampire")
-	for enemy in current_scene.get_node("Enemies").get_children():
+	var stage := current_scene
+	var boss: Regent = stage.regent
+	var hero: Player = stage.player
+	for enemy in stage.get_node("Enemies").get_children():
 		if enemy != boss:
 			enemy.queue_free()
-	boss.slain.connect(func(): _victories += 1)
 	await _frames(250)
-	if not _expect(not boss.active and boss.is_on_floor(), "The boss waits for the player"):
-		return
-	# Start at the foot of the stairs. All movement and sword hits use normal controls.
-	player.position = Vector2(1652, 524)
-	var start_health := player.health
-	var checks := 0
-	var last_warning := false
-	var seen_triple := false
-	var landings := {}
-	for frame in 5400:
+	if not _expect(not boss.active and boss.is_on_floor() and not boss.take_damage(5, "sword"),
+			"The boss waits for the player"):
+		return false
+	hero.position = Vector2(1652, 524)
+	_victories = 0
+	_harm = 0
+	boss.slain.connect(func(): _victories += 1)
+	hero.health_delta.connect(func(change): _harm += maxi(0, -change))
+	var pilot := Pilot.new()
+	pilot.take_first = not reflect
+	pilot.reflect = reflect
+	var perches := {}
+	var phases := {}
+	var seals := {}
+	var last_cast := Magic.Spell.NONE
+	for frame in 6400:
 		await physics_frame
-		Input.action_release(&"attack")
-		if _victories > 0:
-			Input.action_release(&"move_left")
-			Input.action_release(&"move_right")
-			Input.action_release(&"jump")
-			if not _expect(boss.health == 0 and not boss.active and landings.size() == 3 and seen_triple,
-					"All three perches, second phase and defeat"):
-				return
-			if not _expect(start_health - player.health == boss.attack_damage, "Only the first volley hit"):
-				return
-			await _frames(75)
+		if _victories:
+			pilot.release()
+			if not _expect(boss.health == 0 and not boss.active and perches.size() == 3 and phases.size() == 3
+					and pilot.seen.size() == 4 and seals.size() == 2, "All perches, phases, locks and threats"):
+				return false
+			if not _expect(_harm == (0 if reflect else boss.attack_damage) and stage.parries >= (3 if reflect else 0),
+					"Only the deliberately skipped dodge can cause damage (%d harm, %d parries)" % [_harm, stage.parries]):
+				return false
+			await _frames(76)
 			if not _expect(_victories == 1 and not is_instance_valid(boss), "One death and clean despawn"):
-				return
-			print("Regent defeated in %.1f s by sword alone, %d volleys, one hit, both phases." % [frame / 60.0, checks])
-			quit()
-			return
-		if not _expect(is_instance_valid(player) and player.health > 0, "Survive the duel"):
-			return
-		var distance := boss.position.x - player.position.x
-		landings[boss._perch] = true
-		var warning := boss._ritual == Regent.Ritual.WARNING
-		if warning and not last_warning:
-			checks += 1
-			var hp := boss.health
-			if not _expect(not boss.take_damage(10, "dash") and boss.health == hp and not boss.is_drainable(),
-					"Shield blocks damage and feeding"):
-				return
-			if not _expect(boss._runes.size() == (3 if boss.phase == 2 else 1), "Each volley is marked"):
-				return
-			seen_triple = seen_triple or boss._runes.size() == 3
-		last_warning = warning
-		# Deliberately take the first hit. Jump close to the end of each later warning.
-		if checks > 1 and warning and boss._elapsed > boss._warning_time - 0.17:
-			Input.action_press(&"jump")
-		elif boss._ritual != Regent.Ritual.FLAME:
-			Input.action_release(&"jump")
-		if distance > 36:
-			Input.action_press(&"move_right")
-		else:
-			Input.action_release(&"move_right")
-		if distance < -36:
-			Input.action_press(&"move_left")
-		else:
-			Input.action_release(&"move_left")
-		if absf(distance) < 52 and not boss.guard_up and frame % 12 == 0:
-			Input.action_press(&"attack")
-	_expect(false, "Win with sword and jump within 90 simulated seconds")
+				return false
+			print("Regent defeated in %.1f s. Volleys %d, parries %d, damage taken %d." % [
+				frame / 60.0, pilot.volleys, stage.parries, _harm])
+			return true
+		if not _expect(stage == current_scene and hero.health > 0, "Survive the duel"):
+			return false
+		if not boss.active:
+			continue
+		perches[boss._perch] = true
+		phases[boss.phase] = true
+		if boss._ritual == Regent.Ritual.BONDS:
+			seals[boss.phase] = true
+			if not _expect(boss.health == (3 - boss.phase) * Regent.HEALTH_PER_PHASE
+					and not boss.take_damage(999, "sword"), "No phase can be skipped"):
+				return false
+		if boss.magic.kind != last_cast:
+			last_cast = boss.magic.kind
+			if last_cast != Magic.Spell.NONE:
+				var hp := boss.health
+				if not _expect(not boss.take_damage(10, "dash") and boss.health == hp
+						and not boss.is_drainable(), "Barrier blocks damage and feeding"):
+					return false
+				for point in boss.magic.marks:
+					var real: Dictionary = boss._terrain_ray(Vector2(point.x, 280), Vector2(point.x, 600))
+					if not _expect(not real.is_empty() and real.position.distance_to(point) < 1.5, "Telegraph follows stairs"):
+						return false
+		pilot.drive(boss, hero)
+	return _expect(false, "Could not finish the duel within 106 seconds")
+
+
+func _retry() -> bool:
+	change_scene_to_file(THRONE)
+	await scene_changed
+	current_scene.player.position = Vector2(1652, 524)
+	await _frames(3)
+	for phase in [2, 3]:
+		var boss: Regent = current_scene.regent
+		var hero: Player = current_scene.player
+		if not _expect(boss.active and boss.take_damage(999, "sword") and boss.locks.size() == 3,
+				"High damage starts a lock sequence"):
+			return false
+		var pilot := Pilot.new()
+		for frame in 1600:
+			await physics_frame
+			if boss.phase == phase:
+				break
+			pilot.drive(boss, hero)
+		pilot.release()
+		if not _expect(current_scene._saved_phase == phase, "Record the completed locks"):
+			return false
+		hero.take_damage(999)
+		await scene_changed
+		await _frames(4)
+		boss = current_scene.regent
+		hero = current_scene.player
+		if not _expect(boss.phase == phase and boss.health == (4 - phase) * Regent.HEALTH_PER_PHASE
+				and hero.position.distance_to(current_scene._beacon.global_position) < 2 and not boss.active,
+				"Retry begins at the right phase and at the altar"):
+			return false
+		hero.position = Vector2(1652, 524)
+		await _frames(3)
+	current_scene.restart()
+	await scene_changed
+	return _expect(current_scene.regent.phase == 1 and current_scene.regent.health == current_scene.regent.max_health,
+		"Manual restart resets the whole duel")
 
 
 func _frames(count: int) -> void:
-	for i in count:
+	for frame in count:
 		await physics_frame
 
 

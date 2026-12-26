@@ -86,7 +86,9 @@ func _run() -> void:
 	await _frames(4)
 	if not _expect(not current_scene.finished, "Live boss locks throne"):
 		return
-	current_scene.regent.take_damage(500, "sword")
+	# Only isolate the last hit here. The full phase and sigil sequence is tested in throne_duel.
+	current_scene.regent.resume_phase(3)
+	current_scene.regent.take_damage(240, "sword")
 	await _frames(3)
 	if not _expect(current_scene.finished and current_scene.get_node("HUD/Finish").visible, "Unlock while standing at throne"):
 		return

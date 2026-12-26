@@ -1,30 +1,43 @@
 extends "res://scripts/melee_enemy.gd"
 
+## The three perches match the flat floors in 05_throne_room. Between phases
+## the regent leaves the arena. The locks can be cut in any order.
+signal awakened
+signal phase_reached(index: int)
 signal slain
 
-# Fixed perches in the processional aisle and on the two levels of the dais.
+const Magic := preload("res://scripts/royal_ritual.gd")
+const HALO := preload("res://assets/game/dusk/halo.png")
+const CRESTS := preload("res://assets/game/dusk/relics.png")
+const CHAIN := preload("res://assets/game/dusk/chain.png")
 const PERCHES := [Vector2(1610, 524), Vector2(1936, 470), Vector2(2235, 398)]
-const PYRE := preload("res://assets/game/throne/pyre.png")
-const OPEN_TIME := 3.25
-const FLAME_TIME := 0.46
-const SHIFT_TIME := 0.58
-const RADIUS := 42.0
-const SIDE_DISTANCE := 130.0
-const HEIGHT := 44.0
+const HEALTH_PER_PHASE := 240
+const SHIFT_TIME := 0.72
+const OPEN_TIMES := [3.30, 3.13, 2.98]
+const PATTERNS := [
+	[Magic.Spell.FIRE, Magic.Spell.LOW],
+	[Magic.Spell.HIGH, Magic.Spell.FIRE],
+	[Magic.Spell.SPEARS, Magic.Spell.LOW, Magic.Spell.HIGH],
+]
+const GOLD := Color("ffcd74")
+const TINT := [Color.WHITE, Color("ffd8b4"), Color("ffb7bd")]
 
-enum Ritual { EXPOSED, WARNING, FLAME, SHIFT, ASH }
+enum Ritual { EXPOSED, CAST, SHIFT, BONDS, ASH }
 
 var active := false
 var phase := 1
 var guard_up := false
+var magic: Magic
+var locks: Array[int] = []
 var _ritual := Ritual.EXPOSED
-var _runes: Array[Vector2] = []
-var _profiles: Array[PackedVector2Array] = []
-var _warning_time := 1.25
-var _landed_hit := false
+var _turn := 0
 var _perch := 1
+var _destination := 1
 var _step := 1
 var _block_flash := 0.0
+var _last_swing := -1
+var _echo := false
+var _in_seals := 0.0
 
 
 func can_receive_ward() -> bool:
@@ -35,27 +48,57 @@ func is_drainable() -> bool:
 	return false
 
 
+func resume_phase(index: int) -> void:
+	phase = clampi(index, 1, 3)
+	health = (4 - phase) * HEALTH_PER_PHASE
+
+
 func take_damage(amount: int, method := "") -> bool:
-	if health <= 0 or amount <= 0:
+	if not active or health <= 0 or amount <= 0 or _ritual == Ritual.BONDS:
 		return false
-	if guard_up:
-		if _block_flash <= 0.0:
+	if guard_up and method != "reflection":
+		if _block_flash <= 0:
 			_audio.play_at(global_position, Sound.BLADE_CLASH, -17.0, 0.75)
 			_block_flash = 0.25
 		return false
-	health = maxi(health - amount, 0)
+	var limit := (3 - phase) * HEALTH_PER_PHASE
+	health = maxi(health - amount, limit)
 	_hit_reaction.begin(-_facing)
 	_audio.play_armor_hit(global_position)
 	if health == 0:
 		_ritual = Ritual.ASH
 		active = false
+		magic.stop()
+		magic.queue_free()
 		_defeat(method)
 		_audio.play_at(global_position, Sound.WARD_BREAK, -11.0, 0.68)
 		slain.emit()
-	elif phase == 1 and health * 2 <= max_health:
-		phase = 2
-		_audio.play_at(global_position, Sound.FIREBALL, -16.0, 0.72)
+	elif health == limit:
+		_bind_crown()
 	return true
+
+
+func title() -> String:
+	if _ritual == Ritual.BONDS:
+		return "Оковы короны   ·   %d / 3" % locks.count(0)
+	return "Багровый регент   ·   %s   ·   %d" % [["I", "II", "III"][phase - 1], health]
+
+
+func hint() -> String:
+	if _ritual == Ritual.BONDS:
+		var action := "Разбейте три герба мечом" if phase == 1 else "Бейте по гербам в прыжке"
+		var dist := nearest_lock().x - _player.position.x
+		if absf(dist) > 226:
+			return action + ("   ·   левее" if dist < 0 else "   ·   правее")
+		return action + ("   ·   берегитесь огня" if magic.kind == Magic.Spell.FIRE else "")
+	if _ritual == Ritual.CAST:
+		return magic.hint()
+	if _ritual == Ritual.SHIFT:
+		return "Регент перемещается влево" if PERCHES[_destination].x < _player.position.x else "Регент перемещается вправо"
+	var distance := position.x - _player.position.x
+	if absf(distance) > 172:
+		return "Регент слева" if distance < 0 else "Регент справа"
+	return "Щит снят   ·   атакуйте"
 
 
 func _physics_process(delta: float) -> void:
@@ -66,11 +109,16 @@ func _physics_process(delta: float) -> void:
 		move_and_slide()
 		if _player_available():
 			var dx := _player.global_position.x - global_position.x
-			if absf(dx) > 1.0:
+			if absf(dx) > 1:
 				_facing = signf(dx)
 			if not active and _player.global_position.x >= 1650.0:
+				magic = Magic.new()
+				get_tree().current_scene.add_child(magic)
+				magic.prepare(_player, self)
 				active = true
+				awakened.emit()
 			if active:
+				_player.position.x = clampf(_player.position.x, Magic.LEFT, Magic.RIGHT)
 				_update_ritual(delta)
 	else:
 		_elapsed += delta
@@ -85,99 +133,135 @@ func _update_ritual(delta: float) -> void:
 	_elapsed += delta
 	match _ritual:
 		Ritual.EXPOSED:
-			# A retreat pauses new volleys. Existing marks always resolve in place.
-			if _elapsed >= OPEN_TIME and _player.global_position.x >= 1420.0:
-				_begin_warning()
-		Ritual.WARNING:
-			if _elapsed >= _warning_time:
-				_elapsed = 0.0
-				_ritual = Ritual.FLAME
-				_landed_hit = false
-				_audio.play_at(_runes[0], Sound.FIRE_HIT, -12.0, 0.76)
-		Ritual.FLAME:
-			if not _landed_hit and _elapsed >= 0.08 and _elapsed < 0.28:
-				_check_flames()
-			if _elapsed >= FLAME_TIME:
-				_ritual = Ritual.SHIFT
-				_elapsed = 0.0
-				_runes.clear()
-				_profiles.clear()
-				_audio.play_at(global_position, Sound.DASH, -20.0, 0.64)
+			if _elapsed >= OPEN_TIMES[phase - 1]:
+				var attacks: Array = PATTERNS[phase - 1]
+				_cast(attacks[_turn % attacks.size()])
+				_turn += 1
+		Ritual.CAST:
+			if magic.advance(delta):
+				if magic.returned:
+					Flash.burst(self, Vector2.UP * 65, Magic.BLUE)
+					take_damage(40, "reflection")
+					if _ritual != Ritual.CAST:
+						return
+				elif phase == 3 and not _echo and _turn % 3 == 2:
+					_cast(Magic.Spell.HIGH, true)
+					return
+				_shift()
 		Ritual.SHIFT:
-			if _elapsed - delta < SHIFT_TIME * 0.5 and _elapsed >= SHIFT_TIME * 0.5:
-				_change_perch()
 			if _elapsed >= SHIFT_TIME:
-				_ritual = Ritual.EXPOSED
-				_elapsed = 0.0
-				guard_up = false
-				_audio.play_at(global_position, Sound.WARD_BREAK, -17.0)
+				_materialize()
+		Ritual.BONDS:
+			_update_locks(delta)
 
 
-func _begin_warning() -> void:
-	_ritual = Ritual.WARNING
-	_elapsed = 0.0
+func _cast(kind: Magic.Spell, echo := false) -> void:
+	_ritual = Ritual.CAST
+	_elapsed = 0
 	guard_up = true
-	_warning_time = 1.25 if phase == 1 else 1.05
-	var x := _player.global_position.x
-	_runes.append(_ground_at(x))
-	if phase == 2:
-		_runes.append(_ground_at(x - SIDE_DISTANCE))
-		_runes.append(_ground_at(x + SIDE_DISTANCE))
-	# Sample the stone once. Each 2-pixel strip of the atlas follows the same
-	# contour during the warning and eruption, including the edges of stairs.
-	for rune in _runes:
-		var profile := PackedVector2Array()
-		for i in 14:
-			profile.append(to_local(_ground_at(rune.x - RADIUS + 3 + 6 * i)).round())
-		_profiles.append(profile)
-	_audio.play_at(_runes[0], Sound.KINDLE, -12.0, 0.83)
+	_echo = echo
+	magic.start(kind, phase, attack_damage)
 
 
-func _ground_at(x: float) -> Vector2:
-	# A vertical ray ignores the vampire's jump and follows both sloping stairs.
-	var point := Vector2(x, 280)
-	var hit := _terrain_ray(point, Vector2(x, 600))
-	return hit.get("position", Vector2(x, 398))
+func _shift() -> void:
+	_ritual = Ritual.SHIFT
+	_elapsed = 0
+	guard_up = true
+	if _perch in [0, 2]:
+		_step = 1 if _perch == 0 else -1
+	_destination = _perch + _step
+	set_collision_layer_value(3, false)
+	_audio.play_at(global_position, Sound.DASH, -17.0, 0.78)
 
 
-func _check_flames() -> void:
-	for rune in _runes:
-		var dx := _player.global_position.x - rune.x
-		if absf(dx) <= RADIUS and _ground_at(_player.global_position.x).y - _player.global_position.y <= HEIGHT:
-			_player.take_damage(attack_damage, signf(dx))
-			_landed_hit = true
-			return
+func _materialize() -> void:
+	if absf(PERCHES[_destination].x - _player.position.x) < 52:
+		# A player anticipating the teleport can deny a landing, but cannot be crushed.
+		_destination = _perch if absf(PERCHES[_perch].x - _player.position.x) >= 52 else (2 if _perch == 0 else 0)
+	_perch = _destination
+	global_position = PERCHES[_perch]
+	set_collision_layer_value(3, true)
+	_ritual = Ritual.EXPOSED
+	_elapsed = 0
+	guard_up = false
+	_audio.play_at(global_position, Sound.WARD_BREAK, -17.0)
+	Flash.burst(self, Vector2.UP * 46, GOLD)
 
 
-func _change_perch() -> void:
-	if _perch == 0 or _perch == PERCHES.size() - 1:
-		_step = -_step
-	var destination: Vector2 = PERCHES[_perch + _step]
-	# Never materialize on the player, even if they dashed into the next landing.
-	if absf(destination.x - _player.global_position.x) >= 48.0:
-		_perch += _step
-		global_position = destination
+func _bind_crown() -> void:
+	magic.stop()
+	_ritual = Ritual.BONDS
+	_elapsed = 0
+	_in_seals = 0
+	guard_up = true
+	locks.assign([2, 2, 2] if phase == 1 else [1, 1, 1])
+	set_collision_layer_value(3, false)
+	_last_swing = _player.swing_number
+	_audio.play_at(global_position, Sound.WARD, -11, 0.66)
+	Flash.burst(self, Vector2.UP * 58, GOLD)
+
+
+func lock_at(i: int) -> Vector2:
+	return PERCHES[i] + Vector2.UP * (32 if phase == 1 else 93)
+
+
+func nearest_lock() -> Vector2:
+	var target := Vector2.INF
+	for i in locks.size():
+		if locks[i] > 0 and absf(lock_at(i).x - _player.position.x) < absf(target.x - _player.position.x):
+			target = lock_at(i)
+	return target
+
+
+func _update_locks(delta: float) -> void:
+	if magic.kind != Magic.Spell.NONE:
+		if magic.advance(delta):
+			_in_seals = 0
+	else:
+		_in_seals += delta
+		if _in_seals >= 1.38:
+			magic.start(Magic.Spell.FIRE if phase == 1 else Magic.Spell.LOW, 1, 10)
+	if not _player.is_striking() or _last_swing == _player.swing_number:
+		return
+	var edge := _player.strike.global_position
+	for i in locks.size():
+		var diff := lock_at(i) - edge
+		if locks[i] <= 0 or absf(diff.x) > 39 or absf(diff.y) > 26:
+			continue
+		_last_swing = _player.swing_number
+		locks[i] -= 1
+		Flash.burst(self, to_local(lock_at(i)), GOLD)
+		_audio.play_at(lock_at(i), Sound.WARD_BREAK if locks[i] == 0 else Sound.ARMOR_HITS[0], -13, 0.91 + i * 0.12)
+		if locks.count(0) == 3:
+			magic.stop()
+			phase += 1
+			_turn = 0
+			_player.heal(12)
+			phase_reached.emit(phase)
+			_shift()
+		break
 
 
 func _update_pose(delta: float) -> void:
 	var pose := floori(_animation_time * 7) % 8
 	var opacity := 1.0
 	match _ritual:
-		Ritual.WARNING:
-			pose = 8 + mini(4, floori(6 * _elapsed / _warning_time))
-		Ritual.FLAME:
-			pose = 13 + mini(2, floori(8 * _elapsed))
+		Ritual.CAST:
+			var age := magic.elapsed - magic.warning
+			pose = 8 + mini(7, floori(9 * magic.elapsed / magic.warning)) if age < 0 else 16 + mini(7, floori(age * 14))
 		Ritual.SHIFT:
-			opacity = absf(1.0 - 2.0 * _elapsed / SHIFT_TIME)
+			opacity = 1 - smoothstep(0, SHIFT_TIME * 0.69, _elapsed)
+			pose = 24 + floori(_elapsed * 10) % 8
+		Ritual.BONDS:
+			opacity = 1 - smoothstep(0, 0.33, _elapsed)
+			pose = 24 + floori(_elapsed * 10) % 8
 		Ritual.ASH:
-			pose = 14
-			opacity = 1.0 - smoothstep(0.0, 0.87, _elapsed)
+			pose = 32 + mini(7, floori(_elapsed * 8))
 	_sprite.frame = pose
 	_sprite.flip_h = _facing < 0.0
 	_sprite.self_modulate.a = opacity
-	_sprite.modulate = Color("ffa797") if phase == 2 else Color.WHITE
-	var offset := 18.0 * _elapsed if _ritual == Ritual.ASH else 0.0
-	_hit_reaction.draw_pose(_sprite, _sprite_anchor + Vector2(9 * _facing, offset), delta)
+	_sprite.modulate = TINT[phase - 1]
+	_hit_reaction.draw_pose(_sprite, _sprite_anchor, delta)
 
 
 func _draw() -> void:
@@ -186,37 +270,38 @@ func _draw() -> void:
 			var dir := Vector2.from_angle(i * TAU / 48)
 			var pos := Vector2(0, -50) + dir * (20 + 6 * (i % 9)) * _elapsed
 			pos.y += (42.0 * _elapsed - 52) * _elapsed
-			var tint := Color("ffd78a") if i % 2 == 0 else Color("f45347")
+			var tint := GOLD if i % 2 == 0 else Color("f45347")
 			draw_rect(Rect2(pos.round(), Vector2(3, 3)), Color(tint, 1.0 - _elapsed / 1.15))
 		return
-	if guard_up and _ritual != Ritual.SHIFT:
-		var center := Vector2(0, -49)
+	if _ritual == Ritual.BONDS:
+		for i in locks.size():
+			if locks[i] > 0:
+				_draw_lock(i)
+		return
+	if _ritual == Ritual.SHIFT:
+		var pos := to_local(PERCHES[_destination])
+		draw_texture_rect(HALO, Rect2(pos - Vector2(92, 161), Vector2(184, 197)), false, Color("e387527a"))
+		for i in 32:
+			var at := pos + Vector2(24 * cos(i * PI / 16 + _elapsed * 4), -fposmod(_elapsed * 133 + i * 13, 125))
+			draw_rect(Rect2(at.round(), Vector2(3, 4)), GOLD)
+		return
+	Flash.shadow(self, 22)
+	if guard_up:
+		var center := Vector2(0, -55)
 		var shield := Color("92eafa").lerp(Color.WHITE, _block_flash * 4.0)
-		draw_circle(center, 57, Color(shield, 0.13))
+		draw_circle(center, 66, Color(shield, 0.13))
 		for i in 60:
-			var point := center + Vector2.from_angle(i * TAU / 60 + _animation_time) * 57
+			var point := center + Vector2.from_angle(i * TAU / 60 + _animation_time) * 66
 			var size := 4 if i % 5 == 0 else 2
 			draw_rect(Rect2(point.round(), Vector2(size, size)), shield)
-	for profile in _profiles:
-		_draw_pyre(profile)
 
 
-func _draw_pyre(profile: PackedVector2Array) -> void:
-	if _ritual == Ritual.WARNING:
-		var progress := _elapsed / _warning_time
-		var edge := Color("ff9856").lerp(Color("fff7a7"), progress)
-		for i in profile.size():
-			var base := profile[i]
-			draw_rect(Rect2(base - Vector2(3, 6), Vector2(6, 6)), Color("bc2533"))
-			if absf(i - 6.5) <= 7 * progress:
-				draw_rect(Rect2(base - Vector2(3, 5), Vector2(6, 3)), edge)
-			var lift := 6 + fposmod(_elapsed * 49 + 19 * i, 28.0)
-			draw_rect(Rect2(base - Vector2(1, roundf(lift)), Vector2(2, 4)), edge)
-		for anchor in [profile[0], profile[-1]]:
-			for i in 4:
-				draw_rect(Rect2(anchor + Vector2(-i, i * 2 - 13), Vector2(i * 2 + 1, 2)), edge)
-	else:
-		var frame := mini(7, floori(_elapsed * 8 / FLAME_TIME))
-		for i in profile.size():
-			var rect := Rect2(profile[i] - Vector2(3, 56), Vector2(6, 58))
-			draw_texture_rect_region(PYRE, rect, Rect2(frame * 28 + i * 2, 0, 2, 32))
+func _draw_lock(i: int) -> void:
+	var pos := to_local(lock_at(i)).round()
+	draw_texture_rect(HALO, Rect2(pos - Vector2.ONE * 83, Vector2.ONE * 166), false, Color(GOLD, 0.56 + 0.16 * sin(_elapsed * 5 + i)))
+	draw_texture_rect(CHAIN, Rect2(pos - Vector2(16, 334), Vector2(32, 312)), true, Color("ffcf78"))
+	draw_texture_rect_region(CRESTS, Rect2(pos - Vector2.ONE * 28, Vector2.ONE * 56), Rect2(i * 56, 0, 56, 56))
+	for j in locks[i]:
+		var point := pos + Vector2(j * 12 - (locks[i] - 1) * 6, -34)
+		draw_rect(Rect2(point - Vector2(5, 3), Vector2(10, 6)), Color("100c20"))
+		draw_rect(Rect2(point - Vector2(4, 2), Vector2(8, 4)), GOLD)

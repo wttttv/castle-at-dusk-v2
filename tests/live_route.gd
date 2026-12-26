@@ -5,7 +5,7 @@ extends SceneTree
 const Wings := preload("res://tests/wing_routes.gd")
 const WingPilot := preload("res://tests/wing_driver.gd")
 const Route := preload("res://tests/playthrough.gd")
-const Regent := preload("res://scripts/throne_regent.gd")
+const DuelPilot := preload("res://tests/duel_driver.gd")
 const ACTIONS := [&"attack", &"feed", &"jump", &"move_right", &"move_left", &"crouch"]
 
 var _seal_pilot := preload("res://tests/seal_driver.gd").new()
@@ -13,6 +13,7 @@ var _swift := "--swift" in OS.get_cmdline_user_args()
 var _release_jump := -1
 var _frame := 0
 var _wing_pilot: WingPilot
+var _duel_pilot: DuelPilot
 var _falls := 0
 var _was_falling := false
 var _visited := []
@@ -42,6 +43,8 @@ func _run() -> void:
 		if current_scene != level:
 			level = current_scene
 			_wing_pilot = WingPilot.new() if level.chapter in WingPilot.Paths.MAPS else null
+			_duel_pilot = DuelPilot.new()
+			_duel_pilot.reflect = _swift
 			if _visited.is_empty() or _visited.back() != level.chapter:
 				_visited.append(level.chapter)
 			print("Entering %s at %.1f s, last segment %.1f s, deaths %d, blood %d" % [
@@ -75,6 +78,7 @@ func _run() -> void:
 		var hero = level.player
 		if hero._fall_reappear > 0 and not _was_falling:
 			_falls += 1
+			print("  Return to %s in %s, %.1f s. HP %d" % [hero._last_safe_ground, level.level_title, level.elapsed, hero.health])
 		_was_falling = hero._fall_reappear > 0
 		if _wing_pilot:
 			if tick - start_frame > 7100 or level.deaths > 20:
@@ -82,6 +86,11 @@ func _run() -> void:
 				return
 			if hero.health > 0:
 				_wing_pilot.drive(level, hero)
+			continue
+		if is_instance_valid(level.regent) and level.regent.active and hero.health > 0:
+			last_progress = tick
+			furthest = hero.position.x
+			_duel_pilot.drive(level.regent, hero)
 			continue
 		Input.action_release(&"attack")
 		Input.action_release(&"feed")
@@ -99,12 +108,6 @@ func _run() -> void:
 				_last_known = progress
 				print("  Seal %d.%d (%s), t=%.1f, %d HP" % [level.trial.wave, level.trial.step, level.trial.goal, level.elapsed, hero.health])
 			_seal_pilot.drive(level.trial, hero)
-			continue
-		if is_instance_valid(level.regent) and level.regent.active:
-			# The duel can end on the leftmost perch, behind the initial approach.
-			last_progress = tick
-			furthest = hero.position.x
-			_duel(level.regent, hero)
 			continue
 		if hero.position.x > furthest + 6.0:
 			furthest = hero.position.x
@@ -130,15 +133,6 @@ func _walk(direction: int) -> void:
 func _jump() -> void:
 	Input.action_press(&"jump")
 	_release_jump = _frame + 19
-
-
-func _duel(boss: Regent, hero) -> void:
-	if boss._ritual == Regent.Ritual.WARNING and boss._elapsed >= boss._warning_time - 0.17 and hero.is_on_floor():
-		_jump()
-	var dx: float = boss.position.x - hero.position.x
-	_walk(int(signf(dx)) if absf(dx) > 36 else 0)
-	if absf(dx) < 52 and not boss.guard_up and _frame % 12 == 0:
-		Input.action_press(&"attack")
 
 
 func _drive(level, hero) -> void:

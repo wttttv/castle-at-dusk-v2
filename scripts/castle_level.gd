@@ -30,6 +30,7 @@ var _checkpoint_blood := -1
 var _beacon: Beacon
 var trial: Trial
 var _saved_wave := 0
+var _saved_phase := 1
 var _changing_scene := false
 var _entry_health := 0
 var _entry_feed_cooldown := 0.0
@@ -57,6 +58,9 @@ func _ready() -> void:
 			_beacon.lit = true
 			player.blood_drinks = _checkpoint_blood
 	if regent:
+		regent.resume_phase(_saved_phase)
+		regent.awakened.connect(_regent_awakened)
+		regent.phase_reached.connect(_phase_reached)
 		regent.slain.connect(_regent_slain)
 	var camera: Camera2D = player.get_node("Camera2D")
 	camera.limit_left = 0
@@ -174,6 +178,22 @@ func _end_trial() -> void:
 	$HUD.notify("Печать снята   ·   путь свободен")
 
 
+func _regent_awakened() -> void:
+	for enemy in $Enemies.get_children():
+		if enemy != regent:
+			enemy.process_mode = PROCESS_MODE_DISABLED
+			enemy.hide()
+	for child in get_children():
+		if child is Fireball:
+			child.queue_free()
+
+
+func _phase_reached(index: int) -> void:
+	_saved_phase = index
+	_checkpoint_blood = player.blood_drinks
+	$HUD.notify("Оковы разбиты   ·   фаза сохранена", 2.0)
+
+
 func _regent_slain() -> void:
 	$HUD.notify("Регент пал   ·   подойдите к трону")
 	if exit_area.overlaps_body(player):
@@ -258,6 +278,7 @@ func _change_level(path: String, source: String) -> Error:
 		if source == "auto_retry" and _checkpoint_blood >= 0:
 			level.set("_checkpoint_blood", _checkpoint_blood)
 			level.set("_saved_wave", _saved_wave)
+			level.set("_saved_phase", _saved_phase)
 			level.get_node("Vampire").position = _beacon.global_position
 	var result := get_tree().change_scene_to_node(level)
 	if result != OK:

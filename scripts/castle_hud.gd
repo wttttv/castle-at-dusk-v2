@@ -147,13 +147,8 @@ func _guidance() -> String:
 	if _boss_bar.visible:
 		_boss_bar.max_value = boss.max_health
 		_boss_bar.value = boss.health
-		_chapter.text = "Багровый регент   ·   %s   ·   %d HP" % ["I" if boss.phase == 1 else "II", boss.health]
-		if boss.guard_up:
-			return "Щит   ·   покиньте огонь или прыгните перед вспышкой"
-		var dx: float = boss.position.x - _player.position.x
-		if absf(dx) > 160:
-			return "Регент слева" if dx < 0 else "Регент справа"
-		return "Бейте, пока щит снят"
+		_chapter.text = boss.title()
+		return boss.hint()
 	_chapter.text = _location
 	if _notice_time > 0:
 		return _notice
