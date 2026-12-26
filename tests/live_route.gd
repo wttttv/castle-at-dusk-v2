@@ -72,6 +72,7 @@ func _run() -> void:
 				Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT), OS.get_static_memory_usage()])
 			runs -= 1
 			if runs == 0:
+				print("Live route passed: all fourteen chapters and coronation.")
 				quit()
 				return
 			for action in ACTIONS:

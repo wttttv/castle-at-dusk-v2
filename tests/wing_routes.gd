@@ -97,6 +97,7 @@ func _run() -> void:
 			_fail("Unexpected exit in " + path)
 			return
 		print("Passed %s with %d patrols and %d jumps" % [data[0], data[1], index])
+	print("Wing routes passed: six approaches and the chapel balconies.")
 	quit(0)
 
 
