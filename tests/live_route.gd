@@ -9,7 +9,14 @@ const DuelPilot := preload("res://tests/support/duel_driver.gd")
 const ACTIONS := [&"attack", &"feed", &"jump", &"move_right", &"move_left", &"crouch"]
 
 var _seal_pilot := preload("res://tests/support/seal_driver.gd").new()
-var _swift := "--swift" in OS.get_cmdline_user_args()
+var _args := OS.get_cmdline_user_args()
+var _swift := "--swift" in _args
+# Perturb the ordinary corridors. Guardians, trials and the switchbacks keep
+# their own control policies so a comparison isolates the approach to each one.
+var _early := "--early" in _args
+var _late := "--late" in _args
+var _jump_shift := -16 if _early else 12 if _late else 0
+var _decision_frames := 10 if _early else 11 if _late else 4
 var _release_jump := -1
 var _frame := 0
 var _wing_pilot: WingPilot
@@ -28,7 +35,7 @@ func _run() -> void:
 	if change_scene_to_file(Route.BASEMENT) != OK:
 		_fail("Cannot load basement")
 		return
-	var runs := 2 if "--twice" in OS.get_cmdline_user_args() else 1
+	var runs := 6 if "--marathon" in _args else 2 if "--twice" in _args else 1
 	var level: Node
 	var start_frame := 0
 	var last_progress := 0
@@ -153,7 +160,8 @@ func _drive(level, hero) -> void:
 	var pos: Vector2 = hero.position
 	var jumps: Array = Wings.JUMPS[level.chapter] if level.chapter in Wings.JUMPS else Route.JUMPS[level.chapter]
 	var dx := INF
-	for x in jumps:
+	for takeoff in jumps:
+		var x := float(takeoff) + _jump_shift
 		if x > pos.x - 50:
 			dx = x - pos.x
 			break
@@ -172,7 +180,7 @@ func _drive(level, hero) -> void:
 		if _swift and dx > 195 and dist.x < 72 and not enemy.passive and not enemy.is_drainable() and enemy.is_on_floor():
 			dodge = true
 			break
-		if _frame % 4 == 0 and dist.x < 60:
+		if _frame % _decision_frames == 0 and dist.x < (55 if _jump_shift else 60):
 			if enemy.is_drainable() and hero.feed_cooldown_remaining <= 0 and hero._feed_reachable(enemy):
 				Input.action_press(&"feed")
 			elif hero.attack_readiness() > 0.86:
@@ -180,7 +188,11 @@ func _drive(level, hero) -> void:
 		if dist.x < 37 and hero._facing > 0:
 			direction = 0
 		break
-	if (dx <= 0 or dodge) and floor_now and direction == 1 and hero._fall_reappear <= 0:
+	# A solid stair can be closer than the shifted coordinate. A human can
+	# still jump at its face and for a few ticks beyond an open ledge.
+	var blocked: bool = _jump_shift != 0 and hero.is_on_wall() and dx < 50
+	var can_leap: bool = floor_now or (_jump_shift != 0 and hero._coyote_time > 0)
+	if (dx <= 0 or dodge or blocked) and can_leap and direction == 1 and hero._fall_reappear <= 0:
 		_jump(hero.in_updraft)
 	_walk(-1 if pos.x > level.exit_area.position.x + 20 else direction)
 
