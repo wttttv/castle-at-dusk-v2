@@ -106,6 +106,7 @@ func _layout() -> void:
 	_frame.refresh(get_parent().crown_count())
 	_trim.position = anchor
 	_trim.scale = Vector2.ONE * factor
+	_trim.queue_redraw()
 	$Top.position = anchor + Vector2(48, 8) * factor
 	$Top.scale = _trim.scale
 	_progress.position = anchor + Vector2(48, 30) * factor
@@ -205,8 +206,7 @@ func show_finish() -> void:
 
 
 func update_health(current: int, maximum: int) -> void:
-	health_bar.max_value = maximum
-	health_bar.value = current
+	_trim.set_health(health_bar, current, maximum)
 	health_label.text = "%d / %d" % [current, maximum]
 	health_label.modulate = Color("ff6775") if current <= 25 else Color.WHITE
 
@@ -262,8 +262,7 @@ func _guidance() -> String:
 	var boss = get_parent().boss
 	_boss_bar.visible = is_instance_valid(boss) and boss.active
 	if _boss_bar.visible:
-		_boss_bar.max_value = boss.max_health
-		_boss_bar.value = boss.health
+		_trim.set_health(_boss_bar, boss.health, boss.max_health)
 		_chapter.text = boss.title()
 		return boss.hint()
 	_chapter.text = _location

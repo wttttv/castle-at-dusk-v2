@@ -83,14 +83,14 @@ func take_damage(amount: int, method := "") -> bool:
 
 
 func title() -> String:
-	return NAMES[realm - 12]
+	return "%s   ·   %d" % [NAMES[realm - 12], health]
 
 
 func hint() -> String:
 	if move == Move.REST:
 		if absf(_player.position.x - position.x) > 280:
 			return "Хранитель справа" if position.x > _player.position.x else "Хранитель слева"
-		return "Бейте, пока корона открыта"
+		return "Щит снят   ·   бейте мечом"
 	if move == Move.MIGRATE:
 		return "Следите за светом короны"
 	if _echo:
