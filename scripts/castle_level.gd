@@ -134,6 +134,10 @@ func _process(_delta: float) -> void:
 	if _changing_scene or finished:
 		return
 	player.position.x = clampf(player.position.x, 15.0, world_size.x - 15.0)
+	if is_instance_valid(boss) and boss.active:
+		CastleAudio.select_theme(CastleAudio.REGENT_THEME if chapter == 5 else CastleAudio.GUARDIAN_THEME)
+	else:
+		CastleAudio.select_theme(CastleAudio.CASTLE_THEME)
 
 
 func _physics_process(delta: float) -> void:
@@ -282,6 +286,7 @@ func _reach_exit(body: Node2D) -> void:
 		# A final hit at the throne can start the ending before the ash animation.
 		if foe.health > 0:
 			foe.set_physics_process(false)
+	CastleAudio.select_theme(CastleAudio.CASTLE_THEME)
 	CastleSave.victory(elapsed)
 	$HUD.show_finish()
 	_analytics.finish_attempt("victory")

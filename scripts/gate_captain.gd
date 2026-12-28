@@ -59,7 +59,7 @@ func _break_guard(riposte: bool) -> void:
 	_elapsed = 0
 	_broken = 2.7 if riposte else 1.94
 	_hit_reaction.begin(-_facing)
-	_audio.play_at(position, Sound.WARD_BREAK, -12, 0.86)
+	_audio.play_at(position, Sound.CHAINS, -11, 0.89)
 
 
 func _stud_flash(shatter: bool) -> void:

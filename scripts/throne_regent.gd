@@ -71,7 +71,7 @@ func take_damage(amount: int, method := "") -> bool:
 		magic.stop()
 		magic.queue_free()
 		_defeat(method)
-		_audio.play_at(global_position, Sound.WARD_BREAK, -11.0, 0.68)
+		_audio.play_at(global_position, Sound.BELL, -8.0, 0.63)
 		slain.emit()
 	elif health == limit:
 		_bind_crown()
@@ -160,7 +160,7 @@ func _shift() -> void:
 		_step = 1 if _perch == 0 else -1
 	_destination = _perch + _step
 	set_collision_layer_value(3, false)
-	_audio.play_at(global_position, Sound.DASH, -17.0, 0.78)
+	_audio.play_at(global_position, Sound.APPEAR, -17.0, 1.0)
 
 
 func _materialize() -> void:
@@ -186,7 +186,7 @@ func _bind_crown() -> void:
 	locks.assign([2, 2, 2] if phase == 1 else [1, 1, 1])
 	set_collision_layer_value(3, false)
 	_last_swing = _player.swing_number
-	_audio.play_at(global_position, Sound.WARD, -11, 0.66)
+	_audio.play_at(global_position, Sound.CHAINS, -8, 0.68)
 	Flash.burst(self, Vector2.UP * 58, GOLD)
 
 

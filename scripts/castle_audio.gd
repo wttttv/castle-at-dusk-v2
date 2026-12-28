@@ -2,6 +2,17 @@ extends Node
 
 const AUDIO_DIR := "res://assets/game/audio/"
 const CASTLE_THEME := "beneath_the_throne.ogg"
+const GUARDIAN_THEME := "sentinels.ogg"
+const REGENT_THEME := "usurper.ogg"
+const GARGOYLE := "gargoyle.wav"
+const BELL := "vesper.wav"
+const ROOTS := "bramble.wav"
+const CRYSTAL := "starlight.wav"
+const RICOCHET := "steel_echo.wav"
+const WATER := "sluice.wav"
+const FLOCK := "flock.wav"
+const APPEAR := "veil.wav"
+const CHAINS := "fetters.wav"
 const JUMP := "jump.ogg"
 const LANDING := "landing.wav"
 const CROUCH := "crouch.wav"
@@ -22,9 +33,12 @@ const WARD := "ward.wav"
 const WARD_BREAK := "ward_break.wav"
 const STEPS := ["step_1.ogg", "step_2.ogg"]
 const VOICE_COUNT := 12
+const GAINS := {CASTLE_THEME: -14.5, GUARDIAN_THEME: -13.0, REGENT_THEME: -12.5}
 
 var effects := true
-var _music: AudioStreamPlayer
+var theme := CASTLE_THEME
+var _tracks: Dictionary[String, AudioStreamPlayer] = {}
+var _mix: Dictionary[String, float] = {}
 var _voices: Array[AudioStreamPlayer2D] = []
 var _clips: Dictionary[String, AudioStream] = {}
 var _next_voice := 0
@@ -34,6 +48,8 @@ var _rng := RandomNumberGenerator.new()
 
 func _ready() -> void:
 	get_node("/root/CastleSave").settings_changed.connect(_apply_settings)
+	get_tree().scene_changed.connect(select_theme.bind(CASTLE_THEME))
+	set_process(false)
 	_apply_settings()
 	if DisplayServer.get_name() == "headless":
 		return
@@ -41,15 +57,18 @@ func _ready() -> void:
 		JUMP, LANDING, CROUCH, DASH, KNIGHT_LANDING, BLADE_CLASH, HEAVY_SWING,
 		VAMPIRE_HIT, HUNTRESS_HURT, HUNTRESS_DEFEAT,
 		MAGE_HURT, KINDLE, FIREBALL, FIRE_HIT, WARD, WARD_BREAK,
+		GARGOYLE, BELL, ROOTS, CRYSTAL, RICOCHET, WATER, FLOCK, APPEAR, CHAINS,
 	]
 	for clip: String in clips + LIGHT_SWINGS + ARMOR_HITS + STEPS:
 		_clips[clip] = load(AUDIO_DIR + clip) as AudioStream
-	_music = AudioStreamPlayer.new()
-	_music.name = "BackgroundMusic"
-	_music.process_mode = Node.PROCESS_MODE_ALWAYS
-	_music.stream = load(AUDIO_DIR + CASTLE_THEME)
-	_music.volume_db = -14.5
-	add_child(_music)
+	for file: String in GAINS:
+		var stream := AudioStreamPlayer.new()
+		stream.process_mode = PROCESS_MODE_ALWAYS
+		stream.stream = load(AUDIO_DIR + file)
+		stream.volume_db = GAINS[file] if file == theme else -80.0
+		add_child(stream)
+		_tracks[file] = stream
+		_mix[file] = 1.0 if file == theme else 0.0
 	_apply_settings()
 	for _index in range(VOICE_COUNT):
 		var voice := AudioStreamPlayer2D.new()
@@ -64,11 +83,42 @@ func _apply_settings() -> void:
 	if not effects:
 		for voice in _voices:
 			voice.stop()
-	if not _music:
+	for file in _tracks:
+		var stream := _tracks[file]
+		var audible: bool = settings.music and (theme == file or _mix[file] > 0.0)
+		stream.stream_paused = not audible
+		if audible and not stream.playing:
+			stream.play()
+
+
+func select_theme(file: String) -> void:
+	if theme == file:
 		return
-	if settings.music and not _music.playing:
-		_music.play()
-	_music.stream_paused = not settings.music
+	theme = file
+	if _tracks.is_empty():
+		return
+	_apply_settings()
+	set_process(true)
+
+
+func _process(delta: float) -> void:
+	var complete := true
+	for file in _tracks:
+		var stream := _tracks[file]
+		var target := 1.0 if file == theme else 0.0
+		var value := move_toward(_mix[file], target, delta / 0.72)
+		_mix[file] = value
+		stream.volume_db = GAINS[file] + linear_to_db(maxf(0.0001, sqrt(value)))
+		if value != target:
+			complete = false
+		elif value == 0 and stream.playing:
+			# Resume the travelling music at the same bar. Restart duels on their first beat.
+			if file == CASTLE_THEME:
+				stream.stream_paused = true
+			else:
+				stream.stop()
+	if complete:
+		set_process(false)
 
 
 func play_armor_hit(at: Vector2) -> void:

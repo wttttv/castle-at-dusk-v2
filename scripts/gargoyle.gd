@@ -21,7 +21,7 @@ func _ready() -> void:
 	_destination = global_position + Vector2.UP * 107
 	_landing = _origin
 	velocity = Vector2.ZERO
-	_audio.play_at(_origin, Sound.KINDLE, -18, 0.68)
+	_audio.play_at(_origin, Sound.FLOCK, -22, 1.24)
 
 
 func is_drainable() -> bool:
@@ -55,7 +55,7 @@ func _physics_process(delta: float) -> void:
 				_time = 0.0
 				_origin = global_position
 				_struck = false
-				_audio.play_at(_origin, Sound.HEAVY_SWING, -16, 0.9)
+				_audio.play_at(_origin, Sound.FLOCK, -17, 1.5)
 		Flight.DIVE:
 			global_position = _origin.lerp(_landing, t * (1.45 - t * 0.45))
 			if not _struck and _player_available():
@@ -92,7 +92,11 @@ func _aim_dive() -> void:
 		var target := _player.global_position
 		_landing.x = clampf(target.x, left, right)
 		_facing = signf(target.x - global_position.x)
-	_audio.play_at(global_position, Sound.KINDLE, -18, 1.18)
+	_audio.play_at(global_position, Sound.GARGOYLE, -12, 0.90)
+
+
+func _play_hit_sound(_away: float) -> void:
+	_audio.play_at(global_position, Sound.ROOTS if health <= 0 else Sound.ARMOR_HITS[2], -16, 0.79)
 
 
 func _perch() -> void:
@@ -101,7 +105,7 @@ func _perch() -> void:
 	velocity = Vector2(0, 8)
 	move_and_slide()
 	Flash.burst(self, Vector2.ZERO, Color("fdb45b"), true)
-	_audio.play_at(global_position, Sound.KNIGHT_LANDING, -16, 1.25)
+	_audio.play_at(global_position, Sound.KNIGHT_LANDING, -14, 0.85)
 
 
 func _draw() -> void:

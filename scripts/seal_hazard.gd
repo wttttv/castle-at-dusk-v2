@@ -90,7 +90,7 @@ func _release() -> void:
 	elif kind == "orb":
 		cue = Sound.FIREBALL
 	elif kind == "tide":
-		cue = Sound.DASH
+		cue = Sound.WATER
 	_audio.play_at(global_position, cue, -19)
 
 

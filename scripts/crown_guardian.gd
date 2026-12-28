@@ -191,7 +191,8 @@ func _release() -> void:
 	_elapsed = 0
 	_from = position
 	_duration = [0.65, 2.16, 0.52][realm - 12]
-	_audio.play_at(_player.position, Sound.HEAVY_SWING, -16)
+	var cue: String = [Sound.ROOTS, Sound.CRYSTAL, Sound.FLOCK][realm - 12]
+	_audio.play_at(Vector2(_aim_x, floor_y), cue, -13, 1.24 if _echo else 1.0)
 
 
 func gear_x() -> float:
@@ -239,7 +240,7 @@ func _migrate() -> void:
 	_duration = 0.78
 	var fraction: float = [0.22, 0.79, 0.47, 0.84][(_turn - 1) % 4]
 	_to = Vector2(lerpf(_left, _right, fraction), floor_y)
-	_audio.play_at(position, Sound.DASH, -17, 0.77)
+	_audio.play_at(position, Sound.APPEAR, -21, 1.22)
 
 
 func _draw() -> void:

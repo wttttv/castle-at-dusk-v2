@@ -4,7 +4,7 @@ The current game uses the original pixel sheets in `assets/game/dusk/`. The vamp
 
 The retired character sheets remain in Git history. The [fireball](../game/mage/fireball.png) and [ground impact](../game/terrible_knight/ground_impact.png) still appear in the game. The former playable `crimson.png` was an AI-assisted redesign based on the Gothic Vampire sample listed below.
 
-The original 100-second theme “Beneath the Throne” (`beneath_the_throne.ogg`) was composed and synthesized for the game in 4/4 at 96 BPM. It loops continuously across levels. The four `plate_strike_*.wav` hits were synthesized from damped inharmonic modes, filtered noise and early reflections. The earlier theme “Steps at Dusk”, dungeon ambience and armor clinks have been removed.
+The original 100-second theme “Beneath the Throne” (`beneath_the_throne.ogg`) was composed and synthesized for the game in 4/4 at 96 BPM. It carries over between levels. Two original boss loops, “Sentinels” for the captain and the three guardians, and “Usurper” for the regent, were generated with Sound for this game, edited for seamless playback and encoded as Ogg Vorbis. The nine new effects (bramble, fetters, flock, gargoyle, sluice, starlight, steel_echo, veil and vesper) were also made with Sound and cut for their in-game timings. The four `plate_strike_*.wav` hits were synthesized from damped inharmonic modes, filtered noise and early reflections. The earlier theme “Steps at Dusk”, dungeon ambience and armor clinks have been removed.
 
 All game audio is mixed at 44.1 kHz. The effects combine the sources below with synthesized transients, filtered noise, resonances and short reflections. The crouch and blood dash cues are synthesized.
 

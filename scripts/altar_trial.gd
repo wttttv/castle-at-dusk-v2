@@ -234,7 +234,9 @@ func _update_target(delta: float) -> void:
 
 
 func _complete_step() -> void:
-	if goal != "duel":
+	if _chapter == 7 and goal == "high":
+		_audio.play_at(target_position(), Sound.BELL, -10, [0.85, 1.0, 1.27][targets[step]])
+	elif goal != "duel":
 		_audio.play_at(target_position(), Sound.WARD_BREAK, -14, 0.9 + step * 0.08)
 	hits = 0
 	charge = 0
