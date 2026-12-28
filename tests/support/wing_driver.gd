@@ -94,6 +94,16 @@ func _follow(wing, hero: Hero) -> void:
 	var current: Vector3 = path[step]
 	var next: Vector3 = path[step + 1]
 	var dx := int(signf(next.x - current.x))
+	for foe in wing.get_node("Enemies").get_children():
+		var diff: Vector2 = foe.position - pos
+		if foe.health <= 0 or not foe.visible or diff.x * dx < -5 or absf(diff.x) > 66 or absf(diff.y) > 27:
+			continue
+		if foe.is_drainable() and hero.feed_cooldown_remaining <= 0 and hero._feed_reachable(foe):
+			_drink = true
+		elif absf(diff.x) < 56:
+			_strike = true
+		_walk = 0 if absf(diff.x) < 41 and hero._facing == dx else dx
+		return
 	var overlap := minf(current.x + current.z, next.x + next.z) - maxf(current.x, next.x)
 	if overlap > 0:
 		var middle := maxf(current.x, next.x) + overlap * 0.5
@@ -104,17 +114,6 @@ func _follow(wing, hero: Hero) -> void:
 			_jump()
 		return
 	_walk = dx
-	for foe in wing.get_node("Enemies").get_children():
-		var diff: Vector2 = foe.position - pos
-		if foe.health <= 0 or not foe.visible or diff.x * dx < -5 or absf(diff.x) > 66 or absf(diff.y) > 27:
-			continue
-		if foe.is_drainable() and hero.feed_cooldown_remaining <= 0 and hero._feed_reachable(foe):
-			_drink = true
-		elif absf(diff.x) < 56:
-			_strike = true
-		if absf(diff.x) < 41 and hero._facing == dx:
-			_walk = 0
-		return
 	var distance := current.x + current.z - pos.x if dx > 0 else pos.x - current.x
 	var boosted: bool = wing.chapter == 14 and step in Paths.WINDS
 	if distance < (28 if boosted else 34):

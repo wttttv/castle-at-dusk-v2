@@ -313,7 +313,7 @@ theme_override_font_sizes/font_size = 13
 theme_override_colors/font_color = Color(0.9, 0.86, 0.9, 1)
 text = "A / D   Ходьба      S   Присесть      Пробел   Прыжок
 ЛКМ / K   Меч      ПКМ / L   Кровь      Shift   Рывок
-O   Сила крови     Парируйте встречным ударом"
+O   Сила крови     5 капель дают 1 очко"
 horizontal_alignment = 1
 
 [node name="Resume" type="Button" parent="Pause/Shade/Center/Card/Copy"]

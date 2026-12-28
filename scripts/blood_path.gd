@@ -1,13 +1,23 @@
 extends RefCounted
 
-## A completed bite grants one drop. Thresholds never consume drops.
-const THIRST := 3
-const DASH := 6
-const CHOICE := 9
-const HEART := 12
-const EDGE := 18
-const ARMOR := 24
-
+## Each entry records one purchase, in order. Rolling back to a checkpoint
+## truncates the purchases at the same blood budget as the restored run.
+enum { WEAPON, BITE, DASH, PARRY, ARMOR }
+const DROPS := 5
+const COST := [1, 3, 5]
+const NAMES := ["Оружие", "Укус", "Рывок", "Парирование", "Броня"]
+const CRITICAL_CHANCE := 0.25
+const CRITICAL_DELAY := 8.0
+const EVASION_CHANCE := 0.20
+const EVASION_DELAY := 10.0
+const COUNTER_DELAY := 6.0
+const DETAILS := [
+	["Урон меча +2", "Ещё +3 к урону меча", "25% на урон ×2 · раз в 8 с"],
+	["Перезарядка укуса −1 с", "Укус восстанавливает ещё 5 ОЗ", "Укус босса · урон меча ×1,5 и +15 ОЗ"],
+	["Дальность рывка ×2", "Сквозь врагов · 10 урона и +3 ОЗ", "Выбор между Клыком и Крылом"],
+	["Парируйте удары вблизи", "Возвращайте снаряды мечом", "Ответный удар ×2 · раз в 6 с"],
+	["Входящий урон −3", "Днём предел 89 ОЗ, укус +10 ОЗ", "Уклонение 20% · раз в 10 с"],
+]
 const FANG := "fang"
 const WING := "wing"
 const ICONS := {
@@ -15,23 +25,49 @@ const ICONS := {
 	FANG: preload("res://assets/game/dusk/ui_fang.png"),
 	WING: preload("res://assets/game/dusk/ui_wing.png"),
 }
-const NAMES := {THIRST: "Жажда", DASH: "Рывок", CHOICE: "Техника", HEART: "Сердце", EDGE: "Клинок", ARMOR: "Броня"}
-const BENEFITS := {
-	THIRST: "Укус готов на 1 с раньше",
-	DASH: "Рывок сквозь врагов",
-	CHOICE: "Две техники рывка на выбор",
-	HEART: "Укус лечит ещё на 5 ОЗ",
-	EDGE: "Урон меча +2",
-	ARMOR: "Входящий урон −2, кроме падений",
-}
+
+var levels := PackedInt32Array([0, 0, 0, 0, 0])
+var history: Array[int] = []
+var spent := 0
 
 
-static func next_goal(drops: int) -> int:
-	for threshold: int in NAMES:
-		if drops < threshold:
-			return threshold
-	return 0
+func points(drops: int) -> int:
+	return maxi(0, floori(float(drops) / DROPS) - spent)
 
 
-static func form_name(form: String) -> String:
-	return "Крыло" if form == WING else "Клык"
+func price(branch: int) -> int:
+	var rank := levels[branch]
+	return COST[rank] if rank < COST.size() else 0
+
+
+func purchase(branch: int, drops: int) -> bool:
+	if branch < 0 or branch >= levels.size():
+		return false
+	var cost := price(branch)
+	if not cost or points(drops) < cost:
+		return false
+	spent += cost
+	levels[branch] += 1
+	history.append(branch)
+	return true
+
+
+func restore(order: Variant, drops: int) -> void:
+	levels.fill(0)
+	history = []
+	spent = 0
+	if not order is Array:
+		return
+	for entry in order.slice(0, NAMES.size() * COST.size()):
+		if not (entry is int or entry is float) or not is_finite(entry) or entry < 0 or entry >= NAMES.size() or floorf(entry) != entry:
+			break
+		if not purchase(int(entry), drops):
+			break
+
+
+func snapshot(drops: int) -> Array[int]:
+	if spent * DROPS <= drops:
+		return history.duplicate()
+	var saved = get_script().new()
+	saved.restore(history, drops)
+	return saved.history

@@ -98,7 +98,7 @@ func advance(delta: float, hero: Player) -> bool:
 	elif above > 33.0 or above < -12.0:
 		return false
 	_spent = true
-	if kind in [Kind.BASH, Kind.COGS, Kind.FEATHERS] and hero.can_parry(global_position.x):
+	if kind in [Kind.BASH, Kind.COGS, Kind.FEATHERS] and hero.can_parry(global_position.x, true):
 		hero.parry()
 		_audio.play_at(hero.global_position, Sound.RICOCHET, -16.0)
 		stop()

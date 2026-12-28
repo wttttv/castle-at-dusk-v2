@@ -67,7 +67,7 @@ func _open() -> void:
 		return
 	_set_paused(true)
 	CastleSave.checkpoint(_level)
-	UI.button(_blood_button, _level.player.blood_drinks >= _level.player.Blood.CHOICE)
+	UI.button(_blood_button, _level.player.skills.points(_level.player.blood_drinks) > 0)
 	var taken: int = _level.crown_count()
 	for icon in pause_copy.get_node("Shards").get_children():
 		icon.self_modulate = Color.WHITE if icon.get_index() < taken else Color("4c455f")

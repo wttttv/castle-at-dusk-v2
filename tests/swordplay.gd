@@ -14,6 +14,8 @@ func _run() -> void:
 	change_scene_to_file("res://scenes/levels/01_basement.tscn")
 	await scene_changed
 	hero = current_scene.player
+	hero.blood_drinks = 5
+	hero.buy_skill(Player.Blood.PARRY)
 	var guard: Enemy = current_scene.get_node("Enemies/PassageHuntress")
 	for foe in current_scene.get_node("Enemies").get_children():
 		if foe != guard:
@@ -48,7 +50,7 @@ func _run() -> void:
 	Input.action_release("feed")
 	Input.action_release("attack")
 	await _frames(42)
-	if not _check(hero.blood_drinks == 1 and hero.health == 100, "Queued bite beats repeat attack"):
+	if not _check(hero.blood_drinks == 7 and hero.health == 100, "Queued bite beats repeat attack"):
 		return
 	hero.receive_hit(15, 1)
 	hero.receive_hit(25, 1)
@@ -61,6 +63,8 @@ func _run() -> void:
 	change_scene_to_file("res://scenes/levels/03_grand_gallery.tscn")
 	await scene_changed
 	hero = current_scene.player
+	hero.blood_drinks = 20
+	hero.skills.restore([Player.Blood.PARRY, Player.Blood.PARRY], 20)
 	var mage: Enemy = current_scene.get_node("Enemies/EastBalconyMage")
 	for other in current_scene.get_node("Enemies").get_children():
 		if other != mage:
@@ -75,7 +79,7 @@ func _run() -> void:
 			break
 	await _frames(9)
 	Input.action_release("attack")
-	if not _check(parries == 2 and hero.health == hero.max_health and mage._animation == &"stun", "A fresh attack reflects the projectile"):
+	if not _check(parries == 2 and hero.health == hero.max_health and mage._animation != &"stun" and mage._stun == 0.0, "A fresh attack reflects the projectile"):
 		return
 	await _frames(46)
 	if not _check(mage.health == 0, "Reflected fireball reaches the caster"):

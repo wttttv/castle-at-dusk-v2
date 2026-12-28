@@ -65,6 +65,6 @@ collision_mask = 2
 shape = SubResource("exit")
 
 [node name="Chalice" parent="." instance=ExtResource("chalice")]
-position = Vector2(4804, 324)
+position = Vector2(4836, 324)
 
 [node name="HUD" parent="." instance=ExtResource("hud")]

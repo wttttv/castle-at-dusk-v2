@@ -14,7 +14,9 @@ func _run() -> void:
 	change_scene_to_file("res://scenes/levels/01_basement.tscn")
 	await scene_changed
 	var hero: Player = current_scene.get_node("Vampire")
-	hero.blood_drinks = 11
+	hero.blood_drinks = 20
+	hero.buy_skill(Player.Blood.BITE)
+	hero.buy_skill(Player.Blood.BITE)
 	hero.health = 42
 	hero.position.x = 170
 	await _frames(3)
@@ -22,7 +24,7 @@ func _run() -> void:
 	await _frames(2)
 	Input.action_release("feed")
 	await _frames(36)
-	if not _expect(hero.blood_drinks == 12 and hero.health == 62, "Twelfth drink heals 20 HP"):
+	if not _expect(hero.blood_drinks == 21 and hero.health == 62, "Bite II heals 20 HP"):
 		return
 
 	change_scene_to_file("res://scenes/levels/03_grand_gallery.tscn")

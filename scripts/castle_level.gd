@@ -39,6 +39,7 @@ var boss: Node2D
 var _entry_health := 0
 var _entry_feed_cooldown := 0.0
 var _entry_blood_drinks := 0
+var _entry_skills: Array = []
 var _entry_dash_cooldown := 0.0
 var _entry_attempt_source := "initial"
 
@@ -62,6 +63,7 @@ func _ready() -> void:
 		if _checkpoint_blood >= 0:
 			_beacon.lit = true
 			player.blood_drinks = _checkpoint_blood
+	player.skills.restore(_entry_skills, player.blood_drinks)
 	boss = regent if regent else captain if captain else get("guardian")
 	if _saved_point == Book.Point.CLEARED and boss:
 		_clear_court()
@@ -99,7 +101,7 @@ func _ready() -> void:
 		if prop is DoorProp and prop.kind == DoorProp.DOOR and is_equal_approx(prop.position.x, exit_area.position.x):
 			prop.watch_exit(self)
 	_analytics.enter_level(chapter, scene_file_path.get_file().get_basename(),
-		player.dash_unlocked(), _entry_attempt_source)
+		player.rank(player.Blood.DASH) >= 2, _entry_attempt_source)
 	CastleSave.checkpoint(self)
 
 
@@ -333,7 +335,9 @@ func _change_level(path: String, source: String) -> Error:
 		level.set("kills", kills)
 		level.set("parries", parries)
 		level.get_node("Vampire").preferred_form = player.preferred_form
+		level.set("_entry_skills", player.skills.history.duplicate())
 	if source == "advance":
+		level.get_node("Vampire").talent_cooldowns = player.talent_cooldowns.duplicate()
 		level.set("_entry_health", player.health)
 		level.set("_entry_feed_cooldown", player.feed_cooldown_remaining)
 		level.set("_entry_blood_drinks", player.blood_drinks)

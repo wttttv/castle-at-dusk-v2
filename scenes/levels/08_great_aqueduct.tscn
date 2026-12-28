@@ -470,7 +470,7 @@ patrol_radius = 55.0
 position = Vector2(1542, 438)
 patrol_radius = 55.0
 
-[node name="Huntress2064" parent="Enemies" instance=ExtResource("huntress")]
+[node name="Hunter2064" parent="Enemies" instance=ExtResource("hunter")]
 position = Vector2(2064, 454)
 patrol_radius = 34.0
 

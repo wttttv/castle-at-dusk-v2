@@ -32,7 +32,6 @@ const BLOOD_NOTICE_RANGE := 86.0
 const FEED_DURATION := 0.50
 const FEED_COOLDOWN := 5.0
 const FEED_HEAL_FRACTION := 0.15
-const BLOOD_TO_UNLOCK_DASH := Blood.DASH
 const REPEAT_WINDOW := 0.72
 const EXTRA_HEAL := 5
 const DASH_COOLDOWN := 1.5
@@ -88,13 +87,25 @@ signal health_delta(amount: int)
 signal health_changed(current: int, maximum: int)
 signal defeated
 signal dash_ability_unlocked
-signal blood_milestone(drops: int)
+signal blood_gained(drops: int, point_earned: bool)
 signal parried
 
 var health := MAX_HEALTH
 var max_health := MAX_HEALTH
 var feed_cooldown_remaining := 0.0
 var blood_drinks := 0
+var skills := Blood.new()
+var talent_cooldowns := {Blood.WEAPON: 0.0, Blood.PARRY: 0.0, Blood.ARMOR: 0.0}
+var _daylight := false
+var _talent_rng := RandomNumberGenerator.new()
+var _riposte := false
+var _parry_swing := -1
+var _critical_checked := false
+var _special_time := 0.0
+var _special_kind := -1
+var _special_facing := 1
+var _dash_rank := 0
+var wind := 0.0
 var dash_cooldown_remaining := 0.0
 var preferred_form := Blood.FANG
 var _dash_form := ""
@@ -193,6 +204,11 @@ func _physics_process(delta: float) -> void:
 	if is_finite(_throne_x):
 		_coronation(delta)
 		return
+	for branch in talent_cooldowns:
+		talent_cooldowns[branch] = maxf(0, talent_cooldowns[branch] - delta)
+	if _special_time > 0:
+		_special_time = maxf(0, _special_time - delta)
+		queue_redraw()
 	if _wing_age >= 0:
 		_wing_age += delta
 		if _wing_age > DASH_DURATION + 0.21 or health == 0:
@@ -250,7 +266,8 @@ func _physics_process(delta: float) -> void:
 		acceleration = GROUND_BRAKING if was_grounded else AIR_BRAKING
 	elif was_grounded and axis * velocity.x < 0.0:
 		acceleration = TURN_ACCELERATION
-	velocity.x = move_toward(velocity.x, axis * speed, acceleration * delta)
+	var drift := wind * (0.0 if crouching else 0.44 if was_grounded else 1.0)
+	velocity.x = move_toward(velocity.x, axis * speed + drift, acceleration * delta)
 	_run_linger = RUN_LINGER if axis != 0.0 else maxf(0.0, _run_linger - delta)
 	_coyote_time = JUMP_GRACE if is_on_floor() else maxf(0.0, _coyote_time - delta)
 	if not is_on_floor():
@@ -261,7 +278,10 @@ func _physics_process(delta: float) -> void:
 		_jump_buffer = 0.0
 		_coyote_time = 0.0
 		Flash.burst(self, Vector2.ZERO, Color("ffcd82"), true)
-		_audio.play_at(global_position, Sound.JUMP, -21.0)
+		if in_updraft:
+			_audio.play_at(global_position, Sound.UPDRAFT, -16.0)
+		else:
+			_audio.play_at(global_position, Sound.JUMP, -21.0)
 	# Releasing jump early gives a shorter jump over narrow breaks.
 	if Input.is_action_just_released(&"jump") and velocity.y < -210.0:
 		velocity.y = -210.0
@@ -365,6 +385,7 @@ func _update_attack_input(axis: float, delta: float) -> void:
 	_countering = false
 	_return_swing = not _return_swing and _chain_window > 0.0
 	swing_number += 1
+	_critical_checked = false
 	_attack_time = 0.0
 	_attack_buffer = 0.0
 	_swing_played = false
@@ -379,19 +400,19 @@ func attack_readiness() -> float:
 
 
 func bite_interval() -> float:
-	return FEED_COOLDOWN - (1.0 if blood_drinks >= Blood.THIRST else 0.0)
+	return FEED_COOLDOWN - (1.0 if rank(Blood.BITE) >= 1 else 0.0)
 
 
 func sword_damage() -> int:
-	return ATTACK_DAMAGE + (2 if blood_drinks >= Blood.EDGE else 0)
+	return ATTACK_DAMAGE + int([0, 2, 5, 5][rank(Blood.WEAPON)])
 
 
 func dash_form() -> String:
-	return preferred_form if blood_drinks >= Blood.CHOICE else ""
+	return preferred_form if rank(Blood.DASH) == 3 else ""
 
 
 func choose_form(form: String) -> bool:
-	if blood_drinks < Blood.CHOICE or form not in [Blood.FANG, Blood.WING]:
+	if rank(Blood.DASH) < 3 or form not in [Blood.FANG, Blood.WING]:
 		return false
 	if preferred_form != form:
 		preferred_form = form
@@ -409,19 +430,15 @@ func repeat_ready() -> bool:
 	return _repeat_window > 0 and dash_form() == Blood.WING
 
 
-func dash_unlocked() -> bool:
-	return blood_drinks >= BLOOD_TO_UNLOCK_DASH
-
-
 func dash_readiness() -> float:
 	if repeat_ready():
 		return 1.0
-	return 1.0 - dash_cooldown_remaining / DASH_COOLDOWN if dash_unlocked() else 0.0
+	return 1.0 - dash_cooldown_remaining / DASH_COOLDOWN
 
 
 func _try_start_dash(axis: float) -> bool:
 	var repeat := repeat_ready()
-	if not dash_unlocked() or _dash_time >= 0 or (dash_cooldown_remaining > 0.0 and not repeat):
+	if _dash_time >= 0 or (dash_cooldown_remaining > 0.0 and not repeat):
 		return false
 	if _attack_time >= 0.0:
 		if _attack_time * ATTACK_FPS <= LAST_STRIKE_FRAME:
@@ -435,7 +452,9 @@ func _try_start_dash(axis: float) -> bool:
 	_repeat_window = 0.0
 	_repeat_armed = _dash_form == Blood.WING and not repeat
 	dash_cooldown_remaining = DASH_COOLDOWN
-	_phase_through_enemies()
+	_dash_rank = rank(Blood.DASH)
+	if _dash_rank >= 2:
+		_phase_through_enemies()
 	_move_hits.clear()
 	_attack_buffer = 0.0
 	_jump_buffer = 0.0
@@ -460,16 +479,17 @@ func _update_dash(delta: float) -> void:
 	_dash_strike.target_position = Vector2.ZERO
 	var fang := _dash_form == Blood.FANG
 	var damage := FANG_DAMAGE if fang else DASH_DAMAGE
-	var hit_count := _hit_targets(_dash_strike, damage, "dash")
+	var hit_count := _hit_targets(_dash_strike, damage, "dash") if _dash_rank >= 2 else 0
 	var start := position
-	velocity = Vector2(_facing * DASH_SPEED, 0.0)
+	velocity = Vector2(_facing * DASH_SPEED * (0.5 if _dash_rank == 0 else 1.0), 0.0)
 	move_and_slide()
 	# Sweep only over the travel allowed by the terrain.
 	var travel := position - start
 	_dash_strike.position = _dash_strike_anchor - travel
 	_dash_strike.target_position = travel
-	hit_count += _hit_targets(_dash_strike, damage, "dash")
-	_restore_health(hit_count * (FANG_HEAL if fang else DASH_HEAL_PER_HIT))
+	if _dash_rank >= 2:
+		hit_count += _hit_targets(_dash_strike, damage, "dash")
+		_restore_health(hit_count * (FANG_HEAL if fang else DASH_HEAL_PER_HIT))
 	var index := mini(floori(_dash_time / DASH_DURATION * DASH_FRAMES.size()), DASH_FRAMES.size() - 1)
 	_show_frame(DASH_FRAMES[index], delta)
 	if _wing_age >= 0:
@@ -629,7 +649,8 @@ func _coronation(delta: float) -> void:
 
 
 func set_daylight(exposed: bool) -> void:
-	var limit := DAY_MAX_HEALTH if exposed else MAX_HEALTH
+	_daylight = exposed
+	var limit := (89 if rank(Blood.ARMOR) >= 2 else DAY_MAX_HEALTH) if exposed else MAX_HEALTH
 	if max_health == limit:
 		return
 	max_health = limit
@@ -637,7 +658,26 @@ func set_daylight(exposed: bool) -> void:
 	health_changed.emit(health, max_health)
 
 
-func can_parry(source_x: float) -> bool:
+func rank(branch: int) -> int:
+	return skills.levels[branch]
+
+
+func buy_skill(branch: int) -> bool:
+	if health <= 0 or not skills.purchase(branch, blood_drinks):
+		return false
+	if branch == Blood.ARMOR:
+		set_daylight(_daylight)
+	if branch == Blood.BITE and rank(branch) == 1:
+		feed_cooldown_remaining = maxf(0, feed_cooldown_remaining - 1.0)
+	if branch == Blood.DASH and rank(branch) == 2:
+		dash_ability_unlocked.emit()
+	get_node("/root/CastleSave").checkpoint(get_parent())
+	return true
+
+
+func can_parry(source_x: float, ranged := false) -> bool:
+	if rank(Blood.PARRY) < (2 if ranged else 1):
+		return false
 	return (_guard_time > 0 and _attack_time >= 0 and _dash_time < 0 and health > 0
 		and (source_x - global_position.x) * _facing > 0)
 
@@ -650,7 +690,10 @@ func parry() -> void:
 	_guard_time = 0.0
 	_hit_grace = 0.24
 	Flash.burst(self, Vector2(18 * _facing, -33), Color("8cfcff"))
-	_audio.play_at(global_position, Sound.BLADE_CLASH, -12, 1.15)
+	_audio.play_at(global_position, Sound.PARRY, -14.5)
+	if rank(Blood.PARRY) == 3 and talent_cooldowns[Blood.PARRY] <= 0:
+		_riposte = true
+		_parry_swing = swing_number
 	parried.emit()
 
 
@@ -659,7 +702,10 @@ func receive_hit(amount: int, direction: float) -> void:
 	if _hit_grace > 0 or _dash_time >= 0 or _fall_invulnerability > 0 or health <= 0:
 		return
 	_hit_grace = GUARD_GRACE
-	var reduction := 2 if blood_drinks >= Blood.ARMOR else 0
+	if amount > 0 and _proc(Blood.ARMOR, Blood.EVASION_CHANCE, Blood.EVASION_DELAY):
+		_special(Blood.ARMOR)
+		return
+	var reduction := 3 if rank(Blood.ARMOR) >= 1 else 0
 	take_damage(maxi(1, amount - reduction) if amount > 0 else 0, direction)
 
 
@@ -738,7 +784,7 @@ func nearby_blood() -> Node2D:
 	var best_distance := INF
 	var nearest: Node2D
 	for enemy: Node2D in get_tree().get_nodes_in_group(&"enemies"):
-		if not enemy.is_visible_in_tree() or not enemy.is_drainable() or not enemy.is_on_floor() or enemy.is_being_drained():
+		if not enemy.is_visible_in_tree() or not enemy.is_drainable() or (not enemy.is_on_floor() and not enemy.boss_target) or enemy.is_being_drained():
 			continue
 		var distance := global_position.distance_squared_to(enemy.global_position)
 		if distance < best_distance and _feed_reachable(enemy):
@@ -784,18 +830,21 @@ func _update_feed(delta: float) -> void:
 	_feed_time += delta
 	if _feed_time >= FEED_DURATION:
 		Flash.burst(self, Vector2(0, -33), Color("fa4163"))
+		var boss: bool = _feed_target.boss_target
+		var reward: int = _feed_target.blood_value() if not boss else 0
 		_feed_target.finish_drain()
 		_end_feed()
-		var dash_was_unlocked := dash_unlocked()
-		blood_drinks += 1
-		if blood_drinks in Blood.NAMES:
-			blood_milestone.emit(blood_drinks)
-			_audio.play_at(global_position, Sound.BELL, -15.0, 1.22)
-		if not dash_was_unlocked and dash_unlocked():
-			dash_ability_unlocked.emit()
+		var previous := skills.points(blood_drinks)
+		blood_drinks += reward
+		var earned := skills.points(blood_drinks) > previous
+		if reward > 0:
+			blood_gained.emit(reward, earned)
+		if earned:
+			_audio.play_at(global_position, Sound.SKILL, -17.0)
 		feed_cooldown_remaining = bite_interval()
-		var healing := DAY_FEED_HEAL if max_health == DAY_MAX_HEALTH else roundi(MAX_HEALTH * FEED_HEAL_FRACTION)
-		_restore_health(healing + (EXTRA_HEAL if blood_drinks >= Blood.HEART else 0))
+		var daylight_heal := 10 if rank(Blood.ARMOR) >= 2 else DAY_FEED_HEAL
+		var healing := daylight_heal if _daylight else roundi(MAX_HEALTH * FEED_HEAL_FRACTION)
+		_restore_health(15 if boss else healing + (EXTRA_HEAL if rank(Blood.BITE) >= 2 else 0))
 	else:
 		var index := mini(7, floori(8.0 * _feed_time / FEED_DURATION))
 		_show_frame(FRAMES.feed[index], delta)
@@ -813,7 +862,58 @@ func _end_feed() -> void:
 	queue_redraw()
 
 
+func _proc(branch: int, chance: float, delay: float) -> bool:
+	if rank(branch) < 3 or talent_cooldowns[branch] > 0 or _talent_rng.randf() >= chance:
+		return false
+	talent_cooldowns[branch] = delay
+	return true
+
+
+func _special(branch: int) -> void:
+	_special_kind = branch
+	_special_time = 0.41
+	_special_facing = _facing
+	if branch == Blood.ARMOR:
+		_audio.play_at(position, Sound.EVADE, -17)
+	elif branch == Blood.WEAPON:
+		_audio.play_at(position, Sound.CRITICAL, -18)
+	else:
+		_audio.play_at(position, Sound.PARRY, -19, 0.85)
+	queue_redraw()
+
+
+func _draw_special() -> void:
+	var t := 1.0 - _special_time / 0.41
+	var origin := Vector2(0, -31)
+	var dodge := _special_kind == Blood.ARMOR
+	var ink := Color("bd96ff") if dodge else Color("8afaff") if _special_kind == Blood.PARRY else Color("ff424f")
+	var alpha := 1.0 - smoothstep(0.33, 1, t)
+	if not _motion:
+		draw_arc(origin, 31, 0, TAU, 16, Color(ink, alpha), 2)
+		return
+	if dodge:
+		for i in 12:
+			var a := TAU * i / 12.0 + t * 1.54
+			var pos := origin + Vector2(cos(a), sin(a) * 1.34) * (18 + 24 * t)
+			var tail := pos + Vector2(sin(a), -cos(a)) * (6 + t * 9)
+			draw_line(pos.round(), tail.round(), Color(ink, alpha * 0.8), 3)
+			draw_rect(Rect2(pos.round() - Vector2.ONE, Vector2(3, 3)), Color(Color.WHITE, alpha))
+	else:
+		for i in 17:
+			var a := -1.35 + t * 1.32 + i * 0.116
+			var dir := Vector2(_special_facing * cos(a), sin(a))
+			var end := (origin + dir * (44 + 19 * t)).round()
+			draw_line(end, end - dir * (2 + 11 * sin(i * PI / 17)), Color(ink, alpha), 6)
+			draw_line(end, end - dir * 3, Color(Color.WHITE, alpha), 6)
+		for side in [-1, 1]:
+			var v := Vector2(1, side) * (7 + 19 * t)
+			var at := origin + Vector2(38 * _special_facing, 0)
+			draw_line(at - v, at + v, Color("fff4b8", alpha), 2)
+
+
 func _draw() -> void:
+	if _special_time > 0 and health > 0 and _fall_reappear <= 0:
+		_draw_special()
 	if _fall_reappear > 0:
 		if _motion:
 			ReturnFlight.paint(self, _return_origin, return_progress())
@@ -885,8 +985,26 @@ func _hit_targets(hitbox: ShapeCast2D, damage: int, method: String) -> int:
 		if not is_instance_valid(target) or not target.has_method("take_damage"):
 			continue
 		var id := target.get_instance_id()
-		if not _move_hits.has(id) and target.take_damage(damage, method):
+		if _move_hits.has(id):
+			continue
+		var sword: bool = method == "sword" and target.is_in_group(&"enemies")
+		var reply: bool = sword and _riposte and swing_number > _parry_swing
+		var critical: bool = (sword and not reply and not _critical_checked and rank(Blood.WEAPON) == 3
+				and talent_cooldowns[Blood.WEAPON] <= 0 and _talent_rng.randf() < Blood.CRITICAL_CHANCE)
+		var hp: int = target.health if sword else 0
+		if target.take_damage(damage * (2 if critical or reply else 1), method):
 			_move_hits[id] = true
+			if sword and target.health < hp:
+				_critical_checked = true
+				if reply:
+					_riposte = false
+					talent_cooldowns[Blood.PARRY] = Blood.COUNTER_DELAY
+					_special(Blood.PARRY)
+				elif critical:
+					talent_cooldowns[Blood.WEAPON] = Blood.CRITICAL_DELAY
+					_special(Blood.WEAPON)
+			elif sword:
+				continue
 			hit_count += 1
 			Flash.burst(self, target.global_position - global_position + Vector2(0, -30), Color("ffba63") if method == "sword" else Color("ee3d6c"))
 	return hit_count

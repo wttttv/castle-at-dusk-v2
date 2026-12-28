@@ -147,6 +147,7 @@ func checkpoint(level: Node) -> void:
 	var life: int = level._entry_health if level._entry_health > 0 else level.starting_health
 	run = {
 		"lessons": lessons, "form": level.player.preferred_form,
+		"skills": level.player.skills.snapshot(maxi(entry, level._checkpoint_blood)),
 		"chapter": level.chapter, "title": level.level_title, "point": level._saved_point,
 		"health": life, "entry_blood": entry, "blood": maxi(entry, level._checkpoint_blood),
 		"wave": level._saved_wave, "phase": level._saved_phase,
@@ -172,6 +173,7 @@ func resume_run() -> Error:
 	var level := scene.instantiate()
 	level._entry_attempt_source = "continue"
 	level._entry_blood_drinks = run.entry_blood
+	level._entry_skills = run.get("skills", []) if run.get("skills") is Array else []
 	if run.get("form") == Blood.WING:
 		level.get_node("Vampire").preferred_form = Blood.WING
 	level._saved_point = run.point

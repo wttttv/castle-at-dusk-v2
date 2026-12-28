@@ -26,6 +26,7 @@ var _pad := false
 @onready var _frame := preload("res://scripts/portrait_frame.gd").new()
 var _last_second := -1
 var _blood := -1
+var _spent := -1
 var _form := "initial"
 var _ready_to_feed := false
 var _skill: Label
@@ -115,7 +116,7 @@ func _device_changed() -> void:
 func _input_mode(touch: bool) -> void:
 	_touch = touch
 	_pad = CastlePad.active and not touch
-	_help.text = ("Стик или крестовина   ·   движение и присед\nA   Прыжок      X   Меч      Y   Кровь      RB   Рывок\nView   Сила крови     Парируйте встречным ударом" if _pad else _keyboard_help)
+	_help.text = ("Стик или крестовина   ·   движение и присед\nA   Прыжок      X   Меч      Y   Кровь      RB   Рывок\nView   Сила крови     5 капель дают 1 очко" if _pad else _keyboard_help)
 	$Abilities/Attack/Key.text = "X" if _pad else "ЛКМ / K"
 	_skills.tooltip_text = "" if _touch else "Сила крови   ·   " + ("View" if _pad else "O")
 	_skill_key.text = "Сила" if _touch else "View" if _pad else "Сила · O"
@@ -262,22 +263,19 @@ func track_player(player: Player) -> void:
 	_player = player
 	player.health_delta.connect(_health_effect)
 	player.parried.connect(_parry_effect)
-	player.blood_milestone.connect(_blood_milestone)
-	player.dash_ability_unlocked.connect(func():
-		var key := "Две стрелки" if _touch else "RB" if _pad else "Shift"
-		_skill_tip(key + "   ·   рывок сквозь врага даёт HP", 3.4)
-	)
-	blood_bar.max_value = Player.BLOOD_TO_UNLOCK_DASH
+	player.blood_gained.connect(_blood_gained)
+	blood_bar.max_value = Blood.DROPS
 	feed_icon.pivot_offset = feed_icon.size * 0.5
 	_process(0.0)
 
 
-func _blood_milestone(drops: int) -> void:
-	if drops == Blood.CHOICE:
-		var shortcut := "Капля слева" if _touch else "View" if _pad else "O"
-		_skill_tip("%s   ·   выбрать технику рывка" % shortcut, 3.6)
-	elif drops != Blood.DASH:
-		_skill_tip("%s   ·   %s" % [Blood.NAMES[drops], Blood.BENEFITS[drops]], 3.2)
+func _blood_gained(drops: int, point_earned: bool) -> void:
+	var gain := "+1 капля" if drops == 1 else "+%d капли" % drops
+	_float_text(gain, Color("ff98ad"), 18)
+	if not point_earned:
+		return
+	var shortcut := "Капля слева" if _touch else "View" if _pad else "O"
+	_skill_tip("+1 очко навыков   ·   %s" % shortcut, 2.8)
 
 
 func _health_effect(amount: int) -> void:
@@ -293,15 +291,16 @@ func _parry_effect() -> void:
 	_float_text("Парирование", Color("8cfcff"))
 
 
-func _float_text(message: String, tint: Color) -> void:
+func _float_text(message: String, tint: Color, row := 0) -> void:
 	var point := _player.get_global_transform_with_canvas().origin - Vector2(68, 93)
 	point.x = clampf(point.x, 8, 624)
 	point.y = maxf(CastleScreen.field.position.y + 38 if CastleScreen.portrait else 90, point.y)
+	point.y += row
 	var item := UI.label(self, point, 136, 15, tint)
 	item.text = message
 	var fx := item.create_tween().set_parallel()
 	if CastleSave.settings.motion:
-		fx.tween_property(item, "position:y", maxf(81, point.y - 27), 0.65)
+		fx.tween_property(item, "position:y", maxf(81 + row, point.y - 27), 0.65)
 	fx.tween_property(item, "modulate:a", 0.0, 0.35).set_delay(0.3)
 	fx.chain().tween_callback(item.queue_free)
 
@@ -402,8 +401,6 @@ func _physics_process(_delta: float) -> void:
 	if not is_instance_valid(_player) or finish.visible:
 		return
 	_ready_to_feed = _player.nearby_blood() != null
-	if Input.is_action_just_pressed(&"dash") and not _player.dash_unlocked():
-		_skill_tip("Для рывка нужно 6 капель крови", 1.4)
 	if Input.is_action_just_pressed(&"feed") and _player._feed_time < 0 and _player._feeding_buffer <= 0:
 		if _player.feed_cooldown_remaining > 0:
 			_skill_tip("Кровь   ·   ещё %.1f с" % _player.feed_cooldown_remaining, 0.8)
@@ -430,25 +427,22 @@ func _process(delta: float) -> void:
 		_update_clock(CastleClock.night)
 	attack_icon.value = _player.attack_readiness()
 	feed_icon.value = 1.0 - _player.feed_cooldown_remaining / _player.bite_interval()
-	var unlocked := _player.dash_unlocked()
 	if _form != _player.dash_form():
 		_form = _player.dash_form()
 		dash_icon.texture_under = Blood.ICONS[_form]
 		dash_icon.texture_progress = Blood.ICONS[_form]
 		_blood = -1
-	if _player.blood_drinks != _blood:
+	if _player.blood_drinks != _blood or _spent != _player.skills.spent:
 		_blood = _player.blood_drinks
-		var goal := Blood.next_goal(_blood)
-		if goal > 0:
-			_progress.text = "%s   %d / %d" % [Blood.NAMES[goal], _blood, goal]
-		else:
-			_progress.text = "%s  ·  %d" % [Blood.form_name(_form), _blood]
-		blood_bar.max_value = goal if goal > 0 else Blood.ARMOR
-		blood_bar.value = _blood
+		_spent = _player.skills.spent
+		_progress.text = "Очки  %d   ·   %d/%d" % [_player.skills.points(_blood), _blood % Blood.DROPS, Blood.DROPS]
+		blood_bar.value = _blood % Blood.DROPS
 		blood_bar.queue_redraw()
+	$Abilities/Attack.modulate = Color(0.90, 1.65, 2.0) if _player._riposte else Color.WHITE
+	$Abilities/Attack/Key.text = "×2" if _player._riposte else "X" if _pad else "ЛКМ / K"
 	dash_icon.value = _player.dash_readiness()
-	dash_slot.modulate = Color.WHITE if unlocked else Color(0.78, 0.74, 0.81, 0.8)
-	var key := ("RB" if _pad else "Shift") if unlocked else "%d / 6" % _player.blood_drinks
+	dash_slot.modulate = Color.WHITE
+	var key := "RB" if _pad else "Shift"
 	if _player.repeat_ready():
 		dash_slot.modulate = Color(1.05, 1.53, 1.9)
 		$Abilities/Dash/Key.text = "Ещё"

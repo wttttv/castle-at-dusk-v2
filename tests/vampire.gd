@@ -12,6 +12,8 @@ func _run() -> void:
 	change_scene_to_file("res://scenes/levels/01_basement.tscn")
 	await scene_changed
 	hero = current_scene.player
+	hero.blood_drinks = 5
+	hero.buy_skill(Player.Blood.PARRY)
 	for foe in current_scene.get_node("Enemies").get_children():
 		foe.queue_free()
 	await _frames(3)
@@ -74,7 +76,6 @@ func _run() -> void:
 	await _frames(344)
 	if not _check(sprite.frame in Player.FRAMES.idle, "Reduced motion removes the flourish"):
 		return
-	hero.blood_drinks = Player.BLOOD_TO_UNLOCK_DASH
 	Input.action_press("dash")
 	await _frames(4)
 	if not _check(sprite.frame in Player.DASH_FRAMES and not hero._dash_particles.emitting

@@ -30,10 +30,8 @@ func _physics_process(delta: float) -> void:
 	var target := hit.get_collider()
 	var player := target as Player
 	if player != null and player.is_physics_processing():
-		if player.can_parry(global_position.x):
+		if player.can_parry(global_position.x, true):
 			player.parry()
-			if is_instance_valid(caster):
-				caster.stagger()
 			reflected = true
 			_time = 0.0
 			collision_mask = 5

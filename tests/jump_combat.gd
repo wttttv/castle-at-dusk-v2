@@ -149,7 +149,6 @@ func _air_control() -> bool:
 	Input.action_release("move_right")
 	if not _expect(player.position.x > 660 and player.is_on_floor(), "Travel at least 120 px in a jump from rest"):
 		return false
-	player.blood_drinks = Player.BLOOD_TO_UNLOCK_DASH
 	Input.action_press("dash")
 	await _frames(7)
 	Input.action_release("dash")

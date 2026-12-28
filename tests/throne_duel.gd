@@ -32,6 +32,9 @@ func _duel(reflect: bool) -> bool:
 	var stage := current_scene
 	var boss: Regent = stage.regent
 	var hero: Player = stage.player
+	if reflect:
+		hero.blood_drinks = 20
+		hero.skills.restore([Player.Blood.PARRY, Player.Blood.PARRY], 20)
 	for enemy in stage.get_node("Enemies").get_children():
 		if enemy != boss:
 			enemy.queue_free()

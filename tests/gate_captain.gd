@@ -12,6 +12,8 @@ func _run() -> void:
 	change_scene_to_file("res://scenes/levels/02_guard_wing.tscn")
 	await scene_changed
 	var hero: Player = current_scene.player
+	hero.blood_drinks = 5
+	hero.buy_skill(Player.Blood.PARRY)
 	var guard: Captain = current_scene.captain
 	hero.position = guard.position + Vector2.LEFT * 41
 	await _frames(3)
@@ -77,6 +79,8 @@ func _run() -> void:
 	hero = current_scene.player
 	guard = current_scene.captain
 	await _frames(3)
+	hero.blood_drinks = 20
+	hero.buy_skill(Player.Blood.PARRY)
 	hero.position = guard.position + Vector2.LEFT * 120
 	for i in 70:
 		await physics_frame
@@ -85,7 +89,7 @@ func _run() -> void:
 	Input.action_press("attack")
 	await _frames(9)
 	Input.action_release("attack")
-	if not _check(not guard.guard_up and not guard.wave.visible and guard._broken > 1.65
+	if not _check(not guard.guard_up and not guard.wave.visible and guard._stun == 0 and guard._broken > 1.65
 			and hero.health == hero.max_health, "A reflected wave immediately breaks the shield"):
 		return
 	Input.action_press("move_right")

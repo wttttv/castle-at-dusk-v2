@@ -93,6 +93,38 @@ diamond(sword,2,21,2,2,gold)
 sword.dot(1,21,white)
 sword.save('ui_sword')
 
+// A crossed guard, and a mail hauberk carrying the house garnet.
+const guard = new Pixels(24,24)
+for(const reverse of [0,1]){
+  const stroke=(points,c,n=1)=>guard.path(points.map(([x,y])=>[reverse?23-x:x,y]),c,n)
+  stroke([[3,20],[9,14],[18,5],[21,2]],ink,5)
+  stroke([[3,20],[9,14]],gold,3)
+  stroke([[9,14],[19,4],[21,2]],'6487bc',3)
+  stroke([[8,14],[21,1]],'dcffff')
+  stroke([[4,12],[11,19]],amber,3)
+  stroke([[4,11],[12,19]],honey)
+  diamond(guard,reverse?20:3,20,2,2,honey)
+}
+diamond(guard,12,10,5,5,'40c8ed')
+diamond(guard,12,10,3,3,'eaffff')
+guard.path([[12,2],[12,13]],'faffff')
+guard.save('ui_parry')
+
+const mail = new Pixels(24,24)
+mail.poly([[1,5],[7,2],[12,5],[17,2],[23,5],[21,12],[18,11],[19,21],[12,23],[5,21],[6,11],[2,12]],bronze)
+for(const f of [x=>x,x=>23-x]){
+  mail.poly([[f(2),6],[f(7),3],[f(11),7],[f(11),20],[f(6),19],[f(7),10],[f(2),11]],'7581aa')
+  mail.path([[f(1),5],[f(7),2],[f(11),5]],honey,2)
+  mail.path([[f(3),7],[f(7),5],[f(11),8]],'d7eaff',2)
+  mail.path([[f(3),10],[f(7),9],[f(8),11],[f(11),13]],'3e3a65',2)
+  for(const y of [15,18,21]) mail.path([[f(6),y-2],[f(11),y]],y==21?gold:'36395c',2)
+}
+diamond(mail,11,10,4,5,gold)
+diamond(mail,11,10,3,4,berry)
+diamond(mail,11,9,2,2,pink)
+mail.dot(10,8,white)
+mail.save('ui_armor')
+
 const drop = new Pixels(24,24)
 function blood(p,x,y){
   p.poly([[x,y-11],[x+2,y-5],[x+7,y+2],[x+7,y+7],[x+4,y+10],[x,y+11],

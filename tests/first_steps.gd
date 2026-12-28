@@ -27,7 +27,7 @@ func _run() -> void:
 	await _frames(2)
 	Input.action_release("feed")
 	await _frames(34)
-	if not _check(player.health == 100 and "Пробел" in hud._hint.text and "1 / 3" in hud._progress.text,
+	if not _check(player.health == 100 and "Пробел" in hud._hint.text and "1/5" in hud._progress.text,
 			"First drain heals and teaches the next move"):
 		return
 	var pause := hud.get_node("Pause")

@@ -4,6 +4,9 @@ const Quarrel := preload("res://scripts/quarrel.gd")
 const BOLT_SCENE := preload("res://scenes/enemies/quarrel.tscn")
 const SIGHT := 392.0
 const CLOSE := 116.0
+const RAPID_INTERVAL := 0.74
+const GUARD_DELAY := 3.2
+const REPLY_WINDUP := 0.34
 const WIND := 0.59
 const LOCK := 0.24
 const SHOT_HEIGHT := Vector2(0, -33)
@@ -13,6 +16,10 @@ const GRIP := [Vector2(4, -26), Vector2(4, -29), Vector2(5, -31), Vector2(6, -33
 		Vector2(6, -33), Vector2(1, -33), Vector2(2, -31), Vector2(4, -26)]
 const REST_ANGLES := [0.40, 0.22, 0.09, 0.0, 0.0, -0.10, 0.03, 0.33]
 
+var _consecutive := 0
+var _chain_left := 0.0
+var _guard_delay := 0.0
+var _deflect := 0.0
 var _shooting := false
 var _aim := Vector2.ZERO
 var _reload := 0.0
@@ -47,8 +54,49 @@ func _guard(delta: float) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	_chain_left = maxf(0, _chain_left - delta)
+	_guard_delay = maxf(0, _guard_delay - delta)
+	_deflect = maxf(0, _deflect - delta)
 	_reload = maxf(0.0, _reload - delta)
 	super(delta)
+
+
+func blood_value() -> int:
+	return 4
+
+
+func _swing_sound() -> void:
+	_audio.play_at(global_position, Sound.CUTLASS, -17.0)
+
+
+func _play_hit_sound(_away: float) -> void:
+	_audio.play_at(global_position, Sound.HUNTER_DEATH if health == 0 else Sound.HUNTER_HIT, -16.0)
+
+
+func take_damage(amount: int, method := "") -> bool:
+	# Count contacts, not input events. Holding the button is the same as
+	# clicking quickly. A pause, a flank or a different attack breaks the read.
+	if (method != "sword" or not _player_available() or _guard_delay > 0.0 or _stun > 0.0
+			or not is_on_floor() or passive or is_being_drained() or emerging or health <= 0
+			or amount <= 0 or is_instance_valid(_ward) or (_player.global_position.x - global_position.x) * _facing < 0):
+		_chain_left = 0.0
+		return super(amount, method)
+	_consecutive = 1 if _chain_left <= 0.0 else _consecutive + 1
+	_chain_left = RAPID_INTERVAL
+	if _consecutive < 3:
+		return super(amount, method)
+	_chain_left = 0.0
+	_guard_delay = GUARD_DELAY
+	_deflect = 0.22
+	_shooting = false
+	_state = State.ATTACK
+	_elapsed = 0.0
+	_strike_time = REPLY_WINDUP
+	_attack_duration = REPLY_WINDUP + 0.35
+	Flash.burst(self, Vector2(17 * _facing, -33), Color("ffcb69"))
+	_audio.play_at(global_position, Sound.HUNTER_GUARD, -13.0)
+	queue_redraw()
+	return true
 
 
 func _try_attack_jump(_distance: float, _delta: float) -> bool:
@@ -99,6 +147,8 @@ func _health_bar_y() -> int:
 
 func _animate(delta: float) -> void:
 	super(delta)
+	if _deflect > 0.08 and _state == State.ATTACK:
+		_sprite.frame_coords = Vector2i(2, Pose.STRIKE)
 	_bow.visible = _shooting and _state == State.ATTACK
 	if not _bow.visible:
 		return
@@ -114,6 +164,13 @@ func _animate(delta: float) -> void:
 
 func _draw() -> void:
 	super()
+	if _deflect > 0 and _state == State.ATTACK:
+		var t := _deflect / 0.22
+		var point := Vector2(20 * _facing, -34)
+		for side in [-1, 1]:
+			var arm := Vector2(9, side * 12) * (1.45 - t * 0.6)
+			draw_line(point - arm, point + arm, Color(Color("ffb64f"), t), 4.0)
+			draw_line(point - arm, point + arm, Color(Color("fffbd4"), t), 2.0)
 	if not _shooting or _state != State.ATTACK or _elapsed >= WIND:
 		return
 	var target := to_local(_aim)

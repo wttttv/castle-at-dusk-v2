@@ -11,6 +11,7 @@ var guardian: Guardian
 var _gate: Vector2
 var _arrival := false
 var _taken := false
+var wind_travel := 0.0
 
 
 func _ready() -> void:
@@ -110,10 +111,26 @@ func _physics_process(delta: float) -> void:
 	super(delta)
 	if finished or player.health <= 0 or _changing_scene:
 		return
+	if chapter == 14:
+		player.wind = _crosswind(wing_time) * (0.45 if _arrival else 1.0)
+		var shelter := absf(player.position.x - $CheckpointAnchor.position.x)
+		player.wind *= smoothstep(45.0, 98.0, shelter)
+		wind_travel += player.wind * 4.8 * delta
 	if is_instance_valid(guardian) and guardian.active:
 		player.position.x = clampf(player.position.x, _gate.x, exit_area.position.x - 38)
 	if not _arrival and player.position.x >= _gate.x - 2 and player.is_on_floor() and absf(player.position.y - _gate.y) < 12:
 		_enter_court()
+
+
+# One mild tailwind, a lull, then a shorter headwind. Both build and
+# die away gradually so a jump already in progress stays controllable.
+static func _crosswind(time: float) -> float:
+	var t := fposmod(time, 12.0)
+	if t < 5.0:
+		return 30.0 * smoothstep(0, 1.7, t) * (1.0 - smoothstep(3.2, 5, t))
+	if t < 6.4 or t > 10.6:
+		return 0.0
+	return -23.0 * smoothstep(6.4, 7.8, t) * (1.0 - smoothstep(9.1, 10.6, t))
 
 
 func _enter_court() -> void:

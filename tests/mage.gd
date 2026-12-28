@@ -116,7 +116,25 @@ func _run() -> void:
 	if not _check(player.health == initial and current_scene.has_node("Fireball"),
 			"Jumping clears the shot without changing its course"):
 		return
-	print("Mage passed: ally selection, long range, persistent ward, sword, feeding, interruption, projectile, cover and dodge.")
+	await _load_gallery()
+	ally.queue_free()
+	player.position = mage.position - Vector2(102, 0)
+	await _frames(29)
+	if not _check(is_instance_valid(mage._ward) and mage._ward_cooldown > 6 and not mage.begin_drain(),
+			"Up close a lone mage casts its own ward"):
+		return
+	var before := mage.health
+	for source in ["dash", "reflection", "stomp"]:
+		if not _check(not mage.take_damage(30, source) and is_instance_valid(mage._ward), "Only steel breaks a self-ward"):
+			return
+	mage.take_damage(30, "sword")
+	await _frames(2)
+	if not _check(not is_instance_valid(mage._ward) and mage.health == before, "Sword removed ward, no spillover"):
+		return
+	await _frames(94)
+	if not _check(not is_instance_valid(mage._ward) and mage._ward_cooldown > 4, "No repeated self-buff during recovery"):
+		return
+	print("Mage passed: self-ward, ally selection, long range, persistent ward, sword, feeding, interruption, projectile, cover and dodge.")
 	quit(0)
 
 

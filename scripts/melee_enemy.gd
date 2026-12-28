@@ -83,6 +83,8 @@ var _shake_jump_pending := false
 var _jump_attack_in := 0.0
 var _hit_reaction := HitReaction.new()
 var _stun := 0.0
+var boss_target := false
+var _latched := false
 var _ward: Ward
 var emerging := false
 
@@ -197,8 +199,8 @@ func grant_ward() -> void:
 	if not can_receive_ward():
 		return
 	_ward = Ward.new()
-	_ward.position.y = -31.0 if armored else -26.0
-	_ward.scale = Vector2.ONE * (1.18 if armored else 1.0)
+	_ward.position.y = -31.0 if armored or spellcaster else -26.0
+	_ward.scale = Vector2.ONE * (1.18 if armored or spellcaster else 1.0)
 	add_child(_ward)
 	_ward.expired.connect(_end_ward)
 	_audio.play_at(global_position, Sound.WARD, -15.0)
@@ -224,6 +226,11 @@ func take_damage(amount: int, method := "") -> bool:
 		return true
 	health = maxi(0, health - amount)
 	queue_redraw()
+	if method == "reflection" and health > 0:
+		# An incoming projectile does not cancel the next cast, walk or strike.
+		_hit_reaction.begin(-_facing)
+		_play_hit_sound(-_facing)
+		return true
 	if method == "stomp" and health > 0:
 		# A tap on the shoulders does not cancel the rider throw or stun-lock a guard.
 		_hit_reaction.begin(-_facing)
@@ -246,8 +253,6 @@ func take_damage(amount: int, method := "") -> bool:
 	else:
 		_state = State.HURT
 		_cooldown = maxf(_cooldown, HURT_DURATION + (0.02 if follow_through > 0 else 0.12))
-		if method == "reflection":
-			stagger()
 	return true
 
 
@@ -264,6 +269,22 @@ func _play_hit_sound(away: float) -> void:
 		_audio.play_at(global_position, reaction, -15.0)
 
 
+func blood_value() -> int:
+	if passive:
+		return 1
+	return 3 if armored or spellcaster else 2
+
+
+func _boss_bite_available() -> bool:
+	return health > 0 and _player_available() and _player.rank(Player.Blood.BITE) == 3 and not _latched
+
+
+func _draw_boss_drop(height: float) -> void:
+	if is_drainable() and _player.feed_cooldown_remaining <= 0:
+		var size := Vector2(18, 18) * blood_pulse_scale
+		draw_texture_rect(BLOOD_DROP, Rect2(Vector2(0, -height) - size * 0.5, size), false)
+
+
 func is_drainable() -> bool:
 	if emerging or health <= 0 or is_instance_valid(_ward):
 		return false
@@ -273,6 +294,10 @@ func is_drainable() -> bool:
 
 
 func begin_drain() -> bool:
+	if boss_target:
+		_latched = is_drainable()
+		queue_redraw()
+		return _latched
 	if not is_drainable() or not is_on_floor() or _state == State.DRAINED:
 		return false
 	_stun = 0
@@ -286,15 +311,23 @@ func begin_drain() -> bool:
 
 
 func is_being_drained() -> bool:
-	return _state == State.DRAINED
+	return _latched or _state == State.DRAINED
 
 
 func cancel_drain() -> void:
+	if boss_target:
+		_latched = false
+		queue_redraw()
+		return
 	if is_being_drained():
 		_state = State.GUARD
 
 
 func finish_drain() -> void:
+	if _latched:
+		_latched = false
+		take_damage(roundi(_player.sword_damage() * 1.5), "blood_drain")
+		return
 	if is_being_drained():
 		health = 0
 		_defeat("blood_drain")
@@ -337,7 +370,7 @@ func _draw() -> void:
 		var width := roundf(32.0 * health / max_health)
 		draw_rect(Rect2(-16, top + 1, width, 3), Color("cc4354"))
 		draw_rect(Rect2(-16, top + 1, width, 1), Color("fa8c73"))
-	if is_drainable():
+	if is_drainable() and (not boss_target or _player.feed_cooldown_remaining <= 0):
 		var size := Vector2(17, 17) * blood_pulse_scale
 		draw_texture_rect(BLOOD_DROP, Rect2(Vector2(0, top - 10) - size * 0.5, size), false)
 	if casting and _melee_warning():
@@ -346,9 +379,10 @@ func _draw() -> void:
 		# The shrinking diamond leads into the actual guard interval. A cyan
 		# cross also changes shape so timing never depends on colour alone.
 		var until := _strike_time - _elapsed
-		var ready := until <= Player.PARRY_WINDOW
+		var learned := _player_available() and _player.rank(Player.Blood.PARRY) >= 1
+		var ready := learned and until <= Player.PARRY_WINDOW
 		var flare := Color("83ffff") if ready else Color("ffdc83")
-		if until <= 0.29:
+		if learned and until <= 0.29:
 			var r := 4 + roundi(14 * maxf(0, until - Player.PARRY_WINDOW) / (0.29 - Player.PARRY_WINDOW))
 			for side in [-1, 1]:
 				for other in [-1, 1]:
@@ -691,11 +725,15 @@ func _wind_up(delta: float) -> void:
 			_walk(_player.global_position.x, chase_speed * 0.65, delta)
 
 
-func _strike() -> void:
+func _swing_sound() -> void:
 	if armored:
 		_audio.play_at(global_position, Sound.HEAVY_SWING, -20.0)
 	else:
 		_audio.play_at(global_position, Sound.LIGHT_SWINGS[0], -26.0)
+
+
+func _strike() -> void:
+	_swing_sound()
 	if not _can_hit_player(strike_reach):
 		return
 	var distance := _player.global_position.x - global_position.x

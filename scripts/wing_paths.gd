@@ -62,10 +62,10 @@ const WINDS := [2, 9, 16]
 const FOES := {
 	12: {0:"lance", 2:"lance", 4:"blade", 7:"lance", 8:"lance",
 		9:"blade", 12:"mage", 13:"lance", 15:"blade", 17:"lance", 19:"lance", 21:"blade"},
-	13: {0:"lance", 2:"blade", 4:"mage", 8:"lance", 10:"blade", 11:"mage",
-		14:"lance", 17:"blade", 19:"lance", 22:"mage", 24:"blade", 26:"lance", 29:"blade"},
-	14: {0:"lance", 2:"blade", 5:"mage", 7:"lance", 9:"blade",
-		12:"mage", 14:"lance", 15:"blade", 18:"blade", 20:"lance"}
+	13: {0:"lance", 2:"blade", 4:"mage", 8:"hunter", 10:"blade", 11:"mage",
+		14:"lance", 17:"blade", 19:"hunter", 22:"mage", 24:"blade", 26:"lance", 29:"blade"},
+	14: {0:"lance", 2:"blade", 5:"mage", 7:"hunter", 9:"blade",
+		12:"mage", 14:"lance", 15:"blade", 18:"blade", 20:"hunter"}
 }
 const DANGERS := {12: [0,4,7,9,12,17,21], 13: [2,8,11,14,19,22,26], 14: [5,7,12,15,18]}
 const MIDPOINT := {12: 9, 13: 15, 14: 11}

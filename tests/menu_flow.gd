@@ -78,7 +78,7 @@ func _run() -> void:
 	current_scene.get_node("New").pressed.emit()
 	current_scene.get_node("Dialog")._list.get_node("Accept").pressed.emit()
 	await scene_changed
-	if not _check(current_scene.chapter == 1 and not current_scene.player.dash_unlocked() and current_scene.elapsed < 0.1
+	if not _check(current_scene.chapter == 1 and current_scene.player.skills.history.is_empty() and current_scene.player.blood_drinks == 0 and current_scene.elapsed < 0.1
 			and not save.settings.hints, "New game clears the run and preserves options"):
 		return
 	print("Menus passed: preferences, loss of focus, cancel, Continue, manual restart and new game.")

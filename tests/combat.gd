@@ -236,6 +236,8 @@ func _check_follow_through() -> bool:
 		return false
 	var knight: Enemy = current_scene.get_node("Enemies/BridgeKnight")
 	var hero: Player = current_scene.player
+	hero.blood_drinks = 5
+	hero.buy_skill(Player.Blood.PARRY)
 	knight._jump_attack_in = 10.0
 	_freeze_other_enemies(knight)
 	hero.position = knight.position - Vector2(40, 0)

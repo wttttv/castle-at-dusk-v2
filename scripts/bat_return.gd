@@ -2,6 +2,7 @@ extends RefCounted
 
 ## Coordinates are relative to the safe foothold. Individual beats converge
 ## on the heart, with the last bats folding into the cloak as the hero kneels.
+const FEATHERS := preload("res://assets/game/dusk/feathers.png")
 const MOON_BATS := preload("res://assets/game/dusk/wingflight.png")
 const BATS := preload("res://assets/game/dusk/nightflight.png")
 const HALO := preload("res://assets/game/dusk/halo.png")
@@ -61,6 +62,10 @@ static func wing(layer: Node2D, origin: Vector2, facing: int, elapsed: float, da
 		var tint := Color(1.0, 1.0, 1.0, spread)
 		var trail := (point - Vector2(facing * (10 + 16 * lag), 4.0 * cos(swing))).round()
 		layer.draw_line(trail, point, Color("73d7ff", pulse * spread * 0.62), 2)
+		if i % 3 == 1:
+			var feather := (trail + Vector2(-facing * 12 * lag, 85 * age + 3)).round()
+			layer.draw_texture_rect_region(FEATHERS, Rect2(feather - Vector2(8, 7), Vector2(16, 14)),
+				Rect2((floori(age * 21) + i) % 6 * 32, 0, 32, 28), Color(Color("8beaff"), spread))
 		var size := Vector2(38, 28) if i == 0 else Vector2(26, 20)
 		layer.draw_texture_rect_region(MOON_BATS, Rect2(point - size * 0.5, size),
 			Rect2(flap * 32, 0, 32, 24), tint)

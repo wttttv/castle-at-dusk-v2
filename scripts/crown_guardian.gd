@@ -40,6 +40,7 @@ var _last_dive := -1.0
 
 
 func _ready() -> void:
+	boss_target = true
 	_marks.material = CanvasItemMaterial.new()
 	_marks.material.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
 	_marks.draw.connect(_draw_marks)
@@ -60,7 +61,7 @@ func awaken(entry: Vector2, edge: float) -> void:
 
 
 func is_drainable() -> bool:
-	return false
+	return active and not guard_up and move == Move.REST and _boss_bite_available()
 
 
 func can_receive_ward() -> bool:
@@ -117,6 +118,8 @@ func hint() -> String:
 
 
 func _physics_process(delta: float) -> void:
+	if _latched:
+		return
 	_marks.queue_redraw()
 	_animation_time += delta
 	_glint = maxf(0, _glint - delta)
@@ -266,6 +269,7 @@ func _migrate() -> void:
 
 
 func _draw() -> void:
+	_draw_boss_drop(141)
 	var tint: Color = AURAS[realm - 12]
 	if health <= 0:
 		var u := minf(1, _elapsed / 0.76)

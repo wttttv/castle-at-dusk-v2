@@ -1,5 +1,6 @@
 extends SceneTree
 
+const Blood := preload("res://scripts/blood_path.gd")
 const Book := preload("res://scripts/castle_save.gd")
 var save: Book
 var scratch := "user://test-dusk-%d-%d.json" % [OS.get_process_id(), Time.get_ticks_usec()]
@@ -25,6 +26,11 @@ func _run() -> void:
 	level.player.position = level.get_node("CheckpointAnchor").position
 	await _frames(3)
 	level._wave_saved(1)
+	level.player.buy_skill(Blood.PARRY)
+	# The next two drops have not made it to a checkpoint. Do not retain
+	# an extra rank paid for with a budget that won't exist after loading.
+	level.player.blood_drinks += 2
+	level.player.buy_skill(Blood.WEAPON)
 	if not _check(FileAccess.file_exists(scratch) and not FileAccess.file_exists(scratch + ".tmp"), "Checkpoint committed"):
 		return
 	save.restore()
@@ -33,7 +39,8 @@ func _run() -> void:
 	if not await _resume():
 		return
 	level = current_scene
-	if not _check(level.chapter == 6 and level.player.blood_drinks == 9 and level.trial.wave == 1 and level.kills == 7
+	if not _check(level.chapter == 6 and level.player.blood_drinks == 9 and level.player.skills.history == [Blood.PARRY]
+			and level.player.sword_damage() == 20 and level.trial.wave == 1 and level.kills == 7
 			and level.parries == 2 and level.deaths == 1 and level.elapsed >= 53.75 and root.get_node("CastleClock").night == 1,
 			"Resume at wave, including clock and run statistics"):
 		return

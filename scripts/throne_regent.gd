@@ -43,6 +43,7 @@ var _in_seals := 0.0
 
 
 func _ready() -> void:
+	boss_target = true
 	add_child(wave)
 
 
@@ -51,7 +52,7 @@ func can_receive_ward() -> bool:
 
 
 func is_drainable() -> bool:
-	return false
+	return active and not guard_up and _ritual == Ritual.EXPOSED and _boss_bite_available()
 
 
 func resume_phase(index: int) -> void:
@@ -100,6 +101,8 @@ func hint() -> String:
 
 
 func _physics_process(delta: float) -> void:
+	if _latched:
+		return
 	_animation_time += delta
 	_block_flash = maxf(0.0, _block_flash - delta)
 	if health > 0:
@@ -274,6 +277,7 @@ func _update_pose(delta: float) -> void:
 
 
 func _draw() -> void:
+	_draw_boss_drop(125)
 	if _ritual == Ritual.ASH:
 		for i in 48:
 			var dir := Vector2.from_angle(i * TAU / 48)

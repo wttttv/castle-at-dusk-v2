@@ -44,6 +44,8 @@ func _run() -> void:
 		return
 
 	await _start(242)
+	hero.blood_drinks = 20
+	hero.skills.restore([Player.Blood.PARRY, Player.Blood.PARRY], 20)
 	for i in 82:
 		await physics_frame
 		shot = current_scene.get_node_or_null("Quarrel") as BOLT
@@ -52,11 +54,14 @@ func _run() -> void:
 	Input.action_press("attack")
 	await _frames(7)
 	Input.action_release("attack")
-	if not _check(shot and shot.reflected and hunter._stun > 0 and hero.health == initial, "Parry turns a bolt back"):
+	if not _check(shot and shot.reflected and hunter._stun == 0 and hero.health == initial, "Parry turns a bolt back"):
 		return
 	await _frames(29)
-	if not _check(hunter.health == hunter.max_health - 35 and hunter.is_drainable() and hunter.begin_drain(),
-			"Returning silver stuns the hunter and opens the bite"):
+	if not _check(hunter.health == 42 and not hunter.is_drainable() and hunter._stun == 0,
+			"A reflected bolt hurts without stunning or opening an instant bite"):
+		return
+	hunter.take_damage(20, "sword")
+	if not _check(hunter.is_drainable() and hunter.begin_drain(), "One more strike opens the bite"):
 		return
 
 	await _start(230)
@@ -78,6 +83,8 @@ func _run() -> void:
 	if not _check(hero.health == initial - hunter.attack_damage and not hunter._bow.visible, "Draw a cutlass in melee"):
 		return
 	await _start(43)
+	hero.blood_drinks = 5
+	hero.buy_skill(Player.Blood.PARRY)
 	await _frames(16)
 	Input.action_press("attack")
 	await _frames(7)
@@ -93,7 +100,37 @@ func _run() -> void:
 	await _frames(37)
 	if not _check(not current_scene.has_node("Quarrel"), "Interrupted bolt never leaves the bow"):
 		return
-	print("Hunter passed: aim, flight, crouch, jump, cover, both parries, bite, cutlass and interruption.")
+	await _start(40)
+	hunter._cooldown = 4
+	await _frames(4)
+	Input.action_press("attack")
+	for tick in 104:
+		await physics_frame
+		if hunter._deflect > 0:
+			break
+	Input.action_release("attack")
+	if not _check(hunter._deflect > 0 and hunter.health == 37 and hunter.blood_value() == 4,
+			"Two hits land and the hunter deflects the third held swing"):
+		return
+	await _frames(24)
+	if not _check(hero.health == initial - hunter.attack_damage and hunter._guard_delay > 2.5,
+			"A visible countercut punishes repeated attacks"):
+		return
+	hunter.take_damage(20, "sword")
+	if not _check(hunter.health == 17, "The next hit can land during recovery"):
+		return
+
+	await _start(38)
+	hunter._cooldown = 6
+	await _frames(5)
+	for tick in 3:
+		Input.action_press("attack")
+		await _frames(4)
+		Input.action_release("attack")
+		await _frames(52)
+	if not _check(hunter.health == 17 and hunter._guard_delay <= 0, "Deliberately spaced swings are not deflected"):
+		return
+	print("Hunter passed: anti-spam guard, counters, aim, flight, crouch, jump, cover, both parries, bite, cutlass and interruption.")
 	quit()
 
 

@@ -167,6 +167,16 @@ func _chevrons(origin: Vector2, axis: Vector2, color: Color) -> void:
 func _roost() -> void:
 	var start := _view.position
 	draw_rect(_view.grow(4), Color("1d104336"))
+	var gust: float = _wing.player.wind
+	var amount := absf(gust) / 30.0
+	if amount > 0.05:
+		var origin := start + Vector2(382, 76)
+		for j in 3:
+			var p := origin + Vector2((j - 1) * 9 * signf(gust), 0)
+			var line := Vector2(signf(gust) * 5, 0)
+			var tint := Color(Color("c4efff"), clampf(amount * 3 - j * 0.62, 0, 0.84))
+			draw_line(p - line + Vector2.UP * 4, p, tint, 2)
+			draw_line(p - line + Vector2.DOWN * 4, p, tint, 2)
 	if not CastleSave.settings.motion:
 		return
 	var flock := Vector2(fposmod(_time * 47 - _scroll.x * 0.3, 1060) - 140, 112)
@@ -177,10 +187,16 @@ func _roost() -> void:
 			var elbow := at + Vector2(s * 5, -3 + roundf(beat * 2))
 			draw_line(at, elbow, INK, 2)
 			draw_line(elbow, at + Vector2(10 * s, -3 + roundf(beat * 6)), INK, 1)
-	for i in 12:
-		var pos := start + Vector2(fposmod(-i * i * 37 + _time * 105 - _scroll.x * 0.76, 860) - 64,
+	if amount < 0.02:
+		return
+	for i in 13:
+		var pos := start + Vector2(fposmod(-i * i * 37 + _wing.wind_travel - _scroll.x * 0.76, 860) - 46,
 			fposmod(i * 107 + 9 * sin(i + _time * 1.6) - _scroll.y * 0.63, 426)).round()
-		draw_line(pos, pos - Vector2(25 + i * 3, 4), Color("c1e6ff47"), 1)
+		draw_line(pos, pos - Vector2((25 + i * 3) * gust / 30.0, 3), Color(Color("c1e6ff"), amount * 0.39), 1)
+		if i % 3 == 0:
+			var frame := floori(_time * 7 + i) % 6
+			draw_texture_rect_region(FEATHERS, Rect2(pos - Vector2(8, 7), Vector2(16, 14)),
+				Rect2(frame * 32, 0, 32, 28), Color(ICE, amount * 0.69))
 
 
 func _battlement(at: Vector2, width: int) -> void:

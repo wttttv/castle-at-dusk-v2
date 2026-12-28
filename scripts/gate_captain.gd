@@ -18,6 +18,7 @@ var _glint := 0.0
 
 
 func _ready() -> void:
+	boss_target = true
 	add_child(wave)
 
 
@@ -27,7 +28,7 @@ func awaken() -> void:
 
 
 func is_drainable() -> bool:
-	return active and not guard_up and super()
+	return active and not guard_up and _broken > 0 and _boss_bite_available()
 
 
 func title() -> String:
@@ -38,7 +39,9 @@ func hint() -> String:
 	if not guard_up:
 		return "Щит выбит   ·   бейте мечом"
 	if wave.visible:
-		return "Перепрыгните волну или отразите её"
+		return "Перепрыгните волну или отразите её" if _player.rank(Player.Blood.PARRY) >= 2 else "Перепрыгните волну от щита"
+	if _player.rank(Player.Blood.PARRY) == 0:
+		return "Три удара по щиту · отступите перед взмахом"
 	if _state == State.ATTACK and _elapsed < _strike_time:
 		return "Ударьте, когда ромб сожмётся"
 	return "Парируйте или бейте по щиту"
@@ -128,10 +131,11 @@ func _defeat(method: String) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if _latched:
+		return
 	_glint = maxf(0, _glint - delta)
 	_brace = maxf(0, _brace - delta)
 	if active and _player_available() and wave.advance(delta, _player):
-		stagger()
 		_break_guard(true)
 	if active and not guard_up and not is_being_drained():
 		_broken = maxf(0, _broken - delta)
@@ -161,7 +165,7 @@ func _draw() -> void:
 		for i in STUDS:
 			var x := 10 * (i - 1)
 			draw_rect(Rect2(x - 4, -89, 8, 8), Color("171327"))
-			var tint := Color("87edff") if i < studs else Color("414562")
+			var tint := Color("ffcc73") if i < studs else Color("414562")
 			draw_rect(Rect2(x - 3, -88, 6, 6), tint)
 			draw_rect(Rect2(x - 2, -88, 4, 1), tint.lightened(0.5))
 	elif _stun <= 0:

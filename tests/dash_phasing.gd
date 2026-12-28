@@ -24,7 +24,8 @@ func _run() -> void:
 	var knight := _spawn(KNIGHT, enemies, 220.0)
 	player.position = Vector2(99, 960)
 	player.health = 60
-	player.blood_drinks = Player.BLOOD_TO_UNLOCK_DASH
+	player.blood_drinks = 20
+	player.skills.restore([Player.Blood.DASH, Player.Blood.DASH], 20)
 	await _frames(4)
 	var huntress_x := huntress.position.x
 	var knight_x := knight.position.x

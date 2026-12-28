@@ -32,34 +32,63 @@ func _run() -> void:
 		return
 	hud._skills.pressed.emit()
 	await _frames(3)
-	menu.get_node("Dialog")._list.get_node("Back").pressed.emit()
+	menu.get_node("Dialog")._list.get_node("Book")._back.pressed.emit()
 	await _frames(2)
 	if not _check(not paused and not menu.visible, "Crest shortcut and Done"):
 		return
-	hero.blood_drinks = 3
-	if not _check(hero.bite_interval() == 4.0 and not hero.dash_unlocked(), "Thirst precedes the dash"):
+	var tree := Blood.new()
+	for branch in Blood.NAMES.size():
+		var purse := branch * 45
+		for price: int in [1, 3, 5]:
+			purse += price * 5
+			if not _check(tree.price(branch) == price and not tree.purchase(branch, purse - 1)
+					and tree.purchase(branch, purse) and tree.points(purse) == 0, "Exact prices for all fifteen ranks"):
+				return
+		if not _check(not tree.purchase(branch, 500) and tree.price(branch) == 0, "No fourth rank"):
+			return
+	if not _check(tree.snapshot(44) == [0, 0] and tree.snapshot(49) == [0, 0, 0], "Rollback respects cumulative costs"):
 		return
-	hero.blood_drinks = 8
-	if not _check(hero.dash_unlocked() and not hero.choose_form(Blood.WING) and hero.dash_form() == "",
-			"Base dash has no early specializations"):
+	tree.restore([2.0, 2.0, "fake", 3], 500)
+	if not _check(tree.history == [2, 2] and tree.spent == 4, "Reject malformed purchase suffix"):
 		return
-	menu._open()
-	menu._blood_button.pressed.emit()
-	await _frames(3)
-	var dialog := menu.get_node("Dialog")
-	if not _check(dialog.find_child("wing", true, false).disabled and dialog._list.get_node("Back").has_focus(),
-			"Locked path is readable and keyboard focus stays on Back"):
+	tree.restore([9, 2], 500)
+	if not _check(tree.spent == 0 and not tree.purchase(-1, 40), "Reject invalid branch"):
 		return
-	dialog.close()
-	menu._resume()
+	hero.blood_drinks = 4
+	if not _check(hero.bite_interval() == 5.0 and not hero.buy_skill(Blood.DASH) and not hero.choose_form(Blood.WING),
+			"Four drops are not enough"):
+		return
 	hero.position.x = 170
 	await _frames(4)
 	Input.action_press("feed")
 	await _frames(2)
 	Input.action_release("feed")
 	await _frames(36)
-	if not _check(hero.blood_drinks == 9 and hero.dash_form() == Blood.FANG and hero.feed_cooldown_remaining < 4.0
-			and hud.dash_icon.texture_progress == Blood.ICONS[Blood.FANG], "A real ninth bite unlocks Fang and its icon"):
+	if not _check(hero.blood_drinks == 5 and hero.skills.points(5) == 1 and "1" in hud._progress.text,
+			"A real bite crosses a multiple of five"):
+		return
+	await _shortcut()
+	var dialog := menu.get_node("Dialog")
+	var book = dialog._list.get_node("Book")
+	if not _check(book._tabs[0].has_focus() and not book._buy.disabled, "Keyboard starts on the first affordable skill"):
+		return
+	book._tabs[Blood.DASH].pressed.emit()
+	book._buy.pressed.emit()
+	if not _check(hero.rank(Blood.DASH) == 1 and book._buy.disabled and hero.dash_form() == "",
+			"First rank spends one point and locks the next purchase"):
+		return
+	await _shortcut()
+	hero.blood_drinks = 45
+	await _shortcut()
+	book = menu.get_node("Dialog")._list.get_node("Book")
+	book._tabs[Blood.DASH].pressed.emit()
+	book._buy.pressed.emit()
+	book._buy.pressed.emit()
+	if not _check(hero.rank(Blood.DASH) == 3 and book._wing.visible and book._fang.has_focus()
+			and hero.skills.spent == 9, "Only the third rank reveals the forms"):
+		return
+	await _shortcut()
+	if not _check(hud.dash_icon.texture_progress == Blood.ICONS[Blood.FANG], "HUD updates after closing"):
 		return
 	var holder := current_scene.get_node("Enemies")
 	for enemy in holder.get_children():
@@ -81,8 +110,9 @@ func _run() -> void:
 	menu._blood_button.pressed.emit()
 	await _frames(4)
 	dialog = menu.get_node("Dialog")
-	var wing := dialog.find_child("wing", true, false) as Button
-	wing.pressed.emit()
+	book = dialog._list.get_node("Book")
+	book._tabs[Blood.DASH].pressed.emit()
+	book._wing.pressed.emit()
 	var save := root.get_node("CastleSave")
 	if not _check(hero.dash_form() == Blood.WING and save.run.form == Blood.WING and hero.dash_readiness() < 0.3,
 			"Changing technique preserves the cooldown and saves the choice"):
@@ -123,19 +153,21 @@ func _run() -> void:
 	await _frames(46)
 	if not _check(not hero.repeat_ready() and not hero._try_start_dash(1), "Missed second press cannot be banked"):
 		return
-	hero.blood_drinks = 24
+	hero.blood_drinks = 55
+	hero.buy_skill(Blood.WEAPON)
+	hero.buy_skill(Blood.ARMOR)
 	hero.health = 80
 	hero.receive_hit(14, 1)
-	if not _check(hero.health == 68 and hero.sword_damage() == 22 and Blood.next_goal(24) == 0,
+	if not _check(hero.health == 69 and hero.sword_damage() == 22 and hero.skills.points(55) == 0,
 			"Edge and armor finish the path"):
 		return
 	hero.recover_from_fall()
-	if not _check(hero.health == 53, "Armor does not cancel the cost of a fall"):
+	if not _check(hero.health == 54, "Armor does not cancel the cost of a fall"):
 		return
 	current_scene._load_level(save.level_path(2), "advance")
 	await scene_changed
 	await _frames(3)
-	if not _check(current_scene.player.dash_form() == Blood.WING and current_scene.player.blood_drinks == 24,
+	if not _check(current_scene.player.dash_form() == Blood.WING and current_scene.player.blood_drinks == 55,
 			"Keep the path across levels"):
 		return
 	save.resume_run()
@@ -149,12 +181,18 @@ func _run() -> void:
 	await scene_changed
 	if not _check(current_scene.player.dash_form() == Blood.FANG, "Old saves default to Fang"):
 		return
+	save.run.erase("skills")
+	save.resume_run()
+	await scene_changed
+	if not _check(current_scene.player.skills.points(55) == 11 and current_scene.player.dash_form() == "",
+			"An old save keeps all drops and leaves the points free"):
+		return
 	current_scene.new_game()
 	await scene_changed
 	if not _check(current_scene.player.dash_form().is_empty() and current_scene.player.blood_drinks == 0,
 			"New game clears all bonuses"):
 		return
-	print("Blood path passed: milestones, pause, two forms, ward, cooldowns, armor, fall, save and reset.")
+	print("Blood path passed: 15 prices, pause, two forms, ward, cooldowns, armor, fall, save and reset.")
 	quit(0)
 
 

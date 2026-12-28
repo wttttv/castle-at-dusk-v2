@@ -2,6 +2,10 @@ extends SceneTree
 
 # Automated traversal, with all enemies, collisions, daylight and retries enabled.
 # Use the same platform takeoff points as the separate geometry tests.
+const Blood := preload("res://scripts/blood_path.gd")
+# Spend only drops earned by this run, exactly as the book does.
+const BUILD := [Blood.PARRY, Blood.BITE, Blood.WEAPON, Blood.ARMOR, Blood.PARRY,
+	Blood.WEAPON, Blood.BITE, Blood.BITE, Blood.DASH, Blood.DASH, Blood.ARMOR, Blood.PARRY]
 const Wings := preload("res://tests/wing_routes.gd")
 const WingPilot := preload("res://tests/support/wing_driver.gd")
 const Route := preload("res://tests/playthrough.gd")
@@ -51,7 +55,7 @@ func _run() -> void:
 			level = current_scene
 			_wing_pilot = WingPilot.new() if level.chapter in WingPilot.Paths.MAPS else null
 			_duel_pilot = DuelPilot.new()
-			_duel_pilot.reflect = _swift
+			_duel_pilot.reflect = _swift and level.player.rank(Blood.PARRY) >= 2
 			if _visited.is_empty() or _visited.back() != level.chapter:
 				_visited.append(level.chapter)
 			print("Entering %s at %.1f s, last segment %.1f s, deaths %d, blood %d" % [
@@ -85,6 +89,13 @@ func _run() -> void:
 			await scene_changed
 			continue
 		var hero = level.player
+		if hero.health > 0 and hero.skills.history.size() < BUILD.size():
+			var branch: int = BUILD[hero.skills.history.size()]
+			if hero.skills.points(hero.blood_drinks) >= hero.skills.price(branch):
+				if not hero.buy_skill(branch):
+					_fail("Skill book rejected an earned purchase")
+					return
+				print("  ", Blood.NAMES[branch], " ", hero.rank(branch), " at ", int(level.elapsed), " s")
 		if hero._fall_reappear > 0 and not _was_falling:
 			_falls += 1
 			print("  Return to %s in %s, %.1f s. HP %d" % [hero._last_safe_ground, level.level_title, level.elapsed, hero.health])
@@ -101,9 +112,19 @@ func _run() -> void:
 			last_progress = tick
 			furthest = hero.position.x
 			var distance: float = captain.position.x - hero.position.x
-			_walk(int(signf(distance)) if absf(distance) > 40 or hero._facing * distance < -4 else 0)
+			# Leave room to land beside the captain after vaulting his shield.
+			if not hero.is_on_floor() and absf(distance) < 33:
+				_walk(-int(signf(distance)))
+			else:
+				_walk(int(signf(distance)) if absf(distance) > 40 or hero._facing * distance < -4 else 0)
 			var counter: bool = captain._telegraph and captain._elapsed >= captain.wind_up - 0.075
-			var swing: bool = absf(distance) < 52 and (not captain.guard_up or counter)
+			var can_counter: bool = hero.rank(Blood.PARRY) >= 1
+			var leap: bool = captain._telegraph and captain._elapsed >= captain.wind_up - 0.23
+			if leap and (not can_counter or captain._bash) and hero.is_on_floor():
+				Input.action_press(&"jump")
+			elif not leap:
+				Input.action_release(&"jump")
+			var swing: bool = absf(distance) < 52 and (not can_counter or not captain.guard_up or counter)
 			if swing != Input.is_action_pressed(&"attack"):
 				if swing:
 					Input.action_press(&"attack")

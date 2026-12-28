@@ -11,6 +11,7 @@ const FIREBALL_HEIGHT := Vector2(0, -41)
 var _ward_cooldown := 0.0
 var _ward_target: Enemy
 var _casting_ward := false
+var _shots := 0
 var _aim := Vector2.ZERO
 
 
@@ -38,8 +39,10 @@ func _guard(_delta: float) -> void:
 
 
 func _can_protect(ally: Enemy) -> bool:
-	if not is_instance_valid(ally) or ally == self or not ally.can_receive_ward():
+	if not is_instance_valid(ally) or not ally.can_receive_ward():
 		return false
+	if ally == self:
+		return true
 	var chest := Vector2(0, -21)
 	return global_position.distance_to(ally.global_position) <= WARD_REACH and (
 		_terrain_ray(global_position + chest, ally.global_position + chest).is_empty())
@@ -49,12 +52,16 @@ func _find_ally() -> Enemy:
 	var best: Enemy
 	var best_distance := INF
 	for ally: Enemy in get_tree().get_nodes_in_group(&"enemies"):
-		if not _can_protect(ally):
+		if ally == self or not _can_protect(ally):
 			continue
 		var distance := _player.global_position.distance_squared_to(ally.global_position)
 		if distance < best_distance:
 			best = ally
 			best_distance = distance
+	# Shield a vulnerable ally first. A lone caster opens with a bolt at range,
+	# but may raise a ward immediately if the hero has already closed in.
+	if not best and (_shots >= 2 or global_position.distance_to(_player.global_position) <= 165) and _can_protect(self):
+		return self
 	return best
 
 
@@ -71,6 +78,7 @@ func _strike() -> void:
 		if _can_protect(_ward_target):
 			_ward_target.grant_ward()
 		_ward_cooldown = WARD_COOLDOWN
+		_shots = 0
 		return
 	var origin := global_position + FIREBALL_HEIGHT
 	if (_aim.x - origin.x) * _facing < 0:
@@ -81,6 +89,7 @@ func _strike() -> void:
 	bolt.global_position = origin
 	bolt.velocity = origin.direction_to(_aim) * Fireball.SPEED
 	bolt.rotation = bolt.velocity.angle()
+	_shots += 1
 	bolt.caster = self
 	bolt.damage = attack_damage
 	_audio.play_at(origin, Sound.FIREBALL, -13.0)

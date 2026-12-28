@@ -65,7 +65,8 @@ func _physics_process(delta: float) -> void:
 					_struck = true
 					if _player.can_parry(global_position.x):
 						_player.parry()
-						take_damage(20, "reflection")
+						take_damage(20, "counter")
+						stagger()
 					else:
 						_player.receive_hit(attack_damage, signf(dx.x))
 			if t >= 1:

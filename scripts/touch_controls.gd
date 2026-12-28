@@ -36,11 +36,6 @@ const SIGNS := {
 		".wyygggyyw.", "gygg.y.ggyg", "gg..gyg..gg", "....gyg....",
 		".....g.....", "..ggggggg..", "..yyyyyyy..",
 	],
-	&"locked": [
-		"....ggg....", "...gyyyg...", "..gy...yg..", "..gy...yg..",
-		"..gy...yg..", ".yyyyyyyyy.", ".gyyygyyyg.", ".gyyg.gyyg.",
-		".gyyy.yyyg.", ".gyyyyyyyg.", "..ggggggg..",
-	],
 
 }
 
@@ -50,7 +45,6 @@ var _fingers: Dictionary[int, StringName] = {}
 var _crouch_starts: Dictionary[int, float] = {}
 var _signs: Dictionary[StringName, Texture2D] = {}
 var _meters: Dictionary[StringName, int] = {}
-var _locked := true
 var _repeat := false
 var _pulse := 0
 var _bite := false
@@ -223,12 +217,10 @@ func _release_all() -> void:
 func _process(_delta: float) -> void:
 	if not visible:
 		return
-	var locked: bool = not _hero.dash_unlocked()
 	var next_icon: Texture2D = _hud.dash_icon.texture_progress
-	if _locked != locked or _repeat != _hero.repeat_ready() or _signs[&"dash"] != next_icon:
+	if _repeat != _hero.repeat_ready() or _signs[&"dash"] != next_icon:
 		_signs[&"dash"] = next_icon
 		_repeat = _hero.repeat_ready()
-		_locked = locked
 		_surface.queue_redraw()
 	var pulse := roundi((_hud.feed_icon.scale.x - 1.0) * 24)
 	if _pulse != pulse or _bite != _hud._ready_to_feed:
@@ -297,7 +289,6 @@ func _paint() -> void:
 		var radius := _radius(action)
 		var held := _fingers.values().has(action)
 		var centre := centre_of(action) + Vector2(0, 3 if held else 0)
-		var locked := action == &"dash" and _locked
 		var amount: int = _meters.get(action, 32)
 		var edge := LIGHT if held else Color("ad8054")
 		var face := Color("642337ea") if held else Color("11101cc0")
@@ -307,17 +298,17 @@ func _paint() -> void:
 		if action == &"feed" and _bite:
 			face = Color("811b3df0")
 			edge = Color("ffe6ad")
-		_plate(centre, radius, face, edge.darkened(0.35) if locked else edge)
+		_plate(centre, radius, face, edge)
 		var size := 22 if action == &"pause" else 33
 		if _screen.portrait:
 			size = roundi(radius * 1.12)
 		if action == &"feed":
 			size += _pulse
-		var icon := _signs[&"locked" if locked else action]
-		var tint := Color("998ca0") if amount < 32 or locked else Color.WHITE
+		var icon := _signs[action]
+		var tint := Color("998ca0") if amount < 32 else Color.WHITE
 		var pos := centre - Vector2.ONE * floorf(size * 0.5)
 		_surface.draw_texture_rect(icon, Rect2(pos, Vector2.ONE * size), false, tint)
-		if not locked and amount < 32:
+		if amount < 32:
 			var unit := 2 if _screen.portrait else 1
 			var start := centre + Vector2(-16 * unit, radius - 9 * unit)
 			_surface.draw_rect(Rect2(start, Vector2(32, 3) * unit), INK)

@@ -111,9 +111,10 @@ func blade_position() -> Vector2:
 
 
 func hint() -> String:
+	var reflect := " или отразите его" if is_instance_valid(_player) and _player.rank(Player.Blood.PARRY) >= 2 else ""
 	match kind:
-		Spell.LOW: return "Прыгните над красным лезвием или отразите его"
-		Spell.HIGH: return "Присядьте под синим лезвием или отразите его"
+		Spell.LOW: return "Прыгните над красным лезвием" + reflect
+		Spell.HIGH: return "Присядьте под синим лезвием" + reflect
 		Spell.SPEARS: return "Встаньте между клинками до их падения"
 		Spell.FIRE: return "Уходите от огня или прыгайте перед вспышкой"
 	return ""
@@ -154,14 +155,14 @@ func _meet_blade() -> void:
 	if kind == Spell.LOW and jump > 35:
 		return
 	_already_hit = true
-	if _player.can_parry(blade.x):
+	if _player.can_parry(blade.x, true):
 		_player.parry()
 		z_index = maxi(_player.z_index, _regent.z_index) + 1
 		_return_from = blade
 		_return_time = 0.0
 		_return_span = clampf(blade.distance_to(_regent.global_position) / 860, 0.38, 0.59)
 		returned = true
-		_sound.play_at(blade, Sound.RICOCHET, -11)
+		_sound.play_at(blade, Sound.RICOCHET, -20)
 		Flash.burst(_player, Vector2.UP * 30, BLUE)
 	else:
 		_player.receive_hit(_damage, direction)
