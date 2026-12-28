@@ -141,11 +141,11 @@ script = ExtResource("crypt")
 [node name="Decor" type="Node2D" parent="." unique_id=111823337]
 z_index = -1
 
-[node name="StartGrate" type="Node2D" parent="Decor" unique_id=359844445]
+[node name="CellIrons" type="Node2D" parent="Decor" unique_id=359844445]
 material = SubResource("ShaderMaterial_6uahh")
 position = Vector2(45, 960)
 script = ExtResource("4_prop")
-kind = 7
+kind = 12
 accent = Color(0.38431373, 0.20392157, 0.2627451, 1)
 
 [node name="CellLantern" parent="Decor" unique_id=1005025512 instance=ExtResource("8_lantern")]
@@ -154,11 +154,11 @@ position = Vector2(110, 826)
 [node name="LedgeLantern" parent="Decor" unique_id=789144123 instance=ExtResource("8_lantern")]
 position = Vector2(339, 800)
 
-[node name="PassageGrate" type="Node2D" parent="Decor" unique_id=1805884742]
+[node name="CellRack" type="Node2D" parent="Decor" unique_id=1805884742]
 material = SubResource("ShaderMaterial_qfonq")
 position = Vector2(625, 816)
 script = ExtResource("4_prop")
-kind = 7
+kind = 13
 accent = Color(0.38431373, 0.20392157, 0.2627451, 1)
 
 [node name="PassageLantern" parent="Decor" unique_id=35969658 instance=ExtResource("8_lantern")]
@@ -177,11 +177,11 @@ accent = Color(0.38431373, 0.20392157, 0.2627451, 1)
 [node name="UpperLantern" parent="Decor" unique_id=1722094714 instance=ExtResource("8_lantern")]
 position = Vector2(1325, 537)
 
-[node name="UpperGrate" type="Node2D" parent="Decor" unique_id=112917180]
+[node name="UpperIrons" type="Node2D" parent="Decor" unique_id=112917180]
 material = SubResource("ShaderMaterial_7d6kc")
 position = Vector2(1260, 612)
 script = ExtResource("4_prop")
-kind = 7
+kind = 12
 accent = Color(0.38431373, 0.20392157, 0.2627451, 1)
 
 [node name="StairLantern" parent="Decor" unique_id=1223817315 instance=ExtResource("8_lantern")]
@@ -194,11 +194,11 @@ script = ExtResource("4_prop")
 kind = 2
 accent = Color(0.38431373, 0.20392157, 0.2627451, 1)
 
-[node name="ServiceGrate" type="Node2D" parent="Decor" unique_id=15044456]
+[node name="ServiceRack" type="Node2D" parent="Decor" unique_id=15044456]
 material = SubResource("ShaderMaterial_qi2ac")
 position = Vector2(1708, 540)
 script = ExtResource("4_prop")
-kind = 7
+kind = 13
 accent = Color(0.38431373, 0.20392157, 0.2627451, 1)
 
 [node name="WellLowerLantern" parent="Decor" unique_id=2061770190 instance=ExtResource("8_lantern")]
@@ -217,11 +217,11 @@ position = Vector2(2154, 352)
 [node name="FinalStairLantern" parent="Decor" unique_id=863084327 instance=ExtResource("8_lantern")]
 position = Vector2(2364, 306)
 
-[node name="ExitGrate" type="Node2D" parent="Decor" unique_id=856967916]
+[node name="GuardRack" type="Node2D" parent="Decor" unique_id=856967916]
 material = SubResource("ShaderMaterial_f0k1w")
 position = Vector2(2449, 336)
 script = ExtResource("4_prop")
-kind = 7
+kind = 13
 accent = Color(0.38431373, 0.20392157, 0.2627451, 1)
 
 [node name="LedgeRubble" type="Node2D" parent="Decor" unique_id=632054423]

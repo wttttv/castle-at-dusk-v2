@@ -43,6 +43,12 @@ func _draw() -> void:
 		var top := roundf(-rise * (i + 0.5) / steps)
 		var bounds := Rect2(x, top, right - x, bottom - top)
 		_stone(bounds, course)
+	# In the cellars and shafts there is no walkable route below these piers.
+	# Keep the vertical stone behind the lip and leave every actual gap open.
+	if level and level.get("chapter") in [1, 2, 7, 11] and size.x >= 60:
+		var depth: float = level.world_size.y - position.y - bottom
+		if depth > 4:
+			_bearings(bottom, depth)
 	# Narrow balconies need a visible bearing even when the approach is a gap.
 	if bottom <= 52 and size.x >= 78 and steps == 1:
 		var fixtures := maxi(1, roundi(size.x / 174.0))
@@ -88,6 +94,30 @@ func _draw() -> void:
 			var x := roundf(28 + (size.x - 56) * i / spans)
 			var h := minf(56.0, size.y - 12.0)
 			draw_texture_rect_region(CORBEL, Rect2(x - 20, 12, 40, h), Rect2(0, 0, 40, h))
+
+
+func _bearings(bottom: float, depth: float) -> void:
+	var spans := maxi(1, roundi(size.x / 134))
+	var width := minf(59, roundf(size.x / spans * 0.43))
+	for i in spans:
+		var x := roundf((i + 0.5) * size.x / spans - width * 0.5)
+		draw_rect(Rect2(x - 2, bottom, width + 4, depth), Color("0d0e20"))
+		draw_texture_rect(ASHLAR, Rect2(x, bottom, width, depth), true, Color("767589"))
+		draw_rect(Rect2(x + 2, bottom, 1, depth), Color("37314b"))
+		draw_rect(Rect2(x + width - 7, bottom, 7, depth), Color("0c0b1caa"))
+		for j in 3:
+			var lip := 14 - 5 * j
+			var y := bottom + 7 * j
+			draw_rect(Rect2(x - lip, y, width + lip * 2, 8), Color("100f24"))
+			draw_rect(Rect2(x - lip + 1, y + 1, width + lip * 2 - 2, 4), Color("2c293f"))
+			draw_rect(Rect2(x - lip + 1, y + 1, width + lip * 2 - 2, 1), Color("4a4052"))
+		var shade := Color(0.02, 0.02, 0.07, 0.82)
+		var clear := Color(shade, 0.0)
+		var end := bottom + minf(146, depth)
+		draw_polygon(PackedVector2Array([Vector2(x - 2, bottom), Vector2(x + width + 2, bottom),
+			Vector2(x + width + 2, end), Vector2(x - 2, end)]), PackedColorArray([clear, clear, shade, shade]))
+		if bottom + depth > end:
+			draw_rect(Rect2(x - 2, end, width + 4, bottom + depth - end), shade)
 
 
 func _stone(rect: Rect2, course: int) -> void:

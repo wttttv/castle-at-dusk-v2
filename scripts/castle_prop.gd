@@ -4,6 +4,7 @@ extends Node2D
 const RELIEFS := preload("res://assets/game/dusk/reliefs.png")
 const TILES := preload("res://assets/game/castle/old_castle_tiles.png")
 const WALL_LANTERN := preload("res://scenes/props/wall_lantern.tscn")
+const CELL := preload("res://assets/game/dusk/cell.png")
 const GATES := preload("res://assets/game/dusk/gates.png")
 const HALO := preload("res://assets/game/dusk/halo.png")
 const DOOR := 2
@@ -22,7 +23,7 @@ const EMBROIDERY := [
 	"........+........",
 ]
 
-@export_enum("Фонарь", "Колонна", "Дверь", "Горгулья", "Люстра", "Знамя", "Трон", "Решётка", "Обломки", "Опора башни:10", "Надвратная башня:11") var kind: int
+@export_enum("Фонарь", "Колонна", "Дверь", "Горгулья", "Люстра", "Знамя", "Трон", "Решётка", "Обломки", "Опора башни:10", "Надвратная башня:11", "Кандалы:12", "Стойка:13", "Наковальня:14") var kind: int
 @export var accent := Color("#623039")
 
 
@@ -94,6 +95,8 @@ func _draw() -> void:
 			draw_texture_rect_region(RELIEFS, Rect2(-64, -144, 128, 144), Rect2(128, 0, 128, 144))
 		10: _buttress()
 		11: _gatehouse()
+		12, 13, 14:
+			draw_texture_rect_region(CELL, Rect2(-48, -104, 96, 104), Rect2((kind - 12) * 96, 0, 96, 104))
 
 
 func _set_decor_light(night: float) -> void:

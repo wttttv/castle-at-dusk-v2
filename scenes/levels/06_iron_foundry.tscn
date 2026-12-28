@@ -58,10 +58,10 @@ kind = 0
 [node name="Lantern471" parent="Decor" instance=ExtResource("lantern")]
 position = Vector2(471, 290)
 
-[node name="Grate569" type="Node2D" parent="Decor"]
+[node name="AnvilWest" type="Node2D" parent="Decor"]
 position = Vector2(569, 360)
 script = ExtResource("castle_prop")
-kind = 7
+kind = 14
 
 [node name="Lantern932" parent="Decor" instance=ExtResource("lantern")]
 position = Vector2(932, 402)
@@ -137,10 +137,10 @@ kind = 0
 [node name="Lantern4550" parent="Decor" instance=ExtResource("lantern")]
 position = Vector2(4550, 434)
 
-[node name="Grate4630" type="Node2D" parent="Decor"]
+[node name="AnvilEast" type="Node2D" parent="Decor"]
 position = Vector2(4630, 504)
 script = ExtResource("castle_prop")
-kind = 7
+kind = 14
 
 [node name="Lantern4906" parent="Decor" instance=ExtResource("lantern")]
 position = Vector2(4906, 332)

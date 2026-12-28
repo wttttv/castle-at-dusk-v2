@@ -12,6 +12,7 @@ func _initialize() -> void:
 
 func _run() -> void:
 	var book := root.get_node("CastleSave")
+	var props := load("res://scripts/castle_prop.gd")
 	for chapter in book.ROUTE:
 		change_scene_to_file(book.level_path(chapter))
 		await scene_changed
@@ -48,6 +49,9 @@ func _run() -> void:
 				if light.has_node("Light") and not _check(not rect.intersects(Rect2(light.position - Vector2(13, 20), Vector2(26, 40))), "Lamp in glass"):
 					return
 		for light in room.get_node("Decor").get_children():
+			if not room.has_windows and not room.open_air and light.get_script() == props:
+				if not _check(light.kind != 7, "Window-shaped grate in closed room"):
+					return
 			if light.get_script() == preload("res://scripts/wing_ornament.gd") and light.kind == light.Kind.SLUICE:
 				if not _check(_drain(room, light.position), "Displaced spillway " + str(light.name)):
 					return
