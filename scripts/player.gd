@@ -1,5 +1,6 @@
 extends CharacterBody2D
 
+const ReturnFlight := preload("res://scripts/bat_return.gd")
 const Flash := preload("res://scripts/combat_flash.gd")
 const Sound := preload("res://scripts/castle_audio.gd")
 const HitReaction := preload("res://scripts/hit_reaction.gd")
@@ -42,7 +43,8 @@ const GUARD_GRACE := 0.42
 const PARRY_WINDOW := 0.135
 const FALL_DAMAGE := 15
 const FALL_INVULNERABILITY := 0.5
-const FALL_REAPPEAR_DURATION := 0.18
+const FALL_REAPPEAR_DURATION := 0.78
+const REDUCED_RETURN := 0.24
 const PLAYER_LAYER := 2
 const ENEMY_LAYER := 3
 const DASH_FRAMES := [56, 57, 58, 59, 60, 61, 62, 63]
@@ -126,6 +128,8 @@ var _hit_reaction := HitReaction.new()
 var _defeat_time := 0.0
 var _fall_invulnerability := 0.0
 var _fall_reappear := 0.0
+var _return_duration := FALL_REAPPEAR_DURATION
+var _return_origin := Vector2.ZERO
 var _landing := 0.0
 var _motion := true
 var crouching := false
@@ -141,7 +145,6 @@ var crouching := false
 @onready var _feed_sound: AudioStreamPlayer2D = $FeedSound
 @onready var _audio := get_node("/root/CastleAudio") as Sound
 @onready var _sprite_anchor := sprite.position
-@onready var _sprite_scale := sprite.scale
 @onready var _last_safe_ground := global_position
 @onready var _reappear_particles: CPUParticles2D = $ReappearParticles
 
@@ -186,7 +189,9 @@ func _physics_process(delta: float) -> void:
 		_on_ground = is_on_floor()
 		queue_redraw()
 	_fall_invulnerability = maxf(0.0, _fall_invulnerability - delta)
-	_fall_reappear = maxf(0.0, _fall_reappear - delta)
+	if _fall_reappear > 0:
+		_advance_return(delta)
+		return
 	if _dash_time < 0.0:
 		_restore_dash_collision()
 	if health == 0:
@@ -194,11 +199,6 @@ func _physics_process(delta: float) -> void:
 		return
 	feed_cooldown_remaining = maxf(0.0, feed_cooldown_remaining - delta)
 	dash_cooldown_remaining = maxf(0.0, dash_cooldown_remaining - delta)
-	if _fall_reappear > 0.0:
-		velocity = Vector2(0.0, GRAVITY * delta)
-		move_and_slide()
-		_show_frame(BRACE_FRAME, delta)
-		return
 	_remember_safe_ground()
 	# Keep a late tap through the last few frames of a bite or a dash.
 	_jump_buffer = JUMP_GRACE if Input.is_action_just_pressed(&"jump") else maxf(0.0, _jump_buffer - delta)
@@ -459,7 +459,7 @@ func _remember_safe_ground() -> void:
 
 
 func recover_from_fall() -> void:
-	if health == 0:
+	if health == 0 or _fall_reappear > 0:
 		return
 	_end_feed()
 	_end_dash()
@@ -472,19 +472,47 @@ func recover_from_fall() -> void:
 	_step_distance = 0.0
 	velocity = Vector2.ZERO
 	_vault_time = 0.0
+	_guard_time = 0.0
+	_feeding_buffer = 0.0
+	var camera := $Camera2D as Camera2D
+	var screen := camera.get_screen_center_position()
+	var bottom := screen.y + get_viewport_rect().size.y * 0.5 / camera.zoom.y
+	var start := Vector2(global_position.x, minf(global_position.y, bottom + 12))
+	# Restore the collision body directly onto stone. Only the flock travels
+	# through the world, so no exits or intermediate platforms can catch it.
 	global_position = _last_safe_ground - Vector2(0, 2)
-	$Camera2D.snap_to_hero()
+	_return_origin = start - global_position
+	_return_origin.y = maxf(86, _return_origin.y)
+	_return_duration = FALL_REAPPEAR_DURATION if _motion else REDUCED_RETURN
+	_fall_reappear = _return_duration
+	camera.begin_return(screen)
 	# Falling always costs HP, even if the previous return's protection has not expired.
 	_fall_invulnerability = 0.0
 	take_damage(FALL_DAMAGE)
-	if health == 0:
-		return
-	_fall_invulnerability = FALL_INVULNERABILITY
-	_fall_reappear = FALL_REAPPEAR_DURATION
+	_fall_invulnerability = _return_duration + FALL_INVULNERABILITY
 	_phase_through_enemies()
-	if _motion:
-		_reappear_particles.restart()
+	_audio.play_at(global_position, Sound.FLOCK, -13.0, 0.93)
 	_show_frame(BRACE_FRAME, 0.0)
+	queue_redraw()
+
+
+func return_progress() -> float:
+	return 1.0 - _fall_reappear / _return_duration
+
+
+func _advance_return(delta: float) -> void:
+	var before := return_progress()
+	_fall_reappear = maxf(0, _fall_reappear - delta)
+	velocity = Vector2(0, GRAVITY * delta)
+	move_and_slide()
+	var t := return_progress()
+	if t >= 0.71 and before < 0.71:
+		if _motion:
+			_reappear_particles.restart()
+		_audio.play_at(global_position, Sound.APPEAR, -14.0, 1.25)
+	var step := floori(smoothstep(0.7, 1.0, t) * 3)
+	_show_frame(LAND_FRAME + step, delta)
+	queue_redraw()
 
 
 func stop_at_exit(throne_x: float) -> void:
@@ -707,6 +735,10 @@ func _end_feed() -> void:
 
 
 func _draw() -> void:
+	if _fall_reappear > 0:
+		if _motion:
+			ReturnFlight.paint(self, _return_origin, return_progress())
+		return
 	if _on_ground and health > 0:
 		Flash.shadow(self, 15)
 	if not _motion:
@@ -810,8 +842,12 @@ func _show_frame(frame: int, delta: float) -> void:
 	sprite.flip_h = _facing < 0
 	sprite.frame = frame
 	_hit_reaction.draw_pose(sprite, Vector2(_facing * _sprite_anchor.x, _sprite_anchor.y), delta)
-	var forming := _fall_reappear / FALL_REAPPEAR_DURATION if _motion else 0.0
-	sprite.scale = _sprite_scale * Vector2(1.0 - forming * 0.3, 1.0 + forming * 0.15)
+	if _fall_reappear > 0.0:
+		var t := return_progress()
+		sprite.self_modulate = Color("ef355f").lerp(Color.WHITE, smoothstep(0.68, 0.99, t))
+		sprite.self_modulate.a = smoothstep(0.59 if _motion else 0.0, 0.9, t)
+		return
+	sprite.self_modulate = Color.WHITE if _fall_invulnerability > 0 else sprite.self_modulate
 	var grace := maxf(_fall_invulnerability, _hit_grace)
 	var fade := 0.65 + 0.35 * absf(cos(grace * TAU * 4.0)) if _motion else 0.84
 	sprite.self_modulate.a = fade if grace > 0 else 1.0

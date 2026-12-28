@@ -9,6 +9,7 @@ var _level: Node2D
 var _floor_y := 0.0
 var _lead := 0.0
 var _last := Vector2.ZERO
+var _return_from := Vector2.ZERO
 @onready var _hero := get_parent() as CharacterBody2D
 
 
@@ -30,8 +31,28 @@ func snap_to_hero() -> void:
 	force_update_scroll()
 
 
+func begin_return(screen: Vector2) -> void:
+	_return_from = screen
+	_last = _hero.position
+	_floor_y = _hero.position.y
+	_lead = 0.0
+	_follow_return()
+
+
+func _follow_return() -> void:
+	var t: float = _hero.return_progress()
+	var progress := smoothstep(0, 0.78, t) if _hero._motion else 1.0
+	var target := _hero.position + Vector2.UP * REST
+	position = _return_from.lerp(target, progress) - _hero.position
+	reset_smoothing()
+	force_update_scroll()
+
+
 func _physics_process(delta: float) -> void:
 	if not is_instance_valid(_level) or _level.finished:
+		return
+	if _hero._fall_reappear > 0:
+		_follow_return()
 		return
 	var here := _hero.position
 	if here.distance_squared_to(_last) > 160 * 160:

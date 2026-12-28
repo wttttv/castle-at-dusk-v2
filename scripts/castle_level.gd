@@ -145,7 +145,7 @@ func _physics_process(delta: float) -> void:
 		return
 	elapsed += delta
 	CastleClock.sync(elapsed)
-	if player.position.y > world_size.y + 132.0:
+	if player.position.y > world_size.y + 70.0:
 		player.recover_from_fall()
 	if not _beacon or player.health <= 0:
 		return

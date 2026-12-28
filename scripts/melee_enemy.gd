@@ -692,7 +692,7 @@ func _strike() -> void:
 
 
 func _player_available() -> bool:
-	return is_instance_valid(_player) and _player.health > 0 and _player.is_physics_processing()
+	return is_instance_valid(_player) and _player.health > 0 and _player._fall_reappear <= 0 and _player.is_physics_processing()
 
 
 func _can_detect_player() -> bool:
