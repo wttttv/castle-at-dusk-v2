@@ -79,8 +79,12 @@ func _draw() -> void:
 		4:
 			draw_texture_rect(HALO, Rect2(-93, -20, 186, 128), false, Color("ff9f4d57"))
 			draw_texture_rect_region(RELIEFS, Rect2(-64, -48, 128, 144), Rect2(256, 0, 128, 144))
-			draw_texture_rect(preload("res://assets/game/dusk/chain.png"), Rect2(-16, -350, 32, 305), true)
+			draw_texture_rect(preload("res://assets/game/dusk/chain.png"), Rect2(-16, -maxf(position.y, 52), 32, maxf(position.y, 52) - 46), true)
 		BANNER:
+			for x in [-24, 24]:
+				draw_rect(Rect2(x - 5, -9, 10, 16), Color("14122b"))
+				draw_rect(Rect2(x - 4, -8, 8, 13), Color("4a4052"))
+				draw_rect(Rect2(x - 2, -6, 4, 3), Color("ce8b59"))
 			_banner()
 		THRONE:
 			_throne()

@@ -135,7 +135,7 @@ script = ExtResource("4_prop")
 kind = 5
 
 [node name="FirstChandelier" type="Node2D" parent="Decor"]
-position = Vector2(1068, 111)
+position = Vector2(1054, 111)
 script = ExtResource("4_prop")
 kind = 4
 
@@ -186,7 +186,7 @@ script = ExtResource("4_prop")
 kind = 1
 
 [node name="HallEntryLantern" parent="Decor" instance=ExtResource("8_lantern")]
-position = Vector2(865, 464)
+position = Vector2(865, 480)
 
 [node name="AisleLantern" parent="Decor" instance=ExtResource("8_lantern")]
 position = Vector2(1301, 453)
@@ -216,9 +216,6 @@ kind = 1
 position = Vector2(1551, 524)
 script = ExtResource("4_prop")
 kind = 1
-
-[node name="ThroneEastLantern" parent="Decor" instance=ExtResource("8_lantern")]
-position = Vector2(2472, 328)
 
 [node name="Terrain" type="Node2D" parent="."]
 z_index = 1

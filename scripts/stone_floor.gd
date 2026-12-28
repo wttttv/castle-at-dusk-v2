@@ -43,7 +43,40 @@ func _draw() -> void:
 		var top := roundf(-rise * (i + 0.5) / steps)
 		var bounds := Rect2(x, top, right - x, bottom - top)
 		_stone(bounds, course)
-	if bottom >= 44 and size.x >= 90 and steps == 1:
+	# Narrow balconies need a visible bearing even when the approach is a gap.
+	if bottom <= 52 and size.x >= 78 and steps == 1:
+		var fixtures := maxi(1, roundi(size.x / 174.0))
+		for i in fixtures + 1:
+			var x := roundf(18 + (size.x - 36) * i / fixtures)
+			var inset := minf(6, bottom * 0.3)
+			var anchor := Vector2(x, bottom - inset)
+			draw_texture_rect(CORBEL, Rect2(anchor - Vector2(12, 0), Vector2(24, 28)), false, Color("8c849e"))
+			if outside and bottom <= 24:
+				var depth := 44.0
+				if level.get("world_size") != null:
+					depth = maxf(depth, level.world_size.y - position.y - bottom)
+				for slab in get_parent().get_children():
+					if slab == self or slab.position.y <= position.y + bottom:
+						continue
+					if position.x + x >= slab.position.x and position.x + x <= slab.position.x + slab.size.x:
+						depth = minf(depth, slab.position.y - position.y - bottom + 2)
+				var post := Rect2(x - 6, bottom, 12, depth)
+				draw_rect(post, Color("131124"))
+				draw_rect(Rect2(x - 4, bottom, 3, depth), Color("34314b"))
+				draw_rect(Rect2(x + 2, bottom, 1, depth), Color("4a3651"))
+				draw_rect(Rect2(x - 8, bottom, 16, 5), Color("624556"))
+			elif gothic:
+				var metal := Color("51405c")
+				var hook := Vector2(x, -66)
+				draw_line(hook, Vector2(x, 0), Color("171427"), 4)
+				draw_dashed_line(hook, Vector2(x, 0), metal, 2, 4)
+				var brace := Vector2(x + (19 if i == 0 else -19), -4)
+				draw_line(hook, brace, Color("171427"), 3)
+				draw_line(hook, brace, metal, 1)
+				draw_circle(hook, 5, Color("171327"))
+				draw_circle(hook, 3, Color("84604b"))
+				draw_rect(Rect2(hook - Vector2(1, 1), Vector2(2, 2)), Color("dfa970"))
+	elif bottom >= 44 and size.x >= 90 and steps == 1:
 		var spans := maxi(1, roundi((size.x - 56) / 154))
 		for i in spans + 1:
 			var x := roundf(28 + (size.x - 56) * i / spans)

@@ -5,7 +5,7 @@ const BOWER := preload("res://assets/game/dusk/bower.png")
 const ARCADE := preload("res://assets/game/dusk/arcade.png")
 const ROSES := preload("res://assets/game/dusk/roses.png")
 const HALO := preload("res://assets/game/dusk/halo.png")
-const GLASS := preload("res://assets/game/dusk/triforium.png")
+const DIAL_WALL := preload("res://assets/game/dusk/triforium.png")
 const WHEEL := preload("res://assets/game/dusk/astrolabe.png")
 const COG := preload("res://assets/game/dusk/cogs.png")
 const CHAIN := preload("res://assets/game/dusk/chain.png")
@@ -102,7 +102,7 @@ func _observatory() -> void:
 	draw_rect(_view.grow(4), Color("14152d"))
 	for i in 5:
 		var x := start.x - fposmod(roundf(_scroll.x * 0.58), 256) + i * 256
-		draw_texture_rect(GLASS, Rect2(x, start.y - 39, 256, maxf(528, _view.size.y + 43)), false, Color("948dc068"))
+		draw_texture_rect(DIAL_WALL, Rect2(x, start.y - 39, 256, maxf(528, _view.size.y + 43)), false, Color("948dc068"))
 	for i in 65:
 		var xy := Vector2(fposmod(i * i * 113 - _scroll.x * 0.53, 777),
 			fposmod(i * 347 - _scroll.y * 0.38, _view.size.y + 5))
@@ -112,9 +112,9 @@ func _observatory() -> void:
 		if i % 7 == 0:
 			draw_rect(Rect2(pos - Vector2(0, 3), Vector2(1, 8)), tint)
 			draw_rect(Rect2(pos - Vector2(2, 0), Vector2(6, 1)), tint)
-	for i in 3:
-		var x := start.x - fposmod(roundf(_scroll.x * 0.78 + 58), 650) + i * 650 + 270
-		var center := Vector2(x, start.y + 174 + roundf(62 * sin((x - start.x + _scroll.x + _scroll.y) * 0.011)))
+	for i in 4:
+		var x := start.x - fposmod(roundf(_scroll.x * 0.78 + 58), 650) + (i - 1) * 650 + 270
+		var center := Vector2(x, start.y + 203 - roundf(_scroll.y * 0.038))
 		draw_texture_rect(HALO, Rect2(center - Vector2.ONE * 273, Vector2.ONE * 546), false, Color("ba6ef831"))
 		draw_texture_rect(WHEEL, Rect2(center - Vector2.ONE * 149, Vector2.ONE * 298), false, Color("bbaaff7d"))
 		for j in 2:
@@ -175,7 +175,7 @@ func _battlement(at: Vector2, width: int) -> void:
 	draw_rect(Rect2(at + Vector2(0, -22), Vector2(width, 22)), Color("191932"))
 	for i in range(0, width - 18, 39):
 		var pos := at + Vector2(i, -37)
-		draw_rect(Rect2(pos, Vector2(18, 16)), Color("191932"))
+		draw_rect(Rect2(pos, Vector2(18, 17)), Color("191932"))
 		draw_rect(Rect2(pos, Vector2(18, 2)), Color("414269"))
 		draw_rect(Rect2(pos, Vector2(3, 16)), Color("303052"))
 	draw_rect(Rect2(at + Vector2(0, -22), Vector2(width, 2)), Color("3c3657"))
@@ -188,7 +188,7 @@ func _updraft(origin: Vector2) -> void:
 		var pos := origin + Vector2(43 * cos(i + t * 7) + t * 35, -181 * t - 7).round()
 		var shade := Color(ICE, sin(t * PI) * 0.89)
 		draw_line(pos, pos + Vector2(-4, 28), Color(shade, shade.a * 0.57), 1)
-		draw_texture_rect_region(FEATHERS, Rect2(pos - Vector2(9, 8), Vector2(18, 16)),
+		draw_texture_rect_region(FEATHERS, Rect2(pos - Vector2(9, 8), Vector2(18, 17)),
 			Rect2((floori(t * 11) % 6) * 32, 0, 32, 28), shade)
 	draw_rect(Rect2(origin - Vector2(60, 2), Vector2(106, 3)), ICE)
 	_chevrons(origin + Vector2(20, -35), Vector2.UP, ICE)
@@ -211,6 +211,10 @@ func _draw_dangers() -> void:
 		if _realm in [3, 13]:
 			var pivot := root + Vector2.UP * 180
 			var blade: Vector2 = _wing.pendulum(i)
+			_front.draw_rect(Rect2(pivot - Vector2(14, 9), Vector2(28, 17)), INK)
+			_front.draw_rect(Rect2(pivot - Vector2(12, 7), Vector2(24, 13)), Color("4a3e57"))
+			for dx in [-10, 9]:
+				_front.draw_rect(Rect2(pivot + Vector2(dx, -3), Vector2(2, 6)), Color("ca9258"))
 			_front.draw_line(pivot, blade, INK, 5)
 			_front.draw_dashed_line(pivot, blade, Color("b79171"), 3, 4)
 			_front.draw_circle(pivot, 7, INK)

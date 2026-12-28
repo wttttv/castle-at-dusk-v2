@@ -11,6 +11,8 @@ var _wind := 0.0
 
 func _ready() -> void:
 	_sky.set_shader_parameter("world_origin", position)
+	_sky.set_shader_parameter("world_size", size)
+	process_priority = 80
 	_sky.set_shader_parameter("bastion", preload("res://assets/game/dusk/spires.png"))
 	_sky.set_shader_parameter("storm", get_parent().chapter == 10)
 	CastleSave.settings_changed.connect(_motion)
@@ -27,7 +29,7 @@ func _process(delta: float) -> void:
 	if CastleSave.settings.motion:
 		_wind = fposmod(_wind + delta * 5.0, 1080.0)
 	_sky.set_shader_parameter("wind", _wind)
-	_sky.set_shader_parameter("camera_offset", CastleScreen.view().position)
+	_sky.set_shader_parameter("camera_offset", CastleScreen.view().position.round())
 
 
 func _update_light(night: float) -> void:

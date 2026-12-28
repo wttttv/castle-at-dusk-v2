@@ -190,7 +190,7 @@ kind = 7
 accent = Color(0.38431373, 0.20392157, 0.2627451, 1)
 
 [node name="StairLantern" parent="Decor" unique_id=1223817315 instance=ExtResource("8_lantern")]
-position = Vector2(1513, 516)
+position = Vector2(1513, 500)
 
 [node name="GuardDoor" type="Node2D" parent="Decor" unique_id=1941248601]
 material = SubResource("ShaderMaterial_4o8rr")

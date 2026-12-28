@@ -41,7 +41,7 @@ z_index = -2
 [node name="Window1" type="Node2D" parent="Windows"]
 position = Vector2(230, 420)
 script = ExtResource("window")
-opening = Vector2(138, 210)
+opening = Vector2(126, 210)
 view_kind = 3
 view_shift = 0.308
 light_offset = Vector2(0, 40)
@@ -51,7 +51,7 @@ bars = false
 [node name="Window2" type="Node2D" parent="Windows"]
 position = Vector2(366, 420)
 script = ExtResource("window")
-opening = Vector2(138, 210)
+opening = Vector2(126, 210)
 view_kind = 3
 view_shift = 0.240
 light_offset = Vector2(0, 40)
@@ -61,7 +61,7 @@ bars = false
 [node name="Window3" type="Node2D" parent="Windows"]
 position = Vector2(596, 420)
 script = ExtResource("window")
-opening = Vector2(138, 210)
+opening = Vector2(126, 210)
 view_kind = 3
 view_shift = 0.548
 light_offset = Vector2(0, 40)
@@ -71,7 +71,7 @@ bars = false
 [node name="Window4" type="Node2D" parent="Windows"]
 position = Vector2(936, 488)
 script = ExtResource("window")
-opening = Vector2(138, 210)
+opening = Vector2(126, 210)
 view_kind = 3
 view_shift = 0.072
 light_offset = Vector2(0, 40)
@@ -81,7 +81,7 @@ bars = false
 [node name="Window5" type="Node2D" parent="Windows"]
 position = Vector2(1170, 380)
 script = ExtResource("window")
-opening = Vector2(138, 210)
+opening = Vector2(126, 210)
 view_kind = 3
 view_shift = 0.396
 light_offset = Vector2(0, 40)
@@ -91,7 +91,7 @@ bars = false
 [node name="Window6" type="Node2D" parent="Windows"]
 position = Vector2(1490, 334)
 script = ExtResource("window")
-opening = Vector2(138, 210)
+opening = Vector2(126, 210)
 view_kind = 3
 view_shift = 0.452
 light_offset = Vector2(0, 40)
@@ -102,7 +102,7 @@ show_moon = true
 [node name="Window7" type="Node2D" parent="Windows"]
 position = Vector2(1734, 320)
 script = ExtResource("window")
-opening = Vector2(138, 210)
+opening = Vector2(126, 210)
 view_kind = 3
 view_shift = 0.204
 light_offset = Vector2(0, 40)
@@ -112,7 +112,7 @@ bars = false
 [node name="Window8" type="Node2D" parent="Windows"]
 position = Vector2(2028, 334)
 script = ExtResource("window")
-opening = Vector2(138, 210)
+opening = Vector2(126, 210)
 view_kind = 3
 view_shift = 0.156
 light_offset = Vector2(0, 40)
@@ -122,7 +122,7 @@ bars = false
 [node name="Window9" type="Node2D" parent="Windows"]
 position = Vector2(2416, 458)
 script = ExtResource("window")
-opening = Vector2(138, 210)
+opening = Vector2(126, 210)
 view_kind = 3
 view_shift = 0.484
 light_offset = Vector2(0, 40)
@@ -132,7 +132,7 @@ bars = false
 [node name="Window10" type="Node2D" parent="Windows"]
 position = Vector2(2656, 488)
 script = ExtResource("window")
-opening = Vector2(138, 210)
+opening = Vector2(126, 210)
 view_kind = 3
 view_shift = 0.220
 light_offset = Vector2(0, 40)
@@ -142,7 +142,7 @@ bars = false
 [node name="Window11" type="Node2D" parent="Windows"]
 position = Vector2(2840, 488)
 script = ExtResource("window")
-opening = Vector2(138, 210)
+opening = Vector2(126, 210)
 view_kind = 3
 view_shift = 0.344
 light_offset = Vector2(0, 40)
@@ -153,7 +153,7 @@ show_moon = true
 [node name="Window12" type="Node2D" parent="Windows"]
 position = Vector2(3020, 488)
 script = ExtResource("window")
-opening = Vector2(138, 210)
+opening = Vector2(126, 210)
 view_kind = 3
 view_shift = 0.452
 light_offset = Vector2(0, 40)
@@ -163,7 +163,7 @@ bars = false
 [node name="Window13" type="Node2D" parent="Windows"]
 position = Vector2(3670, 422)
 script = ExtResource("window")
-opening = Vector2(138, 210)
+opening = Vector2(126, 210)
 view_kind = 3
 view_shift = 0.604
 light_offset = Vector2(0, 40)
@@ -173,7 +173,7 @@ bars = false
 [node name="Window14" type="Node2D" parent="Windows"]
 position = Vector2(3986, 340)
 script = ExtResource("window")
-opening = Vector2(138, 210)
+opening = Vector2(126, 210)
 view_kind = 3
 view_shift = 0.032
 light_offset = Vector2(0, 40)
@@ -183,7 +183,7 @@ bars = false
 [node name="Window15" type="Node2D" parent="Windows"]
 position = Vector2(4206, 340)
 script = ExtResource("window")
-opening = Vector2(138, 210)
+opening = Vector2(126, 210)
 view_kind = 3
 view_shift = 0.300
 light_offset = Vector2(0, 40)
@@ -193,7 +193,7 @@ bars = false
 [node name="Window16" type="Node2D" parent="Windows"]
 position = Vector2(4516, 340)
 script = ExtResource("window")
-opening = Vector2(138, 210)
+opening = Vector2(126, 210)
 view_kind = 3
 view_shift = 0.316
 light_offset = Vector2(0, 40)
@@ -203,7 +203,7 @@ bars = false
 [node name="Window17" type="Node2D" parent="Windows"]
 position = Vector2(4702, 340)
 script = ExtResource("window")
-opening = Vector2(138, 210)
+opening = Vector2(126, 210)
 view_kind = 3
 view_shift = 0.448
 light_offset = Vector2(0, 40)
@@ -213,7 +213,7 @@ bars = false
 [node name="Window18" type="Node2D" parent="Windows"]
 position = Vector2(5070, 394)
 script = ExtResource("window")
-opening = Vector2(138, 210)
+opening = Vector2(126, 210)
 view_kind = 3
 view_shift = 0.084
 light_offset = Vector2(0, 40)
@@ -223,7 +223,7 @@ bars = false
 [node name="Window19" type="Node2D" parent="Windows"]
 position = Vector2(5354, 358)
 script = ExtResource("window")
-opening = Vector2(138, 210)
+opening = Vector2(126, 210)
 view_kind = 3
 view_shift = 0.608
 light_offset = Vector2(0, 40)
@@ -233,7 +233,7 @@ bars = false
 [node name="Window20" type="Node2D" parent="Windows"]
 position = Vector2(5520, 358)
 script = ExtResource("window")
-opening = Vector2(138, 210)
+opening = Vector2(126, 210)
 view_kind = 3
 view_shift = 0.048
 light_offset = Vector2(0, 40)
@@ -254,14 +254,6 @@ position = Vector2(5698, 398)
 script = ExtResource("castle_prop")
 kind = 2
 
-[node name="Lantern138" parent="Decor" instance=ExtResource("lantern")]
-position = Vector2(138, 390)
-
-[node name="Chandelier282" type="Node2D" parent="Decor"]
-position = Vector2(282, 240)
-script = ExtResource("castle_prop")
-kind = 4
-
 [node name="Banner468" type="Node2D" parent="Decor"]
 position = Vector2(468, 258)
 script = ExtResource("castle_prop")
@@ -269,10 +261,10 @@ kind = 5
 accent = Color(0.259, 0.216, 0.408, 1)
 
 [node name="Lantern562" parent="Decor" instance=ExtResource("lantern")]
-position = Vector2(562, 390)
+position = Vector2(504, 406)
 
 [node name="Chandelier650" type="Node2D" parent="Decor"]
-position = Vector2(650, 240)
+position = Vector2(704, 176)
 script = ExtResource("castle_prop")
 kind = 4
 
@@ -283,7 +275,7 @@ position = Vector2(808, 428)
 position = Vector2(1030, 392)
 
 [node name="Banner1288" type="Node2D" parent="Decor"]
-position = Vector2(1288, 326)
+position = Vector2(1272, 294)
 script = ExtResource("castle_prop")
 kind = 5
 accent = Color(0.259, 0.216, 0.408, 1)
@@ -292,32 +284,24 @@ accent = Color(0.259, 0.216, 0.408, 1)
 position = Vector2(1390, 304)
 
 [node name="Lantern1750" parent="Decor" instance=ExtResource("lantern")]
-position = Vector2(1750, 290)
+position = Vector2(1826, 290)
 
 [node name="Lantern2102" parent="Decor" instance=ExtResource("lantern")]
-position = Vector2(2102, 304)
+position = Vector2(2120, 304)
 
 [node name="Lantern2416" parent="Decor" instance=ExtResource("lantern")]
-position = Vector2(2416, 428)
+position = Vector2(2324, 428)
 
 [node name="Lantern2580" parent="Decor" instance=ExtResource("lantern")]
-position = Vector2(2580, 458)
+position = Vector2(2564, 458)
 
 [node name="Chandelier2658" type="Node2D" parent="Decor"]
-position = Vector2(2658, 308)
+position = Vector2(2548, 308)
 script = ExtResource("castle_prop")
 kind = 4
 
 [node name="Lantern2750" parent="Decor" instance=ExtResource("lantern")]
-position = Vector2(2750, 458)
-
-[node name="Lantern2930" parent="Decor" instance=ExtResource("lantern")]
-position = Vector2(2930, 458)
-
-[node name="Chandelier3018" type="Node2D" parent="Decor"]
-position = Vector2(3018, 308)
-script = ExtResource("castle_prop")
-kind = 4
+position = Vector2(2748, 458)
 
 [node name="Lantern3140" parent="Decor" instance=ExtResource("lantern")]
 position = Vector2(3140, 458)
@@ -326,33 +310,28 @@ position = Vector2(3140, 458)
 position = Vector2(3360, 436)
 
 [node name="Lantern3600" parent="Decor" instance=ExtResource("lantern")]
-position = Vector2(3600, 456)
+position = Vector2(3582, 456)
 
 [node name="Lantern3864" parent="Decor" instance=ExtResource("lantern")]
 position = Vector2(3864, 356)
 
 [node name="Lantern4050" parent="Decor" instance=ExtResource("lantern")]
-position = Vector2(4050, 310)
+position = Vector2(4078, 310)
 
 [node name="Lantern4354" parent="Decor" instance=ExtResource("lantern")]
 position = Vector2(4354, 310)
 
 [node name="Lantern4680" parent="Decor" instance=ExtResource("lantern")]
-position = Vector2(4680, 310)
+position = Vector2(4610, 310)
 
 [node name="Lantern5044" parent="Decor" instance=ExtResource("lantern")]
-position = Vector2(5044, 364)
-
-[node name="Chandelier5150" type="Node2D" parent="Decor"]
-position = Vector2(5150, 214)
-script = ExtResource("castle_prop")
-kind = 4
+position = Vector2(4978, 364)
 
 [node name="Lantern5386" parent="Decor" instance=ExtResource("lantern")]
-position = Vector2(5386, 328)
+position = Vector2(5262, 360)
 
 [node name="Chandelier5508" type="Node2D" parent="Decor"]
-position = Vector2(5508, 178)
+position = Vector2(5628, 178)
 script = ExtResource("castle_prop")
 kind = 4
 
@@ -375,7 +354,7 @@ script = ExtResource("wing_ornament")
 kind = 1
 
 [node name="Bell4690" type="Node2D" parent="Decor"]
-position = Vector2(4690, 186)
+position = Vector2(4810, 186)
 script = ExtResource("wing_ornament")
 kind = 1
 

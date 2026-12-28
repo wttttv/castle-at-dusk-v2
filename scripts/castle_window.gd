@@ -24,6 +24,12 @@ const NIGHT_LIGHT := Color("#8baafa")
 
 
 func _ready() -> void:
+	if not get_parent().get_parent().has_windows:
+		hide()
+		set_process(false)
+		return
+	set_process(not Engine.is_editor_hint())
+	process_priority = 80
 	var shader_material := ShaderMaterial.new()
 	shader_material.shader = SHADER
 	shader_material.set_shader_parameter("view_kind", view_kind)
@@ -64,6 +70,14 @@ func _ready() -> void:
 	if not Engine.is_editor_hint():
 		CastleClock.light_changed.connect(set_night)
 		set_night(CastleClock.night)
+
+
+func _process(_delta: float) -> void:
+	var room: Rect2 = get_node("/root/CastleScreen").view()
+	var offset := global_position.x - room.get_center().x
+	if absf(offset) < 550:
+		var shift := offset if get_node("/root/CastleSave").settings.motion else 0.0
+		_sky.material.set_shader_parameter("drift", roundf(shift * 0.10) / 75.0)
 
 
 func set_night(night: float) -> void:

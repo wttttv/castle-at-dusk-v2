@@ -424,7 +424,7 @@ kind = 1
 
 [node name="CentralBanner" type="Node2D" parent="Decor" unique_id=1671658293]
 material = SubResource("ShaderMaterial_eo63r")
-position = Vector2(1018, 202)
+position = Vector2(1026, 202)
 script = ExtResource("4_prop")
 kind = 5
 
@@ -470,13 +470,13 @@ script = ExtResource("4_prop")
 kind = 2
 
 [node name="LowerTowerDoorLantern" parent="Decor" instance=ExtResource("8_lantern")]
-position = Vector2(4406, 481)
+position = Vector2(4398, 481)
 
 [node name="EastBalconyLantern" parent="Decor" unique_id=1268396021 instance=ExtResource("8_lantern")]
 position = Vector2(2027, 324)
 
 [node name="ChoirLantern" parent="Decor" unique_id=1171523669 instance=ExtResource("8_lantern")]
-position = Vector2(2311, 239)
+position = Vector2(2321, 239)
 
 [node name="ChoirBanner" type="Node2D" parent="Decor" unique_id=978542568]
 material = SubResource("ShaderMaterial_cvl6y")
@@ -506,13 +506,13 @@ kind = 1
 position = Vector2(2803, 494)
 
 [node name="TowerDoorLantern" parent="Decor" unique_id=1411654192 instance=ExtResource("8_lantern")]
-position = Vector2(2888, 249)
+position = Vector2(2892, 249)
 
 [node name="WestGalleryLantern" parent="Decor" unique_id=117638965 instance=ExtResource("8_lantern")]
-position = Vector2(1006, 349)
+position = Vector2(1016, 349)
 
 [node name="EastGalleryLantern" parent="Decor" unique_id=841706425 instance=ExtResource("8_lantern")]
-position = Vector2(1533, 342)
+position = Vector2(1537, 342)
 
 [node name="LowerStairRelief" type="Node2D" parent="Decor" unique_id=128524918]
 material = SubResource("ShaderMaterial_or32d")
@@ -522,7 +522,7 @@ kind = 9
 
 [node name="WestGalleryColumn" type="Node2D" parent="Decor" unique_id=155566575]
 material = SubResource("ShaderMaterial_ke8wj")
-position = Vector2(607, 408)
+position = Vector2(607, 412)
 script = ExtResource("4_prop")
 kind = 1
 
@@ -581,7 +581,7 @@ kind = 1
 position = Vector2(4376, 179)
 
 [node name="PendulumLantern3_1" parent="Decor" instance=ExtResource("8_lantern")]
-position = Vector2(4376, 450)
+position = Vector2(4346, 450)
 
 [node name="Terrain" type="Node2D" parent="." unique_id=1862325079]
 z_index = 1

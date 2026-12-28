@@ -35,9 +35,16 @@ func _ready() -> void:
 		if extent.z >= 200 and not _under_balcony(hook.x, hook.y):
 			var light := Lantern.instantiate() as Node2D
 			light.position = hook
-			light.set("suspended", true)
+			if chapter == 13:
+				var top := 0.0
+				for beam: Vector3 in course:
+					if beam.x <= hook.x and beam.x + beam.z >= hook.x and beam.y < hook.y - 44:
+						top = maxf(top, beam.y + 13.0)
+				light.set("support", top - hook.y)
+			else:
+				light.set("support", at.y - hook.y)
 			$Decor.add_child(light)
-		if extent.z > 370 and i > 0 and i + 1 < course.size() and chapter != 12:
+		if extent.z > 370 and i > 0 and i + 1 < course.size() and chapter == 13:
 			_prop(5, at + Vector2(0.75 * extent.z, -223))
 	for extent: Vector3 in Paths.BRANCHES[chapter]:
 		_surface(extent, true)

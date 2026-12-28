@@ -9,7 +9,8 @@ const HALO := preload("res://assets/game/dusk/halo.png")
 @onready var _flame_position := light.position
 @onready var _phase := fposmod(global_position.dot(Vector2(0.043, 0.081)), TAU)
 
-var suspended := false
+# Positive length reaches the paving, negative length reaches the overhead beam.
+@export var support := 0.0
 var _time := 0.0
 var _flicker := 0.0
 
@@ -42,10 +43,37 @@ func _process(delta: float) -> void:
 	queue_redraw()
 
 
-func _draw() -> void:
-	if suspended:
+func _mount() -> void:
+	if support < 0:
 		var chain := preload("res://assets/game/dusk/chain.png")
-		draw_texture_rect(chain, Rect2(-16, -404, 32, 388), true, Color("c3a380"))
+		draw_texture_rect(chain, Rect2(-16, support, 32, -support - 14), true, Color("c3a380"))
+		draw_rect(Rect2(-8, support - 3, 16, 5), Color("171327"))
+		draw_rect(Rect2(-6, support, 12, 1), Color("d09560"))
+	elif support > 0:
+		draw_rect(Rect2(-4, 8, 8, support - 6), Color("100f23"))
+		draw_rect(Rect2(-2, 13, 2, support - 13), Color("70515a"))
+		for y in [16.0, support - 22, support - 12]:
+			draw_rect(Rect2(-6, y, 12, 6), Color("191529"))
+			draw_rect(Rect2(-5, y + 1, 10, 2), Color("ab7254"))
+		draw_rect(Rect2(-11, support - 7, 22, 8), Color("171327"))
+		draw_rect(Rect2(-9, support - 6, 18, 2), Color("745064"))
+	else:
+		# An iron backplate and a triangular wall bracket behind the flame.
+		var side := 1 if int(position.x) % 4 < 2 else -1
+		var base := Vector2(18 * side, 6)
+		draw_rect(Rect2(base - Vector2(6, 20), Vector2(12, 40)), Color("121125"))
+		draw_rect(Rect2(base - Vector2(4, 18), Vector2(8, 36)), Color("48425c"))
+		draw_rect(Rect2(base - Vector2(3, 17), Vector2(2, 34)), Color("766078"))
+		for y in [-14, 14]:
+			draw_rect(Rect2(base + Vector2(-1, y - 1), Vector2(3, 3)), Color("d79760"))
+		for offset in [0, 12]:
+			var anchor := base + Vector2(0, offset)
+			draw_line(anchor, Vector2(0, 6), Color("121121"), 5)
+			draw_line(anchor, Vector2(0, 6), Color("a96e46"), 1)
+
+
+func _draw() -> void:
+	_mount()
 	var frame := posmod(floori((_time + _phase) * 11), 8)
 	var glow := Color(1.0, 0.49, 0.17, 0.54 + 0.08 * _flicker)
 	draw_texture_rect(HALO, Rect2(-79, -79, 158, 158), false, glow)

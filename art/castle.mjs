@@ -160,48 +160,45 @@ function chain(p,x,y,n) {
     p.rect(x,v+5,1,3,stone[4])
   }
 }
+// The deep wall has no glass. Every sunlit opening lives in the level itself.
+// Keep the randomly generated detail independent of the other sprite sheets.
 const ribs=new Pixels(256,528)
-for(let i=0;i<3;i++) {
-  const x=42+i*86
-  lancet(ribs,x,2,43,84,526,'22243e')
-  lancet(ribs,x,6,40,80,522,'11132b')
-  lancet(ribs,x,13,35,77,515,'1e2039')
-  lancet(ribs,x,18,33,73,510,'2d304a')
-  lancet(ribs,x,20,31,71,508,'13162d')
-  for(let j=35;j<404;j++) {
-    const half=round(arch(28,j-35,65))
-    ribs.rect(x-half,j,2*half+1,1,mix('283152','17152e',abs(j-131)/147))
-  }
-  for(const s of [-1,1]) {
-    const a=x+s*13
-    lancet(ribs,a,76,10,22,116,'11142b')
-    lancet(ribs,a,79,8,22,109,'516482')
-    lancet(ribs,a,81,6,21,105,'859abe')
-    for(let j=0;j<8;j++){
-      ribs.rect(a-7,104+j*11,15,2,'384365')
-      ribs.rect(a-7,105+j*11,15,1,'2b3052')
+{
+  const dice=random(704), c=['101026','181831','1e203c','242744','303453','434664','5f607a']
+  for(let row=0; row<33; row++){
+    const y=row*16
+    for(let k=0;k<8;k++){
+      const left=((k*32+(row%2)*16)%256)
+      const tone=mix(c[2],c[3],dice(9)/10)
+      for(const x of [left-256,left]){
+        ribs.rect(x,y,32,16,c[1])
+        ribs.rect(x+1,y+1,31,14,tone)
+        ribs.rect(x+2,y+1,29,1,c[4])
+        ribs.rect(x+2,y+2,1,7,c[3])
+        ribs.rect(x+1,y+13,30,2,c[2])
+      }
+      if(dice(4)===1) ribs.path([[left+7,y+1],[left+12,y+4],[left+10,y+6],[left+14,y+11]],c[1])
+      for(let d=0;d<3;d++) ribs.rect(left+dice(28),y+3+dice(11),dice(4)+1,1,dice(3)===0?c[4]:c[2])
     }
-    ribs.rect(a-1,86,2,101,'333e60')
   }
-  ribs.oval(x,65,10,10,'15152a')
-  star(ribs,x,65,8,'727ea3','b7c8e3')
-  for(let j=0;j<8;j++) {
-    const a=x-32+j*9
-    ribs.rect(a,209,5,25,iron)
-    ribs.rect(a+1,209,1,25,blue)
-    ribs.rect(a-1,211,7,4,iron)
+  for(const x of [39,167]){
+    for(let u=-27;u<28;u++){
+      const d=abs(u)
+      ribs.rect(x+u,0,1,528,mix(c[0],c[2],d/28))
+    }
+    for(const [w,t] of [[15,0],[13,3],[11,4],[9,2],[6,1],[4,3],[3,4]]){
+      ribs.rect(x-w,0,w*2,528,c[t])
+      ribs.rect(x-w,0,1,528,c[min(t+1,5)])
+    }
+    for(let y=25;y<528;y+=132){
+      ribs.rect(x-18,y,36,13,c[0])
+      ribs.rect(x-16,y+1,32,8,c[3])
+      ribs.rect(x-16,y+1,32,1,c[5])
+      ribs.rect(x-11,y+3,22,4,c[2])
+      for(let u of [-12,11]) ribs.rect(x+u,y+4,2,2,c[5])
+      star(ribs,x,y+5,7,c[4],c[6])
+    }
   }
-  for (let j of [205,231]) {
-    ribs.rect(x-44,j,88,7,iron)
-    ribs.rect(x-44,j,88,2,stone[4])
-    ribs.rect(x-44,j+4,88,1,stone[3])
-  }
-  for (let j=0;j<5;j++) {
-    const a=x-24+j*12
-    lancet(ribs,a,250,5,12,242,'121428')
-    lancet(ribs,a,254,3,10,238,'21223e')
-  }
-  column(ribs,x-43,82,442,8)
 }
 ribs.save('triforium')
 const chains=new Pixels(32,320)

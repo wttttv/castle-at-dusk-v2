@@ -48,7 +48,7 @@ script = ExtResource("castle_prop")
 kind = 2
 
 [node name="Lantern135" parent="Decor" instance=ExtResource("lantern")]
-position = Vector2(135, 290)
+position = Vector2(145, 290)
 
 [node name="Kiln309" type="Node2D" parent="Decor"]
 position = Vector2(309, 360)

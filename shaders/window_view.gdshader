@@ -7,6 +7,7 @@ uniform sampler2D wood_art : filter_nearest, repeat_enable;
 uniform float ironwork = 0.75;
 uniform float night : hint_range(0.0, 1.0);
 uniform float opening_ratio = 0.5;
+uniform float drift;
 uniform float view_shift = 0.0;
 uniform int view_kind = 0;
 uniform bool show_moon = false;
@@ -23,7 +24,7 @@ void fragment() {
 	vec3 out_color = mix(sky_top, sky_low, p.y);
 	vec2 pixels = floor(p * vec2(75.0, 130.0)) / vec2(75.0, 130.0);
 
-	vec2 cloud_uv = vec2(p.x * 0.77 + view_shift, p.y * 0.70 + 0.09);
+	vec2 cloud_uv = vec2(p.x * 0.77 + view_shift + drift * 0.85, p.y * 0.70 + 0.09);
 	vec4 cloud = texture(cloud_art, cloud_uv);
 	// Keep the tops of the existing clouds visible while letting the horizon breathe.
 	cloud.a *= 1.0 - smoothstep(0.50, 0.81, cloud_uv.y);
@@ -36,7 +37,7 @@ void fragment() {
 		out_color = mix(out_color, vec3(0.86, 0.89, 0.94), max(disk, halo) * night * (1.0 - cloud.a * 0.54));
 	}
 
-	float world_x = p.x + view_shift * 0.4;
+	float world_x = p.x + view_shift * 0.4 + drift * 0.45;
 	if (view_kind == 0) { // The wall and battlements across the courtyard.
 		float parapet = 0.62 + 0.07 * step(0.53, fract(world_x * 5.0));
 		float brick = step(0.09, fract(p.y * 24.0)) * step(0.08, fract(world_x * 8.0 + floor(p.y * 24.0) * 0.5));
@@ -44,9 +45,9 @@ void fragment() {
 		out_color = mix(out_color, stone, step(parapet, p.y));
 		out_color = mix(out_color, mix(vec3(0.31, 0.43, 0.35), vec3(0.10, 0.15, 0.20), night), step(0.89, p.y));
 	} else if (view_kind == 1) { // Mountain skyline and tree tops above the castle wall.
-		vec4 hill = texture(hill_art, vec2(p.x * 0.79 + view_shift, p.y));
+		vec4 hill = texture(hill_art, vec2(p.x * 0.79 + view_shift + drift * 0.68, p.y));
 		out_color = exterior_layer(out_color, hill, vec3(0.76, 0.88, 1.13), 0.92);
-		vec4 wood = texture(wood_art, vec2(p.x * 0.91 + view_shift, max(0.0, p.y - 0.08)));
+		vec4 wood = texture(wood_art, vec2(p.x * 0.91 + view_shift + drift * 0.39, max(0.0, p.y - 0.08)));
 		out_color = exterior_layer(out_color, wood, vec3(1.41, 1.63, 1.41), 1.0);
 		float wall = 0.91 + 0.034 * step(0.50, fract(world_x * 8.0));
 		out_color = mix(out_color, mix(vec3(0.36, 0.39, 0.43), vec3(0.10, 0.14, 0.22), night), step(wall, p.y));

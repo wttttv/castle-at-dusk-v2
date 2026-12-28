@@ -2,7 +2,7 @@
 extends Node2D
 
 # Hand-pixelled scenery, anchored at the floor, bell yoke or spillway.
-enum Kind { KILN, BELL, SLUICE, RAIN, POST }
+enum Kind { KILN, BELL, SLUICE, RAIN }
 
 @export var kind: Kind:
 	set(value):
@@ -19,7 +19,7 @@ var _frame := 0
 
 func _ready() -> void:
 	set_process(false)
-	if not Engine.is_editor_hint() and kind != Kind.POST:
+	if not Engine.is_editor_hint():
 		get_node("/root/CastleSave").settings_changed.connect(_motion)
 		_motion()
 	if kind == Kind.KILN:
@@ -61,13 +61,6 @@ func _draw() -> void:
 			_sluice()
 		Kind.RAIN:
 			_rain()
-		Kind.POST:
-			draw_rect(Rect2(-4, -72, 8, 72), IRON)
-			draw_rect(Rect2(-3, -64, 2, 64), EDGE)
-			for y in [-54, -44, -15]:
-				draw_rect(Rect2(-6, y, 12, 4), EDGE)
-				draw_rect(Rect2(-5, y, 6, 1), BRASS)
-			draw_rect(Rect2(-10, -8, 20, 8), IRON)
 
 
 func _kiln() -> void:
