@@ -17,6 +17,12 @@ func _run() -> void:
 		var sample := load(Sound.AUDIO_DIR + cue) as AudioStreamWAV
 		if not _check(sample and sample.get_length() > 0.3, "Missing cue " + cue):
 			return
+	for cue in [Sound.PARRY, Sound.CRITICAL, Sound.EVADE, Sound.UPDRAFT, Sound.SKILL,
+			Sound.HUNTER_HIT, Sound.HUNTER_DEATH, Sound.HUNTER_GUARD, Sound.CUTLASS]:
+		var sample := load(Sound.AUDIO_DIR + cue) as AudioStreamWAV
+		if not _check(sample and sample.get_length() > 0.2 and sample.loop_mode == AudioStreamWAV.LOOP_DISABLED,
+				"Missing or looping combat cue " + cue):
+			return
 	for bank in Sound.METAL_BANKS.size():
 		var previous := -1
 		for i in 12:
@@ -56,7 +62,7 @@ func _run() -> void:
 	last._reach_exit(last.player)
 	if not _check(last.finished and audio.theme == Sound.MENU_THEME, "Quiet coronation"):
 		return
-	print("Score passed: four loops, eight metal contacts, five encounters, menu and coronation.")
+	print("Score passed: four loops, nine new cues, eight metal contacts, five encounters, menu and coronation.")
 	quit()
 
 

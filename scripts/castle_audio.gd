@@ -21,6 +21,15 @@ const DASH := "blood_dash.wav"
 const ARMOR_HITS := ["plate_strike_1.wav", "plate_strike_2.wav", "plate_strike_3.wav", "plate_strike_4.wav"]
 const GUARD_HITS := ["buckler_1.wav", "buckler_2.wav"]
 const HEAVY_HITS := ["cuirass_1.wav", "cuirass_2.wav"]
+const PARRY := "silver_parry.wav"
+const CRITICAL := "ruby_edge.wav"
+const EVADE := "miststep.wav"
+const UPDRAFT := "updraft.wav"
+const HUNTER_HIT := "stalker_hit.wav"
+const HUNTER_DEATH := "stalker_fall.wav"
+const HUNTER_GUARD := "stalker_guard.wav"
+const CUTLASS := "cutlass.wav"
+const SKILL := "skill_gem.wav"
 const RATCHET := "ratchet.wav"
 const BOLT := "bolt.wav"
 enum Metal { PLATE, SHIELD, HEAVY }
@@ -49,6 +58,7 @@ var _tracks: Dictionary[String, AudioStreamPlayer] = {}
 var _mix: Dictionary[String, float] = {}
 var _voices: Array[AudioStreamPlayer2D] = []
 var _clips: Dictionary[String, AudioStream] = {}
+var _skill_voice: AudioStreamPlayer
 var _next_voice := 0
 var _last_hit := [-1, -1, -1]
 var _rng := RandomNumberGenerator.new()
@@ -62,6 +72,7 @@ func _ready() -> void:
 	if DisplayServer.get_name() == "headless":
 		return
 	var clips := [
+		PARRY, CRITICAL, EVADE, UPDRAFT, HUNTER_HIT, HUNTER_DEATH, HUNTER_GUARD, CUTLASS, SKILL,
 		JUMP, LANDING, CROUCH, DASH, KNIGHT_LANDING, BLADE_CLASH, HEAVY_SWING,
 		VAMPIRE_HIT, HUNTRESS_HURT, HUNTRESS_DEFEAT,
 		MAGE_HURT, KINDLE, FIREBALL, FIRE_HIT, WARD, WARD_BREAK,
@@ -69,6 +80,13 @@ func _ready() -> void:
 	]
 	for clip: String in clips + LIGHT_SWINGS + ARMOR_HITS + GUARD_HITS + HEAVY_HITS + STEPS:
 		_clips[clip] = load(AUDIO_DIR + clip) as AudioStream
+	# Purchases happen in a paused tree. Don't queue them on spatial voices
+	# that would all start together when returning to the level.
+	_skill_voice = AudioStreamPlayer.new()
+	_skill_voice.stream = _clips[SKILL]
+	_skill_voice.volume_db = -18.0
+	_skill_voice.process_mode = PROCESS_MODE_ALWAYS
+	add_child(_skill_voice)
 	for file: String in GAINS:
 		var stream := AudioStreamPlayer.new()
 		stream.process_mode = PROCESS_MODE_ALWAYS
@@ -99,6 +117,8 @@ func _apply_settings() -> void:
 	var settings: Dictionary = get_node("/root/CastleSave").settings
 	effects = settings.effects
 	if not effects:
+		if _skill_voice:
+			_skill_voice.stop()
 		for voice in _voices:
 			voice.stop()
 	for file in _tracks:
@@ -140,6 +160,12 @@ func _process(delta: float) -> void:
 				stream.stop()
 	if complete:
 		set_process(false)
+
+
+func play_purchase(rank: int) -> void:
+	if effects and _skill_voice:
+		_skill_voice.pitch_scale = 0.94 + 0.07 * rank
+		_skill_voice.play()
 
 
 func play_armor_hit(at: Vector2, metal := Metal.PLATE) -> void:
