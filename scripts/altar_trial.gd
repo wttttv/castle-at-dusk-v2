@@ -19,6 +19,7 @@ const HALF_WIDTH := 182.0
 const RELEASE := 0.82
 const LEDGES := [Vector2(-115, -52), Vector2(0, -104), Vector2(115, -52)]
 const GUARDS := {
+	"hunter": preload("res://scenes/enemies/vampire_hunter.tscn"),
 	"lance": preload("res://scenes/enemies/huntress.tscn"),
 	"blade": preload("res://scenes/enemies/terrible_knight.tscn"),
 	"wing": preload("res://scenes/enemies/gargoyle.tscn"),
@@ -48,14 +49,14 @@ const PATTERNS := {
 		["high", "orb", [2, 0, 1, 2]],
 	],
 	10: [
-		["duel", "storm", ["wing", "lance"]],
+		["duel", "storm", ["wing", "hunter"]],
 		["valves", "storm", [1, 2, 0, 1]],
 		["duel", "storm", ["wing", "blade", "wing"]],
 	],
 	11: [
 		["duel", "fire", ["blade", "mage", "wing"]],
 		["high", "storm", [0, 1, 2, 0]],
-		["duel", "orb", ["mage", "lance", "blade", "wing"]],
+		["duel", "orb", ["mage", "hunter", "blade", "wing"]],
 	]
 }
 signal completed

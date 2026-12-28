@@ -14,6 +14,7 @@ const saffron=['371630','772538','b34a37','e68238','ffe087']
 const specs={
   captain: {coat:saffron, armor:ivory, cloak:saffron, hip:25, torso:21, size:10, trail:37, hue:'ffc051'},
   knight: {coat:leather, armor:steel, cloak:jade, hip:24, torso:20, size:9, trail:30, hue:'ffa750'},
+  hunter: {coat:ivory, armor:leather, cloak:['241328','502032','8d2537','d94834','ff9559'], hip:21, torso:16, size:6, trail:25, hue:'ffc161'},
   huntress: {coat:jade, armor:leather, cloak:jade, hip:20, torso:15, size:5, trail:25, hue:'ffcd6a'},
   magus: {coat:lapis, armor:lapis, cloak:lapis, hip:19, torso:16, size:6, trail:25, hue:'8af7ff'}
 }
@@ -25,7 +26,7 @@ const stride=[
 ]
 function pose(kind,act,n) {
   const {hip,torso}=specs[kind]
-  const heavy=kind==='knight'||kind==='captain', spear=kind==='huntress', robe=kind==='magus'
+  const heavy=kind==='knight'||kind==='captain', spear=kind==='huntress', robe=kind==='magus', hunter=kind==='hunter'
   const reach=heavy?16:spear?14:12
   const bounce=idle[n]
   let bx=0, by=-hip, sx=1, sy=by-torso+bounce, wind=0
@@ -122,13 +123,36 @@ function pose(kind,act,n) {
       fore=[9,0,10,-7];rear=[-14,0,-4,-4];bend=1
     }
   }
+  if(hunter){
+    // The trigger hand stays under the animated bow, including the snap of the stock.
+    if(act==='aim'){
+      const j=[0,1,1,2,2,-3,-1,0][n]
+      sx=j; sy=-37+(n<2?2-n:0)
+      fore=[11,0,9,-9];rear=[-11,0,-6,-10]
+      hand=[[4,-26],[4,-29],[5,-31],[6,-33],[6,-33],[1,-33],[2,-31],[4,-26]][n]
+      off=[hand[0]+10,hand[1]+[5,3,2,2,2,1,2,4][n]]
+      wind=n===5?.9:.2
+    } else if(act==='attack'){
+      const [x,y,a]=[[2,6,-1.23],[-5,0,-2.36],[5,1,-1.14],[20,8,-.06],
+        [18,13,.46],[12,14,.57],[10,14,.38],[8,14,.43]][n]
+      hand=[x,sy+y];angle=a
+      off=[sx+6,sy+11];sweep=n>=2&&n<=4
+    } else if(act==='idle'||act==='run'){
+      hand=[sx+6,sy+13+bounce]; off=[sx+11,sy+11]
+      angle=(act==='idle'?.49:.33)+bounce*.055
+    } else {
+      angle=min(.42,angle)
+      if(act==='death'&&n>=2)angle=.05
+      if(act==='stun')angle=.11
+    }
+  }
   return {bx,by,sx,sy,fore,rear,hand,off,angle,wind,bend,sweep}
 }
 
 function paint(kind,act,n){
   const art=new Pixels(128,80)
   const {coat,armor,cloak,trail,size:w,hue}=specs[kind]
-  const captain=kind==='captain', heavy=kind==='knight'||captain, spear=kind==='huntress', robe=kind==='magus'
+  const captain=kind==='captain', heavy=kind==='knight'||captain, spear=kind==='huntress', robe=kind==='magus', hunter=kind==='hunter'
   const {bx,by,sx,sy,fore,rear,hand,off,angle,wind,bend,sweep}=pose(kind,act,n)
   const dot=(x,y,c)=>art.dot(64+x,79+y,c)
   const rect=(x,y,w,h,c)=>art.rect(64+x,79+y,w,h,c)
@@ -158,6 +182,18 @@ function paint(kind,act,n){
     poly([[sx-5,sy],[bx+1,by-1],[bx-8,dy],[bx-15,dy-3],[sx-12,sy+7]],cloak[1])
     path([[bx-14,dy-4],[bx-10,dy-2],[bx-8,dy-4]],cloak[3])
     line(sx-8,sy+6,bx-11,dy-5,cloak[2])
+  }
+  // Brass limbs and a silver stirrup on the slung crossbow.
+  if(hunter && act!=='aim'){
+    const x=sx-11, y=sy-4
+    line(x-4,y-8,bx-4,by+9,ink,6)
+    line(x-4,y-8,bx-4,by+9,leather[2],4)
+    line(x-5,y-7,bx-5,by+9,gold)
+    const bow=[[x-11,y+9],[x-8,y+3],[x-4,y],[x+5,y-2],[x+9,y]]
+    path([bow[0],[bx-6,by+4],bow[4]],ivory[2])
+    path(bow,ink,5);path(bow,bronze,3);path(bow,light)
+    path([[x-6,y-6],[x-7,y-10],[x-3,y-11],[x-2,y-7]],silver[3],2)
+    oval(x-2,y,3,3,ink); oval(x-2,y,2,2,gold);dot(x-2,y,ink)
   }
   // Jointed limbs are outlined before placing metal highlights.
   function leg([x,y,kx,ky],behind){
@@ -265,6 +301,29 @@ function paint(kind,act,n){
       line(X-8,Y+3,X+3,Y+9,lapis[3],3)
     }
   }
+  if(hunter){
+    const brim='283049', feather=sin(wave)*2
+    // A broad, brass-bound hat, a single lens and a split scarf.
+    oval(X,Y+1,7,8,ink)
+    poly([[X-5,Y+2],[X+8,Y+3],[X+6,Y+7],[X+1,Y+11],[X-9,Y+6]],cloak[2])
+    path([[X-6,Y+3],[X+1,Y+6],[X+7,Y+3]],cloak[4])
+    line(X-4,Y+6,X+2,Y+8,cloak[3],2)
+    rect(X+2,Y,5,2,'ff562d');rect(X+4,Y,3,1,white)
+    line(X-1,Y-1,X,Y+3,gold);dot(X+8,Y+2,ivory[4])
+    poly([[X-14,Y-3],[X-8,Y-6],[X-6,Y-14],[X+4,Y-13],[X+8,Y-6],[X+16,Y-3],
+      [X+15,Y-1],[X-14,Y]],ink)
+    poly([[X-7,Y-6],[X-5,Y-13],[X+3,Y-12],[X+7,Y-6]],brim)
+    path([[X-6,Y-11],[X-5,Y-13],[X+3,Y-12],[X+6,Y-7]],steel[3])
+    line(X-7,Y-6,X+7,Y-6,bronze,3);line(X-7,Y-7,X+6,Y-7,gold)
+    poly([[X-16,Y-7],[X-8,Y-4],[X+7,Y-5],[X+15,Y-3],[X+5,Y-2],[X-10,Y-2]],brim)
+    path([[X-16,Y-7],[X-10,Y-3],[X+9,Y-4],[X+15,Y-3]],ivory[3])
+    poly([[X-7,Y-6],[X-13,Y-12],[X-18,Y-12+feather],[X-15,Y-16+feather],[X-10,Y-14]],cloak[3])
+    line(X-7,Y-6,X-15,Y-15+feather,cloak[4])
+    line(X-3,Y-9,X-3,Y-3,gold,2);line(X-5,Y-7,X-1,Y-7,light)
+    dot(X-3,Y-7,white)
+    path([[X-4,Y+6],[X-15,Y+6],[X-21,Y+9+feather],[X-29,Y+5+feather]],cloak[3],3)
+    line(X-19,Y+8+feather,X-28,Y+4+feather,cloak[4])
+  }
   // Clasp and pauldron sit over the arm. Weapons draw in front of the gauntlet.
   arm([sx-w+1,sy+3],hand,true)
   const px=sx-w,py=sy+2, r=heavy?8:5
@@ -330,6 +389,25 @@ function paint(kind,act,n){
     rect(off[0]-2,off[1]-1,5,4,ink);rect(off[0]-1,off[1]-1,3,3,leather[3])
     if(act==='attack'&&n===3) for(let j=0;j<3;j++)
       line(19,v-4+j*4,50-j*4,v-4+j*4,'fff2af98')
+  } else if(hunter){
+    if(act!=='aim'){
+      const len=act==='attack'||act==='slam'?34:27
+      if(sweep) for(let j=0;j<3;j++){
+        const arc=[]
+        for(let i=0;i<17;i++){
+          const a=angle-(1-i/16)*(1.55-j*.18)
+          arc.push([u+cos(a)*(len-j*3),v+sin(a)*(len-j*3)])
+        }
+        path(arc,['ffffe4da','ffb554aa','e84b253c'][j],j+1)
+      }
+      line(...at(-4),...at(len-3),ink,5)
+      poly([at(4,-2),at(len-8,-2),at(len,-4),at(len-3,1),at(len-10,3),at(4,2)],silver[2])
+      path([at(4,2),at(len-9,2),at(len-3,0),at(len,-4)],white,2)
+      line(...at(6,-2),...at(len-7,-2),silver[4])
+      line(...at(3,-5),...at(3,5),bronze,3)
+      line(...at(3,-5),...at(3,5),light)
+      oval(...at(-4),2,2,gold);dot(...at(-4),white)
+    }
   } else {
     const raised=act==='attack'&&n>=1&&n<=4
     const tx=raised?8:13, ty=raised?-52:-46
@@ -347,6 +425,7 @@ function paint(kind,act,n){
 for(const kind of Object.keys(specs)){
   const rows=['idle','run','attack','jump','hurt','death']
   if(kind!=='magus') rows.push('slam','kneel')
+  if(kind==='hunter') rows.push('aim')
   rows.push('stun')
   const sheet=new Pixels(8*128,80*rows.length)
   rows.forEach((act,row)=>{
@@ -382,3 +461,43 @@ for(const s of [-1,1]){
 shield.oval(16,21,4,4,bronze);shield.oval(16,20,3,3,ink)
 shield.oval(16,20,2,2,'77faff');shield.dot(15,19,white)
 shield.save('buckler')
+
+// A separate bow pivots about the trigger to match uphill and downhill shots.
+const bows=new Pixels(8*48,40)
+for(let n=0;n<8;n++){
+  const bow=new Pixels(48,40)
+  const string=[13,10,7,5,5,21,16,14][n]
+  bow.poly([[4,17],[34,17],[34,22],[19,22],[17,26],[14,26],[14,22],[4,24]],ink)
+  bow.path([[6,21],[14,19],[32,19]],leather[2],4)
+  bow.line(6,19,32,18,gold)
+  bow.line(4,17,4,23,light,2)
+  bow.line(17,21,21,21,gold);bow.dot(17,22,light)
+  for(const s of [-1,1]){
+    const arc=[[33,20],[34,20+6*s],[30,20+11*s],[24,20+13*s],[22,20+16*s]]
+    bow.line(22,20+s*16,13+string,19,ivory[3])
+    bow.path(arc,ink,5);bow.path(arc,bronze,3);bow.path(arc,light)
+    bow.oval(22,20+16*s,2,2,gold);bow.dot(22,20+16*s,white)
+  }
+  bow.oval(32,20,4,4,ink);bow.oval(32,20,3,3,bronze)
+  bow.oval(32,19,2,2,gold);bow.dot(32,19,white)
+  if(n<5){
+    bow.line(15,17,40,17,silver[4])
+    bow.line(15,16,20,16,saffron[3])
+    bow.poly([[36,14],[43,17],[36,20],[37,17]],white)
+  } else if(n===5){
+    bow.line(37,12,43,22,light);bow.line(36,20,46,15,white)
+  }
+  bows.blit(bow,n*48,0)
+}
+bows.save('crossbow')
+const bolt=new Pixels(32,10)
+bolt.line(3,5,28,5,ink,4)
+bolt.line(2,5,24,5,gold,2);bolt.line(5,4,24,4,white)
+for(const s of [-1,1]){
+  bolt.poly([[0,5+4*s],[8,5+4*s],[13,5],[5,5]],saffron[2])
+  bolt.line(2,5+3*s,9,5+s,saffron[4])
+}
+bolt.poly([[20,0],[32,5],[20,10],[22,5]],ink)
+bolt.poly([[21,1],[32,5],[21,9],[23,5]],gold)
+bolt.poly([[21,1],[32,5],[22,5]],white)
+bolt.save('quarrel')

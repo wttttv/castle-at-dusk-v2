@@ -10,6 +10,7 @@
 [ext_resource type="PackedScene" path="res://scenes/hud.tscn" id="7_hud"]
 [ext_resource type="PackedScene" path="res://scenes/props/wall_lantern.tscn" id="8_lantern"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/huntress.tscn" id="9_huntress"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/vampire_hunter.tscn" id="hunter"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/terrible_knight.tscn" id="10_knight"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/mage.tscn" id="11_mage"]
 [ext_resource type="Script" path="res://scripts/castle_window.gd" id="5_window"]
@@ -336,7 +337,7 @@ patrol_radius = 43.0
 position = Vector2(876, 524)
 patrol_radius = 34.0
 
-[node name="CenterAisleHuntress" parent="Enemies" instance=ExtResource("9_huntress")]
+[node name="CenterAisleHunter" parent="Enemies" instance=ExtResource("hunter")]
 position = Vector2(1286, 524)
 patrol_radius = 64.0
 

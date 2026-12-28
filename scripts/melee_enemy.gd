@@ -304,12 +304,20 @@ func _defeat(method: String) -> void:
 		analytics.enemy_killed(method)
 
 
+func _melee_warning() -> bool:
+	return not spellcaster
+
+
+func _health_bar_y() -> int:
+	return -76 if armored or spellcaster else -59
+
+
 func _draw() -> void:
 	if health <= 0:
 		return
 	if _on_ground:
 		Flash.shadow(self, 18 if armored else 12)
-	var top := -76 if armored or spellcaster else -59
+	var top := _health_bar_y()
 	if passive and is_drainable():
 		top = -48
 	if _stun > 0:
@@ -324,7 +332,7 @@ func _draw() -> void:
 	if is_drainable():
 		var size := Vector2(17, 17) * blood_pulse_scale
 		draw_texture_rect(BLOOD_DROP, Rect2(Vector2(0, top - 10) - size * 0.5, size), false)
-	if casting and not spellcaster:
+	if casting and _melee_warning():
 		var t := _elapsed / _strike_time
 		var point := Vector2(_facing * (23 if armored else 31), -42 if armored else -31)
 		# The shrinking diamond leads into the actual guard interval. A cyan

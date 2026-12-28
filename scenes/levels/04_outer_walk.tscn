@@ -9,6 +9,7 @@
 [ext_resource type="PackedScene" path="res://scenes/hud.tscn" id="7_hud"]
 [ext_resource type="PackedScene" path="res://scenes/props/wall_lantern.tscn" id="8_lantern"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/huntress.tscn" id="9_huntress"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/vampire_hunter.tscn" id="hunter"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/terrible_knight.tscn" id="10_knight"]
 
 [ext_resource type="Script" path="res://scripts/roof_sky.gd" id="sky"]
@@ -508,7 +509,7 @@ patrol_radius = 60.0
 position = Vector2(2097, 487)
 patrol_radius = 55.0
 
-[node name="ThroneWalkHuntress" parent="Enemies" instance=ExtResource("9_huntress")]
+[node name="ThroneWalkHunter" parent="Enemies" instance=ExtResource("hunter")]
 position = Vector2(3372, 371)
 patrol_radius = 56.0
 

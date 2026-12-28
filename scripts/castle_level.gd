@@ -5,7 +5,7 @@ const Book := preload("res://scripts/castle_save.gd")
 const ROUTE := Book.ROUTE
 const DoorProp := preload("res://scripts/castle_prop.gd")
 const Atmosphere := preload("res://scripts/atmosphere.gd")
-const Fireball := preload("res://scripts/fireball.gd")
+const Deflectable := preload("res://scripts/deflectable.gd")
 const Trial := preload("res://scripts/altar_trial.gd")
 const Beacon := preload("res://scripts/blood_beacon.gd")
 const Captain := preload("res://scripts/gate_captain.gd")
@@ -175,7 +175,7 @@ func _start_trial() -> void:
 	$Enemies.hide()
 	_beacon.hide()
 	for child in get_children():
-		if child is Fireball:
+		if child is Deflectable:
 			child.queue_free()
 	trial = Trial.new()
 	add_child(trial)
@@ -219,7 +219,7 @@ func _clear_court() -> void:
 			enemy.process_mode = PROCESS_MODE_DISABLED
 			enemy.hide()
 	for child in get_children():
-		if child is Fireball:
+		if child is Deflectable:
 			child.queue_free()
 
 

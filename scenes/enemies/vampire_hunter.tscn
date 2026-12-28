@@ -1,0 +1,43 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/vampire_hunter.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/game/dusk/hunter.png" id="2"]
+[ext_resource type="Texture2D" path="res://assets/game/dusk/crossbow.png" id="3"]
+
+[sub_resource type="CapsuleShape2D" id="Capsule_hunter"]
+radius = 10.0
+height = 43.0
+
+[node name="VampireHunter" type="CharacterBody2D" groups=["enemies"]]
+z_index = 4
+collision_layer = 4
+collision_mask = 7
+platform_floor_layers = 1
+floor_snap_length = 8.0
+script = ExtResource("1")
+patrol_radius = 36.0
+chase_speed = 148.0
+max_health = 65
+attack_damage = 21
+attack_start_reach = 44.0
+strike_reach = 54.0
+recovery = 0.34
+wind_up = 0.32
+swing_duration = 0.61
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -21.5)
+shape = SubResource("Capsule_hunter")
+
+[node name="Sprite" type="Sprite2D" parent="."]
+position = Vector2(0, -40)
+texture = ExtResource("2")
+flip_h = true
+hframes = 8
+vframes = 10
+
+[node name="Bow" type="Sprite2D" parent="."]
+visible = false
+texture = ExtResource("3")
+offset = Vector2(8, 0)
+hframes = 8
