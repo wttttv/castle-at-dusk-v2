@@ -4,6 +4,7 @@ signal slain
 
 const Projectile := preload("res://scripts/fireball.gd")
 const ORB := preload("res://scenes/enemies/fireball.tscn")
+const Art := preload("res://scripts/attack_art.gd")
 const HALO := preload("res://assets/game/dusk/halo.png")
 const COG := preload("res://assets/game/dusk/cogs.png")
 const RELICS := preload("res://assets/game/dusk/relics.png")
@@ -310,31 +311,18 @@ func _draw_marks() -> void:
 	for x in _roots() if realm == 12 else [_aim_x]:
 		var origin := Vector2(float(x) - position.x, y).round()
 		var radius := 52 if realm == 12 else 59
-		var height := 48 if realm == 12 else 94
-		var edge := Color("ff6965") if realm == 12 else Color("8bddff")
-		var glint := Color("ffedb2")
-		var dark := Color("180f27")
-		_marks.draw_rect(Rect2(origin - Vector2(radius, height), Vector2(radius * 2, height)), Color(tint, 0.19))
-		_marks.draw_rect(Rect2(origin - Vector2(radius, 5), Vector2(radius * 2, 6)), dark)
-		_marks.draw_rect(Rect2(origin - Vector2(radius, 4), Vector2(radius * 2, 3)), edge)
-		var charge := roundf(radius * t) if warning else float(radius)
-		for s in [-1, 1]:
-			var stake := origin + Vector2(radius * s, 0)
-			_marks.draw_line(stake, stake + Vector2.UP * height, Color(dark, 0.75), 4)
-			_marks.draw_line(stake, stake + Vector2.UP * height, edge, 2)
-			_marks.draw_line(stake + Vector2.UP * height, stake + Vector2(-10 * s, -height), glint, 2)
-			_marks.draw_rect(Rect2(stake - Vector2(charge if s > 0 else 0, 4), Vector2(charge, 3)), glint)
-		if realm == 14:
-			if warning:
-				for j in 2:
-					var peak := origin + Vector2(0, roundf(-83 + 20 * t - j * 9))
-					for side in [-1, 1]:
-						var end := peak + Vector2(side * 7, -6)
-						_marks.draw_line(peak, end, dark, 5)
-						_marks.draw_line(peak, end, glint, 3)
-			continue
-		for i in 9:
-			var tip := origin + Vector2(-48 + 12 * i, 0)
-			var rise := 3 + t * 5 if warning else 46.0 * (1.0 - smoothstep(0.32, 0.96, t))
-			_marks.draw_line(tip, tip + Vector2(4, -rise), Color("df194d"), 7)
-			_marks.draw_line(tip, tip + Vector2(4, -rise), Color("ffce93"), 2)
+		if realm == 12:
+			var rise := smoothstep(_duration - 0.088, _duration, _elapsed) if warning else 1.0 - smoothstep(0.24, 0.43, _elapsed)
+			if not warning:
+				var glow := Rect2(origin - Vector2(81, 60), Vector2(162, 85))
+				_marks.draw_texture_rect(HALO, glow, false, Color(tint, rise * 0.68))
+			Art.spikes(_marks, origin, 2, rise, 1.0 if warning else 1.0 - smoothstep(0.39, 0.57, _elapsed))
+		if warning or (realm == 14 and _elapsed < DIVE_CONTACT):
+			Art.mark(_marks, origin, radius, Color("ff6965") if realm == 12 else Color("8bddff"), t if warning else 1.0)
+		if realm == 14 and warning:
+			for j in 2:
+				var peak := origin + Vector2(0, roundf(-32 + 20 * t - j * 9))
+				for side in [-1, 1]:
+					var end := peak + Vector2(side * 7, -6)
+					_marks.draw_line(peak, end, Art.BASE, 5)
+					_marks.draw_line(peak, end, Art.GLINT, 3)

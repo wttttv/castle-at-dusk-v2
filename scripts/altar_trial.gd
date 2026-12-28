@@ -11,7 +11,7 @@ const Hazard := preload("res://scripts/seal_hazard.gd")
 const HALO := preload("res://assets/game/dusk/halo.png")
 const SYMBOLS := preload("res://assets/game/dusk/sigils.png")
 const STONE := preload("res://assets/game/dusk/coping.png")
-const CHAIN := preload("res://assets/game/dusk/chain.png")
+const Belfry := preload("res://scripts/belfry.gd")
 const GOLD := Color("ffcd73")
 const ICE := Color("74edff")
 const HALF_WIDTH := 182.0
@@ -73,6 +73,7 @@ var _time := 0.0
 var _transition := 0.0
 var _delay := 0.0
 var _last_swing := -1
+var _rung := [-3.0, -3.0, -3.0]
 var _platforms: Array[StaticBody2D] = []
 
 @onready var _audio := get_node("/root/CastleAudio") as Sound
@@ -235,6 +236,7 @@ func _update_target(delta: float) -> void:
 
 func _complete_step() -> void:
 	if _chapter == 7 and goal == "high":
+		_rung[targets[step]] = _time
 		_audio.play_at(target_position(), Sound.BELL, -10, [0.85, 1.0, 1.27][targets[step]])
 	elif goal != "duel":
 		_audio.play_at(target_position(), Sound.WARD_BREAK, -14, 0.9 + step * 0.08)
@@ -268,10 +270,19 @@ func _draw() -> void:
 	if _elevated():
 		for a: Vector2 in LEDGES:
 			var origin := a - Vector2(45, 0)
+			for s in [-1, 1]:
+				var foot := Vector2(a.x + s * 34, 0)
+				var height := -a.y - 14
+				draw_rect(Rect2(foot - Vector2(4, height), Vector2(8, height)), Color("141129"))
+				draw_rect(Rect2(foot - Vector2(2, height), Vector2(3, height)), Color("4a455e"))
+				draw_rect(Rect2(foot - Vector2(7, 5), Vector2(14, 5)), Color("25203b"))
+				draw_rect(Rect2(foot - Vector2(6, 5), Vector2(12, 1)), Color("b08565"))
+				var bracket := foot + Vector2(0, -height + 14)
+				draw_line(bracket, bracket + Vector2(-s * 16, -16), Color("30273d"), 4)
 			draw_texture_rect_region(STONE, Rect2(origin, Vector2(90, 16)), Rect2(0, 40, 90, 16))
 			draw_rect(Rect2(origin, Vector2(90, 2)), ICE)
 			for s in [-1, 1]:
-				var p := a + Vector2(s * 36, 16)
+				var p := a + Vector2(s * 32, 16)
 				draw_rect(Rect2(p, Vector2(3, 8)), GOLD)
 	if goal == "duel":
 		return
@@ -280,8 +291,6 @@ func _draw() -> void:
 		var at := _socket(i)
 		if not active and not _elevated() and goal != "mirrors":
 			continue
-		if _chapter == 7:
-			draw_texture_rect_region(CHAIN, Rect2(at - Vector2(16, 200), Vector2(32, 184)), Rect2(0, 0, 32, 184))
 		var glow := ICE if goal == "valves" else GOLD
 		if active:
 			var tint := Color(glow, 0.47 + sin(_time * 6) * 0.19)
@@ -291,9 +300,18 @@ func _draw() -> void:
 				var lit := charge * 24 > k if goal == "valves" else k % 3 == 0 or hits > 0
 				draw_rect(Rect2(p.round() - Vector2.ONE, Vector2(3, 3)), glow if lit else Color(glow, 0.28))
 		var tint := Color.WHITE if active else Color("9393ba70")
-		var bob := Vector2(0, roundf(2 * sin(_time * 3 + i)))
-		draw_texture_rect_region(SYMBOLS, Rect2(at + bob - Vector2(26, 26), Vector2(52, 52)),
-			Rect2((_chapter - 6) * 64, 0, 64, 64), tint)
+		if _chapter == 7:
+			var age: float = _time - _rung[i]
+			var kick := exp(-age * 3.2)
+			var angle := sin(age * 20) * kick * 0.56 + sin(_time * 2 + i) * 0.045
+			Belfry.bell(self, at - Vector2(0, 20), 0.71, angle if CastleSave.settings.motion else 0.0,
+				Color.WHITE if active or age < 0.5 else Color("aca3dba0"))
+			if age < 0.5:
+				draw_arc(at, 21 + age * 57, 0, TAU, 28, Color(GOLD, kick), 2)
+		else:
+			var bob := Vector2(0, roundf(2 * sin(_time * 3 + i)))
+			draw_texture_rect_region(SYMBOLS, Rect2(at + bob - Vector2(26, 26), Vector2(52, 52)),
+				Rect2((_chapter - 6) * 64, 0, 64, 64), tint)
 		if active:
 			for dir in [-1, 1]:
 				draw_line(at + Vector2(0, -31), at + Vector2(dir * 5, -36), glow, 3)

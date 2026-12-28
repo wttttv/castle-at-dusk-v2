@@ -26,6 +26,10 @@ var span := 0.0
 var direction := 1
 var marks: Array[Vector2] = []
 var returned := false
+var _regent: CharacterBody2D
+var _return_from := Vector2.ZERO
+var _return_time := 0.0
+var _return_span := 0.0
 var _already_hit := false
 var _height := PackedFloat32Array()
 var _player: Player
@@ -34,6 +38,7 @@ var _sound: Sound
 
 
 func prepare(hero: Player, boss: CharacterBody2D) -> void:
+	_regent = boss
 	_player = hero
 	_sound = get_node("/root/CastleAudio")
 	z_index = 3
@@ -84,7 +89,15 @@ func is_blade() -> bool:
 	return kind in [Spell.LOW, Spell.HIGH]
 
 
+func _flight(t: float) -> Vector2:
+	var target := _regent.global_position + Vector2.UP * 65
+	var arc := 4 * t * (1.0 - t) * 41
+	return _return_from.lerp(target, t) + Vector2.UP * arc
+
+
 func blade_position() -> Vector2:
+	if returned:
+		return _flight(clampf(_return_time / _return_span, 0, 1))
 	var t := clampf((elapsed - warning) / span, 0, 1)
 	var x := lerpf(LEFT, RIGHT, t if direction == 1 else 1.0 - t)
 	return surface(x) + Vector2.UP * (44 if kind == Spell.HIGH else 17)
@@ -99,7 +112,7 @@ func hint() -> String:
 	return ""
 
 
-## Returns true once the cast has finished or the blade has been parried.
+## A parried blade stays live until it reaches the regent. Only its arrival deals damage.
 func advance(delta: float) -> bool:
 	elapsed += delta
 	queue_redraw()
@@ -113,6 +126,11 @@ func advance(delta: float) -> bool:
 			_meet_blade()
 		elif t >= 0.08 and t <= 0.29:
 			_meet_marks()
+	if returned:
+		_return_time += delta
+		if _return_time < _return_span:
+			return false
+		_sound.play_at(_regent.global_position, Sound.ARMOR_HITS[2], -11, 0.87)
 	if t >= span or returned:
 		stop()
 		return true
@@ -132,7 +150,11 @@ func _meet_blade() -> void:
 	_already_hit = true
 	if _player.can_parry(blade.x):
 		_player.parry()
+		_return_from = blade
+		_return_time = 0.0
+		_return_span = clampf(blade.distance_to(_regent.global_position) / 860, 0.27, 0.59)
 		returned = true
+		_sound.play_at(blade, Sound.RICOCHET, -11)
 		Flash.burst(_player, Vector2.UP * 30, BLUE)
 	else:
 		_player.receive_hit(_damage, direction)
@@ -159,7 +181,29 @@ func _draw() -> void:
 			_draw_mark(point)
 
 
+func _draw_return() -> void:
+	var now := minf(1, _return_time / _return_span)
+	var frame := posmod(floori(_return_time * -35) * direction, 8)
+	var center := _flight(now).round()
+	for i in range(7, 0, -1):
+		var t := now - i * 0.033
+		if t < 0:
+			continue
+		var point := _flight(t).round()
+		draw_line(point, _flight(t + 0.034).round(), Color(BLUE, (8 - i) * 0.066), 16 - i * 2)
+		draw_line(point, _flight(t + 0.034).round(), Color(GOLD, (8 - i) * 0.13), 3)
+		var spark := point + Vector2(sin(t * 43) * 7, cos(t * 28) * 11)
+		draw_rect(Rect2(spark.round(), Vector2(2, 2)), GOLD)
+	draw_texture_rect(HALO, Rect2(center - Vector2.ONE * 60, Vector2.ONE * 120), false, GOLD)
+	draw_texture_rect_region(SPELLS, Rect2(center - Vector2.ONE * 24, Vector2.ONE * 48),
+		Rect2(frame * 64, 64, 64, 64))
+	draw_arc(center, 20, -now * 14, -now * 14 + 4.3, 18, GOLD, 2)
+
+
 func _draw_blade() -> void:
+	if returned:
+		_draw_return()
+		return
 	var high := kind == Spell.HIGH
 	var tint := BLUE if high else EDGE
 	var altitude := 44 if high else 17
@@ -203,11 +247,12 @@ func _draw_mark(point: Vector2) -> void:
 			if fire:
 				var lift := 7 + fposmod(elapsed * 52 + 19 * i, 28.0)
 				draw_rect(Rect2(at - Vector2(1, roundf(lift)), Vector2(2, 4)), tint.lightened(0.5))
-			else:
-				draw_rect(Rect2(at - Vector2(3, 168), Vector2(6, 162)), Color(tint, 0.16))
+			elif i in [2, 6, 11]:
+				var lift := 15.0 + fposmod(97 - elapsed * 94, 92)
+				draw_line(at - Vector2(0, lift), at - Vector2(0, lift + 6), Color(tint, 0.78), 2)
 		for s in [-1, 1]:
 			var stake := surface(point.x + RADIUS * s).round()
-			draw_line(stake, stake - Vector2(0, 13 if fire else 168), tint, 2)
+			draw_line(stake, stake - Vector2(0, 13), tint, 2)
 	if not fire:
 		for i in 3:
 			var at := surface(point.x - 27 + 27 * i).round()

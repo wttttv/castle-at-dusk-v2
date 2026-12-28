@@ -9,6 +9,7 @@ enum Kind { KILN, BELL, SLUICE, RAIN }
 		kind = value
 		queue_redraw()
 
+const Belfry := preload("res://scripts/belfry.gd")
 const IRON := Color("#171923")
 const EDGE := Color("#635047")
 const BRASS := Color("#bc9252")
@@ -102,29 +103,7 @@ func _kiln() -> void:
 
 
 func _bell() -> void:
-	var swing := sin(_frame * 0.17)
-	draw_rect(Rect2(-5, -290, 10, 292), IRON)
-	for y in range(-290, 0, 14):
-		draw_rect(Rect2(-3, y, 6, 8), EDGE, false, 2)
-	draw_rect(Rect2(-36, -4, 72, 12), IRON)
-	draw_rect(Rect2(-32, -2, 64, 3), EDGE)
-	var clapper := roundi(swing * 13.0) * 2
-	draw_rect(Rect2(clapper - 6, 68, 12, 16), Color("#775441"))
-	draw_rect(Rect2(clapper - 4, 74, 3, 6), BRASS)
-	for row in 34:
-		var y := 6 + row * 2
-		var x := roundi(swing * row * 0.22) * 2
-		var span := mini(18, 8 + row * 2) + maxi(0, row - 12) / 3 * 2 + maxi(0, row - 29) * 2
-		draw_rect(Rect2(x - span, y, span * 2, 2), IRON)
-		if row == 33:
-			continue
-		var trim := row in [5, 6, 24, 27, 31]
-		draw_rect(Rect2(x - span + 2, y, span * 2 - 4, 2), Color("#9a734a") if trim else Color("#59412e"))
-		draw_rect(Rect2(x - span + 4, y, span + 2, 2), BRASS if trim else Color("#906440"))
-		draw_rect(Rect2(x - span + 6, y, 4, 2), Color("#e8bf77") if trim else BRASS)
-		if row >= 10 and row <= 20:
-			var width := 1 + 5 - absi(row - 15)
-			draw_rect(Rect2(x - width, y, width * 2, 2), BRASS)
+	Belfry.bell(self, Vector2.ZERO, 1.25, sin(_frame * 0.13) * 0.12, Color("e6d3be"))
 
 
 func _sluice() -> void:

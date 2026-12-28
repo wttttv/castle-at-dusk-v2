@@ -32,7 +32,8 @@ func _ready() -> void:
 		if chapter == 14 and i in Paths.WINDS:
 			currents.append(at + Vector2(extent.z - 46, 0))
 		var hook := at + Vector2(70 if i > 0 else 212, -116)
-		if extent.z >= 200 and not _under_balcony(hook.x, hook.y):
+		var clear: bool = i != Paths.MIDPOINT[chapter] and i < course.size() - 1
+		if clear and extent.z >= 200 and not _under_balcony(hook.x, hook.y):
 			var light := Lantern.instantiate() as Node2D
 			light.position = hook
 			if chapter == 13:

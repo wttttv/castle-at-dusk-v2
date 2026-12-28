@@ -51,12 +51,16 @@ func _duel(reflect: bool) -> bool:
 	var phases := {}
 	var seals := {}
 	var last_cast := Magic.Spell.NONE
+	var flights := {}
+	var return_hp := -1
 	for frame in 6400:
 		await physics_frame
 		if _victories:
 			pilot.release()
 			if not _expect(boss.health == 0 and not boss.active and perches.size() == 3 and phases.size() == 3
 					and pilot.seen.size() == 4 and seals.size() == 2, "All perches, phases, locks and threats"):
+				return false
+			if reflect and not _expect(flights.size() == 2, "Both blade heights return to the regent"):
 				return false
 			if not _expect(_harm == (0 if reflect else boss.attack_damage) and stage.parries >= (3 if reflect else 0),
 					"Only the deliberately skipped dodge can cause damage (%d harm, %d parries)" % [_harm, stage.parries]):
@@ -89,6 +93,17 @@ func _duel(reflect: bool) -> bool:
 					var real: Dictionary = boss._terrain_ray(Vector2(point.x, 280), Vector2(point.x, 600))
 					if not _expect(not real.is_empty() and real.position.distance_to(point) < 1.5, "Telegraph follows stairs"):
 						return false
+		if boss.magic.is_blade() and boss.magic.returned:
+			if return_hp < 0:
+				return_hp = boss.health
+			if not _expect(return_hp == boss.health, "Deflecting cannot hurt the regent before contact"):
+				return false
+			if boss.magic.blade_position().distance_to(boss.magic._return_from) > 20:
+				flights[boss.magic.kind] = true
+		elif return_hp >= 0:
+			if not _expect(boss.health < return_hp, "One hit when the blade arrives"):
+				return false
+			return_hp = -1
 		pilot.drive(boss, hero)
 	return _expect(false, "Could not finish the duel within 106 seconds")
 

@@ -343,17 +343,6 @@ kind = 1
 [node name="Lantern2390" parent="Decor" instance=ExtResource("lantern")]
 position = Vector2(2450, 800)
 
-[node name="Lantern2686" parent="Decor" instance=ExtResource("lantern")]
-position = Vector2(2656, 752)
-
-[node name="Bell2820" type="Node2D" parent="Decor"]
-position = Vector2(2824, 624)
-script = ExtResource("wing_ornament")
-kind = 1
-
-[node name="Lantern2944" parent="Decor" instance=ExtResource("lantern")]
-position = Vector2(2852, 752)
-
 [node name="Lantern3210" parent="Decor" instance=ExtResource("lantern")]
 position = Vector2(3134, 672)
 

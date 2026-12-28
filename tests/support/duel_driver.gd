@@ -76,6 +76,8 @@ func drive(boss: Boss, hero: Player) -> void:
 
 func _evade(attack: Magic, hero: Player, bonds: bool) -> void:
 	var age := attack.elapsed - attack.warning
+	if attack.returned:
+		return
 	if attack.is_blade():
 		var until := (hero.position.x - attack.blade_position().x) * attack.direction * Magic.BLADE_TIME / (Magic.RIGHT - Magic.LEFT)
 		if reflect and not bonds:

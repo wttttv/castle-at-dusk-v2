@@ -4,6 +4,7 @@ const PINE := preload("res://assets/game/dusk/winter.png")
 const BOWER := preload("res://assets/game/dusk/bower.png")
 const ARCADE := preload("res://assets/game/dusk/arcade.png")
 const ROSES := preload("res://assets/game/dusk/roses.png")
+const Art := preload("res://scripts/attack_art.gd")
 const HALO := preload("res://assets/game/dusk/halo.png")
 const DIAL_WALL := preload("res://assets/game/dusk/triforium.png")
 const WHEEL := preload("res://assets/game/dusk/astrolabe.png")
@@ -227,18 +228,10 @@ func _draw_dangers() -> void:
 
 func _spikes(root: Vector2, phase: float) -> void:
 	var hot := phase >= 0.38 and phase < 0.79
-	var rising := smoothstep(0.06, 0.38, phase)
-	var lift := smoothstep(0.345, 0.4, phase) * (1 - smoothstep(0.77, 0.83, phase))
+	var lift := smoothstep(0.33, 0.38, phase) * (1 - smoothstep(0.79, 0.84, phase))
 	var tint := Color("fb3758") if _realm == 12 else Color("ff8b41")
-	_front.draw_rect(Rect2(root - Vector2(36, 4), Vector2(72, 7)), INK)
-	if phase < 0.38:
-		_front.draw_rect(Rect2(root - Vector2(36 * rising, 3), Vector2(72 * rising, 3)), GOLD)
-		_front.draw_rect(Rect2(root - Vector2(36, 24), Vector2(72, 22)), Color(tint, rising * 0.27))
 	if hot:
-		_front.draw_texture_rect(HALO, Rect2(root - Vector2(69, 73), Vector2(138, 91)), false, Color(tint, 0.72))
-	for i in 7:
-		var base := root + Vector2(i * 10 - 30, 0)
-		var height := 4 + lift * (19 + i % 2 * 6)
-		var tip := base + Vector2(6 if _realm == 12 else -8, -roundf(height))
-		_front.draw_colored_polygon(PackedVector2Array([base - Vector2(5, 0), tip, base + Vector2(5, 0)]), tint)
-		_front.draw_line(base, tip, Color("ffeeaa") if hot else Color("ea7c6d"), 2)
+		_front.draw_texture_rect(HALO, Rect2(root - Vector2(69, 61), Vector2(138, 82)), false, Color(tint, 0.82))
+	Art.spikes(_front, root, 1 if _realm == 12 else 0, lift)
+	if phase < 0.38:
+		Art.mark(_front, root, 36, tint, smoothstep(0.0, 0.38, phase))
