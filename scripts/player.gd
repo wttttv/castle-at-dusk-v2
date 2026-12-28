@@ -1,6 +1,7 @@
 extends CharacterBody2D
 
 const ReturnFlight := preload("res://scripts/bat_return.gd")
+const Blood := preload("res://scripts/blood_path.gd")
 const Flash := preload("res://scripts/combat_flash.gd")
 const Sound := preload("res://scripts/castle_audio.gd")
 const HitReaction := preload("res://scripts/hit_reaction.gd")
@@ -31,14 +32,16 @@ const BLOOD_NOTICE_RANGE := 86.0
 const FEED_DURATION := 0.50
 const FEED_COOLDOWN := 5.0
 const FEED_HEAL_FRACTION := 0.15
-const BLOOD_TO_UNLOCK_DASH := 6
-const BLOOD_TO_EMPOWER := 12
+const BLOOD_TO_UNLOCK_DASH := Blood.DASH
+const REPEAT_WINDOW := 0.72
 const EXTRA_HEAL := 5
 const DASH_COOLDOWN := 1.5
 const DASH_DURATION := 0.16
 const DASH_SPEED := 738.0
 const DASH_DAMAGE := 10
 const DASH_HEAL_PER_HIT := 3
+const FANG_DAMAGE := 20
+const FANG_HEAL := 5
 const GUARD_GRACE := 0.42
 const PARRY_WINDOW := 0.135
 const FALL_DAMAGE := 15
@@ -85,7 +88,7 @@ signal health_delta(amount: int)
 signal health_changed(current: int, maximum: int)
 signal defeated
 signal dash_ability_unlocked
-signal blood_empowered
+signal blood_milestone(drops: int)
 signal parried
 
 var health := MAX_HEALTH
@@ -93,6 +96,11 @@ var max_health := MAX_HEALTH
 var feed_cooldown_remaining := 0.0
 var blood_drinks := 0
 var dash_cooldown_remaining := 0.0
+var preferred_form := Blood.FANG
+var _dash_form := ""
+var _repeat_window := 0.0
+var _repeat_armed := false
+var _repeat_buffer := false
 var _dash_time := -1.0
 var _dash_restore_mask := 0
 var _feed_time := -1.0
@@ -185,6 +193,7 @@ func _physics_process(delta: float) -> void:
 	_hit_grace = maxf(0.0, _hit_grace - delta)
 	_vault_time = maxf(0, _vault_time - delta)
 	_guard_time = maxf(0.0, _guard_time - delta)
+	_repeat_window = maxf(0.0, _repeat_window - delta)
 	if _on_ground != is_on_floor():
 		_on_ground = is_on_floor()
 		queue_redraw()
@@ -203,6 +212,8 @@ func _physics_process(delta: float) -> void:
 	# Keep a late tap through the last few frames of a bite or a dash.
 	_jump_buffer = JUMP_GRACE if Input.is_action_just_pressed(&"jump") else maxf(0.0, _jump_buffer - delta)
 	if _dash_time >= 0.0:
+		if _repeat_armed and Input.is_action_just_pressed(&"dash"):
+			_repeat_buffer = true
 		_update_dash(delta)
 		return
 	_update_crouch()
@@ -215,7 +226,9 @@ func _physics_process(delta: float) -> void:
 		return
 	var was_grounded := is_on_floor()
 	var axis := _move_axis()
-	if not crouching and Input.is_action_just_pressed(&"dash") and _try_start_dash(axis):
+	var wants_dash := Input.is_action_just_pressed(&"dash") or (_repeat_buffer and repeat_ready())
+	_repeat_buffer = false
+	if not crouching and wants_dash and _try_start_dash(axis):
 		_update_dash(delta)
 		return
 	_update_attack_input(axis, delta)
@@ -268,7 +281,7 @@ func _physics_process(delta: float) -> void:
 				if not _swing_played:
 					_swing_played = true
 					_audio.play_at(global_position, Sound.LIGHT_SWINGS.pick_random(), -21.0)
-				_hit_targets(strike, ATTACK_DAMAGE, "sword")
+				_hit_targets(strike, sword_damage(), "sword")
 			_attack_time += delta
 			return
 		_attack_time = -1.0
@@ -356,16 +369,50 @@ func attack_readiness() -> float:
 	return 1.0 - _attack_recovery / ATTACK_RECOVERY
 
 
+func bite_interval() -> float:
+	return FEED_COOLDOWN - (1.0 if blood_drinks >= Blood.THIRST else 0.0)
+
+
+func sword_damage() -> int:
+	return ATTACK_DAMAGE + (2 if blood_drinks >= Blood.EDGE else 0)
+
+
+func dash_form() -> String:
+	return preferred_form if blood_drinks >= Blood.CHOICE else ""
+
+
+func choose_form(form: String) -> bool:
+	if blood_drinks < Blood.CHOICE or form not in [Blood.FANG, Blood.WING]:
+		return false
+	if preferred_form != form:
+		preferred_form = form
+		_clear_repeat()
+	return true
+
+
+func _clear_repeat() -> void:
+	_repeat_armed = false
+	_repeat_window = 0.0
+	_repeat_buffer = false
+
+
+func repeat_ready() -> bool:
+	return _repeat_window > 0 and dash_form() == Blood.WING
+
+
 func dash_unlocked() -> bool:
 	return blood_drinks >= BLOOD_TO_UNLOCK_DASH
 
 
 func dash_readiness() -> float:
+	if repeat_ready():
+		return 1.0
 	return 1.0 - dash_cooldown_remaining / DASH_COOLDOWN if dash_unlocked() else 0.0
 
 
 func _try_start_dash(axis: float) -> bool:
-	if not dash_unlocked() or dash_cooldown_remaining > 0.0:
+	var repeat := repeat_ready()
+	if not dash_unlocked() or _dash_time >= 0 or (dash_cooldown_remaining > 0.0 and not repeat):
 		return false
 	if _attack_time >= 0.0:
 		if _attack_time * ATTACK_FPS <= LAST_STRIKE_FRAME:
@@ -375,6 +422,9 @@ func _try_start_dash(axis: float) -> bool:
 	if axis != 0.0:
 		_facing = 1 if axis > 0.0 else -1
 	_dash_time = 0.0
+	_dash_form = dash_form()
+	_repeat_window = 0.0
+	_repeat_armed = _dash_form == Blood.WING and not repeat
 	dash_cooldown_remaining = DASH_COOLDOWN
 	_phase_through_enemies()
 	_move_hits.clear()
@@ -385,7 +435,7 @@ func _try_start_dash(axis: float) -> bool:
 	_step_distance = 0.0
 	_dash_particles.direction = Vector2(-_facing, 0)
 	_dash_particles.emitting = _motion
-	_audio.play_at(global_position, Sound.DASH, -16.0)
+	_audio.play_at(global_position, Sound.DASH, -16.0, 1.27 if repeat else 0.86 if _dash_form == Blood.FANG else 1.0)
 	return true
 
 
@@ -395,7 +445,9 @@ func _update_dash(delta: float) -> void:
 	# A moving cast can miss enemies the vampire is already touching.
 	_dash_strike.position = _dash_strike_anchor
 	_dash_strike.target_position = Vector2.ZERO
-	var hit_count := _hit_targets(_dash_strike, DASH_DAMAGE, "dash")
+	var fang := _dash_form == Blood.FANG
+	var damage := FANG_DAMAGE if fang else DASH_DAMAGE
+	var hit_count := _hit_targets(_dash_strike, damage, "dash")
 	var start := position
 	velocity = Vector2(_facing * DASH_SPEED, 0.0)
 	move_and_slide()
@@ -403,8 +455,8 @@ func _update_dash(delta: float) -> void:
 	var travel := position - start
 	_dash_strike.position = _dash_strike_anchor - travel
 	_dash_strike.target_position = travel
-	hit_count += _hit_targets(_dash_strike, DASH_DAMAGE, "dash")
-	_restore_health(hit_count * DASH_HEAL_PER_HIT)
+	hit_count += _hit_targets(_dash_strike, damage, "dash")
+	_restore_health(hit_count * (FANG_HEAL if fang else DASH_HEAL_PER_HIT))
 	var index := mini(floori(_dash_time / DASH_DURATION * DASH_FRAMES.size()), DASH_FRAMES.size() - 1)
 	_show_frame(DASH_FRAMES[index], delta)
 	_dash_time += delta
@@ -417,6 +469,9 @@ func _end_dash() -> void:
 	if _dash_time < 0.0:
 		return
 	_dash_time = -1.0
+	if _repeat_armed:
+		_repeat_window = REPEAT_WINDOW
+		_repeat_armed = false
 	_restore_dash_collision()
 	_dash_particles.emitting = false
 	velocity.x = clampf(velocity.x, -SPEED, SPEED)
@@ -463,6 +518,7 @@ func recover_from_fall() -> void:
 		return
 	_end_feed()
 	_end_dash()
+	_clear_repeat()
 	_set_crouching(false)
 	_attack_time = -1.0
 	_attack_buffer = 0.0
@@ -582,7 +638,8 @@ func receive_hit(amount: int, direction: float) -> void:
 	if _hit_grace > 0 or _dash_time >= 0 or _fall_invulnerability > 0 or health <= 0:
 		return
 	_hit_grace = GUARD_GRACE
-	take_damage(amount, direction)
+	var reduction := 2 if blood_drinks >= Blood.ARMOR else 0
+	take_damage(maxi(1, amount - reduction) if amount > 0 else 0, direction)
 
 
 func take_damage(amount: int, direction := 0.0) -> void:
@@ -710,13 +767,14 @@ func _update_feed(delta: float) -> void:
 		_end_feed()
 		var dash_was_unlocked := dash_unlocked()
 		blood_drinks += 1
-		if blood_drinks == BLOOD_TO_EMPOWER:
-			blood_empowered.emit()
+		if blood_drinks in Blood.NAMES:
+			blood_milestone.emit(blood_drinks)
+			_audio.play_at(global_position, Sound.BELL, -15.0, 1.22)
 		if not dash_was_unlocked and dash_unlocked():
 			dash_ability_unlocked.emit()
-		feed_cooldown_remaining = FEED_COOLDOWN
+		feed_cooldown_remaining = bite_interval()
 		var healing := DAY_FEED_HEAL if max_health == DAY_MAX_HEALTH else roundi(MAX_HEALTH * FEED_HEAL_FRACTION)
-		_restore_health(healing + (EXTRA_HEAL if blood_drinks >= BLOOD_TO_EMPOWER else 0))
+		_restore_health(healing + (EXTRA_HEAL if blood_drinks >= Blood.HEART else 0))
 	else:
 		var index := mini(7, floori(8.0 * _feed_time / FEED_DURATION))
 		_show_frame(FRAMES.feed[index], delta)
@@ -763,14 +821,24 @@ func _draw_dash_trail() -> void:
 	# Bats spread behind the leading edge, keeping the hit point in view.
 	var phase := clampf(_dash_time / DASH_DURATION, 0, 1)
 	var interval := sin(phase * PI)
+	var wing := _dash_form == Blood.WING
+	var tint := Color("71eaff") if wing else Color("e32347")
+	if _dash_form == Blood.FANG:
+		for j in 2:
+			var a := Vector2(_facing * (19 + j * 6), -36 + j * 12)
+			var b := a + Vector2(-_facing * 17, -8)
+			var c := a + Vector2(-_facing * 27, 21)
+			draw_line(b, a, Color("ff3157", interval), 4)
+			draw_line(a, c, Color("ff3157", interval), 4)
+			draw_line(a, c, Color("ffe6ad", interval), 2)
 	for i in 4:
 		var frame := posmod(floori(phase * 8) + 2 * i, 8)
 		var dx := 15 + phase * (33 + 12 * i)
 		var dy := -27 + (i * 13 - 21) * interval - 9 * phase
 		var point := Vector2(-_facing * dx, dy).round()
-		draw_line(point, point - Vector2(_facing * (9 + i * 4), 0), Color("e32347", interval * 0.52), 2)
+		draw_line(point, point - Vector2(_facing * (9 + i * 4), 0), Color(tint, interval * 0.65), 2)
 		draw_texture_rect_region(BATS, Rect2(point - Vector2(13, 10), Vector2(26, 20)),
-			Rect2(frame * 26, 0, 26, 20), Color(1.3, 1, 1, interval))
+			Rect2(frame * 26, 0, 26, 20), Color(0.74, 1.6, 2.4, interval) if wing else Color(1.3, 1, 1, interval))
 
 
 func _animate_defeat(delta: float) -> void:

@@ -10,6 +10,7 @@ const Dialog := preload("res://scripts/castle_dialog.gd")
 var _info: Label
 var _point: Label
 var _options_button: Button
+var _blood_button: Button
 
 
 func _ready() -> void:
@@ -26,6 +27,7 @@ func _ready() -> void:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 9)
 	pause_copy.add_child(row)
+	_blood_button = UI.action(row, "Blood", "Сила крови", _open_blood)
 	_options_button = UI.action(row, "Options", "Настройки", _options)
 	UI.action(row, "Menu", "В меню", _home)
 	_point = UI.label(pause_copy, Vector2.ZERO, 350, 12, Color("c4b8cc"))
@@ -58,6 +60,7 @@ func _open() -> void:
 		return
 	_set_paused(true)
 	CastleSave.checkpoint(_level)
+	UI.button(_blood_button, _level.player.blood_drinks >= _level.player.Blood.CHOICE)
 	var taken: int = _level.crown_count()
 	for icon in pause_copy.get_node("Shards").get_children():
 		icon.self_modulate = Color.WHITE if icon.get_index() < taken else Color("4c455f")
@@ -86,6 +89,10 @@ func _dialog(trigger: Button) -> Dialog:
 		trigger.grab_focus()
 	)
 	return overlay
+
+
+func _open_blood() -> void:
+	_dialog(_blood_button).blood_path(_level.player)
 
 
 func _options() -> void:

@@ -2,6 +2,7 @@ extends Node
 
 ## One safe point per run. A save contains numbers, never scene paths or arbitrary
 ## world positions. Loading a gate uses the current level's own marker.
+const Blood := preload("res://scripts/blood_path.gd")
 const ROUTE := [1, 2, 12, 6, 7, 3, 13, 8, 9, 4, 14, 10, 11, 5]
 const LEVELS := [
 	"", "01_basement", "02_guard_wing", "03_grand_gallery", "04_outer_walk",
@@ -145,7 +146,7 @@ func checkpoint(level: Node) -> void:
 	var entry: int = level._entry_blood_drinks
 	var life: int = level._entry_health if level._entry_health > 0 else level.starting_health
 	run = {
-		"lessons": lessons,
+		"lessons": lessons, "form": level.player.preferred_form,
 		"chapter": level.chapter, "title": level.level_title, "point": level._saved_point,
 		"health": life, "entry_blood": entry, "blood": maxi(entry, level._checkpoint_blood),
 		"wave": level._saved_wave, "phase": level._saved_phase,
@@ -171,6 +172,8 @@ func resume_run() -> Error:
 	var level := scene.instantiate()
 	level._entry_attempt_source = "continue"
 	level._entry_blood_drinks = run.entry_blood
+	if run.get("form") == Blood.WING:
+		level.get_node("Vampire").preferred_form = Blood.WING
 	level._saved_point = run.point
 	if run.point == Point.ENTRANCE:
 		level._entry_health = run.health

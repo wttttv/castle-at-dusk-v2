@@ -51,6 +51,7 @@ var _crouch_starts: Dictionary[int, float] = {}
 var _signs: Dictionary[StringName, Texture2D] = {}
 var _meters: Dictionary[StringName, int] = {}
 var _locked := true
+var _repeat := false
 var _pulse := 0
 var _bite := false
 @onready var _surface := Node2D.new()
@@ -220,7 +221,10 @@ func _process(_delta: float) -> void:
 	if not visible:
 		return
 	var locked: bool = not _hero.dash_unlocked()
-	if _locked != locked:
+	var next_icon: Texture2D = _hud.dash_icon.texture_progress
+	if _locked != locked or _repeat != _hero.repeat_ready() or _signs[&"dash"] != next_icon:
+		_signs[&"dash"] = next_icon
+		_repeat = _hero.repeat_ready()
 		_locked = locked
 		_surface.queue_redraw()
 	var pulse := roundi((_hud.feed_icon.scale.x - 1.0) * 24)
@@ -294,6 +298,9 @@ func _paint() -> void:
 		var amount: int = _meters.get(action, 32)
 		var edge := LIGHT if held else Color("ad8054")
 		var face := Color("642337ea") if held else Color("11101cc0")
+		if action == &"dash" and _repeat:
+			face = Color("164f70ef")
+			edge = Color("bdf8ff")
 		if action == &"feed" and _bite:
 			face = Color("811b3df0")
 			edge = Color("ffe6ad")

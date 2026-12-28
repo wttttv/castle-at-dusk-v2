@@ -117,6 +117,31 @@ for(const j of [9,0]) {
 }
 dash.save('ui_dash')
 
+// Branch emblems keep the double motion of the original dash arrow.
+const fang = new Pixels(24,24)
+for(const j of [7,0]){
+  fang.poly([[j+1,3],[j+14,6],[j+10,13],[j+7,17],[j,22],[j+5,12],[j+5,8]],berry)
+  fang.poly([[j+2,4],[j+13,6],[j+9,13],[j+1,21],[j+6,10]],red)
+  fang.poly([[j+6,7],[j+11,7],[j+8,13],[j+2,20],[j+6,11]],pink)
+  fang.path([[j+6,8],[j+10,7],[j+5,16]],white)
+  fang.line(j+4,4,j+10,5,honey)
+}
+diamond(fang,18,17,3,4,red)
+diamond(fang,18,17,1,2,white)
+fang.save('ui_fang')
+
+const wing = new Pixels(24,24)
+for(const [x,y] of [[4,11],[1,8],[0,4]]) {
+  wing.poly([[x,y],[x+10,y+3],[x+16,y+8],[x+13,y+11],[x+7,y+6],[x+1,y+4]],'38416b')
+  wing.path([[x,y],[x+9,y+3],[x+14,y+8]],'3b9ed5',3)
+  wing.path([[x,y-1],[x+9,y+2],[x+14,y+7]],'affbfa')
+  wing.line(x+3,y,x+7,y+1,'ffffff')
+}
+wing.path([[2,4],[12,3],[21,10],[14,20]],'3e5995',3)
+wing.path([[2,4],[12,3],[21,10],[14,20]],'c2faff')
+ruby(wing,18,13,4)
+wing.save('ui_wing')
+
 const settings = new Pixels(24,24)
 for(let i=0;i<8;i++){
   const a=i*PI/4

@@ -332,6 +332,7 @@ func _change_level(path: String, source: String) -> Error:
 		level.set("deaths", deaths)
 		level.set("kills", kills)
 		level.set("parries", parries)
+		level.get_node("Vampire").preferred_form = player.preferred_form
 	if source == "advance":
 		level.set("_entry_health", player.health)
 		level.set("_entry_feed_cooldown", player.feed_cooldown_remaining)
