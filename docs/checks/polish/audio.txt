@@ -1,0 +1,8 @@
+Chromium, muted output. Each row lists [playing, paused, volume_db]. Cues count includes any other active voices.
+MIX {"beneath_the_throne.ogg":[true,false,-14.5],"cues":9,"mode":"on","sentinels.ogg":[false,false,-80.0],"theme":"beneath_the_throne.ogg","usurper.ogg":[false,false,-80.0]}
+MIX {"beneath_the_throne.ogg":[true,true,-94.5],"cues":9,"mode":"duel","sentinels.ogg":[true,false,-13.0],"theme":"sentinels.ogg","usurper.ogg":[false,false,-92.5]}
+MIX {"beneath_the_throne.ogg":[true,true,-94.5],"cues":0,"mode":"off","sentinels.ogg":[true,true,-13.0],"theme":"sentinels.ogg","usurper.ogg":[false,false,-92.5]}
+MIX {"beneath_the_throne.ogg":[true,true,-94.5],"cues":9,"mode":"on","sentinels.ogg":[true,false,-13.0],"theme":"sentinels.ogg","usurper.ogg":[false,false,-92.5]}
+MIX {"beneath_the_throne.ogg":[true,false,-14.5],"cues":9,"mode":"clear","sentinels.ogg":[false,false,-93.0],"theme":"beneath_the_throne.ogg","usurper.ogg":[false,false,-92.5]}
+MIX {"beneath_the_throne.ogg":[true,true,-94.5],"cues":9,"mode":"duel","sentinels.ogg":[false,false,-93.0],"theme":"usurper.ogg","usurper.ogg":[true,false,-12.5]}
+MIX {"beneath_the_throne.ogg":[true,false,-14.5],"cues":11,"mode":"clear","sentinels.ogg":[false,false,-93.0],"theme":"beneath_the_throne.ogg","usurper.ogg":[false,false,-92.5]}

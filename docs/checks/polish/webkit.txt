@@ -1,0 +1,226 @@
+WebKit 26.5 { width: 768, height: 432 } Godot Web. Automated --late, fresh profile, no audio output.
+Entering Подвал at 0.0 s, last segment 0.0 s, deaths 0, blood 0
+Sample t=0.0, stage=1, fps=1, hero=(112.0, 960.0), health=85, music=beneath_the_throne.ogg
+Sample t=5.0, stage=1, fps=60, hero=(964.0, 733.0), health=100, music=beneath_the_throne.ogg
+Sample t=10.0, stage=1, fps=61, hero=(1576.0, 548.0), health=100, music=beneath_the_throne.ogg
+Entering Караульное крыло at 14.0 s, last segment 14.1 s, deaths 0, blood 2
+Sample t=15.0, stage=2, fps=39, hero=(313.0, 440.0), health=85, music=beneath_the_throne.ogg
+Sample t=20.0, stage=2, fps=60, hero=(1480.0, 429.0), health=85, music=beneath_the_throne.ogg
+Sample t=25.0, stage=2, fps=58, hero=(2629.0, 402.0), health=70, music=beneath_the_throne.ogg
+Sample t=30.0, stage=2, fps=60, hero=(3024.0, 382.0), health=71, music=sentinels.ogg
+Sample t=35.0, stage=2, fps=60, hero=(3024.0, 382.0), health=43, music=sentinels.ogg
+Sample t=40.0, stage=2, fps=60, hero=(3272.0, 382.0), health=85, music=beneath_the_throne.ogg
+Entering Терновый сад at 41.3 s, last segment 27.3 s, deaths 0, blood 2
+Sample t=45.0, stage=12, fps=61, hero=(629.0, 468.0), health=100, music=beneath_the_throne.ogg
+Sample t=50.0, stage=12, fps=60, hero=(1819.0, 381.0), health=100, music=beneath_the_throne.ogg
+Sample t=55.0, stage=12, fps=60, hero=(2951.0, 380.0), health=85, music=beneath_the_throne.ogg
+Sample t=60.0, stage=12, fps=60, hero=(4143.0, 521.0), health=100, music=beneath_the_throne.ogg
+Sample t=65.0, stage=12, fps=61, hero=(5132.0, 447.0), health=100, music=beneath_the_throne.ogg
+Sample t=70.0, stage=12, fps=60, hero=(6291.0, 338.0), health=100, music=beneath_the_throne.ogg
+Sample t=75.0, stage=12, fps=60, hero=(7449.0, 344.0), health=100, music=beneath_the_throne.ogg
+Sample t=80.0, stage=12, fps=60, hero=(8639.0, 510.0), health=100, music=sentinels.ogg
+Sample t=85.0, stage=12, fps=60, hero=(8470.0, 510.0), health=100, music=sentinels.ogg
+Sample t=90.0, stage=12, fps=60, hero=(8716.0, 510.0), health=85, music=sentinels.ogg
+Sample t=95.0, stage=12, fps=60, hero=(8707.0, 510.0), health=85, music=sentinels.ogg
+Entering Литейная at 97.9 s, last segment 56.6 s, deaths 0, blood 4
+Sample t=99.9, stage=6, fps=60, hero=(580.0, 360.0), health=85, music=beneath_the_throne.ogg
+Sample t=104.9, stage=6, fps=60, hero=(1745.0, 472.0), health=85, music=beneath_the_throne.ogg
+  Seal 0.0 (cores), t=108.9, 100 HP
+Sample t=109.9, stage=6, fps=59, hero=(2914.0, 674.0), health=100, music=beneath_the_throne.ogg
+  Seal 0.1 (cores), t=110.6, 100 HP
+  Seal 0.2 (cores), t=112.2, 100 HP
+  Seal 1.3 (cores), t=113.3, 100 HP
+  Seal 1.0 (duel), t=114.1, 100 HP
+Sample t=114.9, stage=6, fps=60, hero=(2859.0, 674.0), health=100, music=beneath_the_throne.ogg
+  Seal 1.1 (duel), t=117.1, 100 HP
+Sample t=119.9, stage=6, fps=60, hero=(2717.0, 674.0), health=100, music=beneath_the_throne.ogg
+  Seal 2.2 (duel), t=121.0, 100 HP
+  Seal 2.0 (high), t=121.8, 100 HP
+  Seal 2.1 (high), t=122.1, 100 HP
+  Seal 2.2 (high), t=123.8, 100 HP
+  Seal 2.3 (high), t=124.5, 100 HP
+Sample t=124.9, stage=6, fps=60, hero=(2858.0, 541.0), health=100, music=beneath_the_throne.ogg
+  Seal 3.4 (high), t=125.2, 100 HP
+Sample t=129.9, stage=6, fps=60, hero=(3577.0, 600.0), health=85, music=beneath_the_throne.ogg
+Sample t=134.9, stage=6, fps=60, hero=(4756.0, 454.0), health=85, music=beneath_the_throne.ogg
+Entering Колокольня at 137.3 s, last segment 39.5 s, deaths 0, blood 5
+Sample t=139.9, stage=7, fps=60, hero=(701.0, 1135.0), health=85, music=beneath_the_throne.ogg
+Sample t=144.9, stage=7, fps=63, hero=(1873.0, 983.0), health=85, music=beneath_the_throne.ogg
+  Seal 0.0 (high), t=148.3, 100 HP
+  Seal 0.1 (high), t=148.9, 100 HP
+  Seal 0.2 (high), t=149.5, 100 HP
+Sample t=149.9, stage=7, fps=56, hero=(2789.0, 728.0), health=100, music=beneath_the_throne.ogg
+  Seal 1.3 (high), t=150.2, 100 HP
+  Seal 1.0 (duel), t=151.0, 100 HP
+  Seal 1.1 (duel), t=154.3, 100 HP
+Sample t=154.9, stage=7, fps=62, hero=(2607.0, 822.0), health=100, music=beneath_the_throne.ogg
+  Seal 2.2 (duel), t=159.1, 100 HP
+Sample t=159.9, stage=7, fps=61, hero=(2799.0, 822.0), health=100, music=beneath_the_throne.ogg
+  Seal 2.0 (high), t=159.9, 100 HP
+  Seal 2.1 (high), t=161.2, 100 HP
+  Seal 2.2 (high), t=161.8, 100 HP
+  Seal 2.3 (high), t=163.1, 100 HP
+  Seal 2.4 (high), t=163.7, 100 HP
+  Seal 3.5 (high), t=164.4, 100 HP
+Sample t=164.9, stage=7, fps=59, hero=(2597.0, 822.0), health=100, music=beneath_the_throne.ogg
+Sample t=169.9, stage=7, fps=62, hero=(3692.0, 624.0), health=100, music=beneath_the_throne.ogg
+Sample t=174.9, stage=7, fps=61, hero=(4344.0, 584.0), health=100, music=beneath_the_throne.ogg
+Sample t=179.9, stage=7, fps=62, hero=(5343.0, 448.0), health=85, music=beneath_the_throne.ogg
+Entering Парадная галерея at 180.3 s, last segment 43.0 s, deaths 0, blood 7
+Sample t=184.9, stage=3, fps=60, hero=(1118.0, 385.0), health=85, music=beneath_the_throne.ogg
+Sample t=189.9, stage=3, fps=55, hero=(1731.0, 306.0), health=85, music=beneath_the_throne.ogg
+Sample t=194.9, stage=3, fps=60, hero=(2593.0, 291.0), health=56, music=beneath_the_throne.ogg
+Sample t=199.9, stage=3, fps=60, hero=(3778.0, 312.0), health=85, music=beneath_the_throne.ogg
+Entering Звёздные часы at 202.7 s, last segment 22.4 s, deaths 0, blood 9
+Sample t=204.9, stage=13, fps=60, hero=(618.0, 1644.0), health=100, music=beneath_the_throne.ogg
+Sample t=209.9, stage=13, fps=60, hero=(1731.0, 1516.0), health=88, music=beneath_the_throne.ogg
+Sample t=214.9, stage=13, fps=60, hero=(1530.0, 1319.0), health=100, music=beneath_the_throne.ogg
+Sample t=219.9, stage=13, fps=60, hero=(844.0, 1189.0), health=100, music=beneath_the_throne.ogg
+Sample t=224.9, stage=13, fps=60, hero=(341.0, 1038.0), health=90, music=beneath_the_throne.ogg
+Sample t=229.9, stage=13, fps=61, hero=(1532.0, 858.0), health=100, music=beneath_the_throne.ogg
+Sample t=234.9, stage=13, fps=60, hero=(1678.0, 682.0), health=88, music=beneath_the_throne.ogg
+Sample t=239.9, stage=13, fps=60, hero=(648.0, 574.0), health=90, music=beneath_the_throne.ogg
+Sample t=244.9, stage=13, fps=58, hero=(684.0, 382.0), health=80, music=beneath_the_throne.ogg
+Sample t=249.9, stage=13, fps=60, hero=(1644.0, 302.0), health=100, music=sentinels.ogg
+Sample t=254.9, stage=13, fps=60, hero=(1451.0, 302.0), health=100, music=sentinels.ogg
+Sample t=259.9, stage=13, fps=60, hero=(1451.0, 302.0), health=100, music=sentinels.ogg
+Sample t=264.9, stage=13, fps=60, hero=(1855.0, 302.0), health=100, music=sentinels.ogg
+Sample t=269.9, stage=13, fps=60, hero=(1664.0, 302.0), health=100, music=sentinels.ogg
+Entering Акведук at 273.5 s, last segment 70.8 s, deaths 0, blood 12
+Sample t=274.9, stage=8, fps=44, hero=(418.0, 438.0), health=85, music=beneath_the_throne.ogg
+Sample t=279.9, stage=8, fps=60, hero=(1402.0, 438.0), health=85, music=beneath_the_throne.ogg
+Sample t=284.9, stage=8, fps=60, hero=(2589.0, 470.0), health=85, music=beneath_the_throne.ogg
+  Seal 0.0 (valves), t=285.7, 85 HP
+  Seal 0.1 (valves), t=287.0, 85 HP
+  Seal 0.2 (valves), t=288.2, 76 HP
+  Seal 1.3 (valves), t=289.5, 85 HP
+Sample t=289.9, stage=8, fps=60, hero=(2679.0, 470.0), health=85, music=beneath_the_throne.ogg
+  Seal 1.0 (duel), t=290.3, 85 HP
+  Seal 1.1 (duel), t=293.2, 85 HP
+Sample t=294.9, stage=8, fps=60, hero=(2674.0, 470.0), health=85, music=beneath_the_throne.ogg
+  Seal 1.2 (duel), t=295.2, 85 HP
+  Seal 2.3 (duel), t=299.0, 85 HP
+  Seal 2.0 (valves), t=299.9, 85 HP
+Sample t=299.9, stage=8, fps=60, hero=(2824.0, 470.0), health=85, music=beneath_the_throne.ogg
+  Seal 2.1 (valves), t=301.2, 85 HP
+  Seal 2.2 (valves), t=303.1, 76 HP
+  Seal 2.3 (valves), t=304.4, 76 HP
+Sample t=304.9, stage=8, fps=61, hero=(2694.0, 407.0), health=76, music=beneath_the_throne.ogg
+  Seal 3.4 (valves), t=305.6, 85 HP
+Sample t=309.9, stage=8, fps=61, hero=(3418.0, 411.0), health=85, music=beneath_the_throne.ogg
+  Return to (3349.586, 469.9338) in Акведук, 310.4 s. HP 70
+Sample t=314.9, stage=8, fps=35, hero=(4141.0, 472.0), health=70, music=beneath_the_throne.ogg
+Sample t=319.9, stage=8, fps=60, hero=(5318.0, 448.0), health=70, music=beneath_the_throne.ogg
+Entering Лунная часовня at 320.9 s, last segment 47.4 s, deaths 0, blood 14
+Sample t=324.9, stage=9, fps=60, hero=(1037.0, 528.0), health=70, music=beneath_the_throne.ogg
+Sample t=329.9, stage=9, fps=60, hero=(2227.0, 528.0), health=70, music=beneath_the_throne.ogg
+  Seal 0.0 (mirrors), t=332.6, 100 HP
+  Seal 0.1 (mirrors), t=333.8, 100 HP
+Sample t=334.9, stage=9, fps=60, hero=(2733.0, 456.0), health=100, music=beneath_the_throne.ogg
+  Seal 0.2 (mirrors), t=335.4, 100 HP
+  Seal 0.3 (mirrors), t=336.5, 100 HP
+  Seal 1.4 (mirrors), t=337.8, 100 HP
+  Seal 1.0 (duel), t=338.6, 100 HP
+Sample t=339.9, stage=9, fps=60, hero=(2783.0, 528.0), health=100, music=beneath_the_throne.ogg
+  Seal 1.1 (duel), t=340.2, 100 HP
+  Seal 1.2 (duel), t=344.3, 100 HP
+Sample t=344.9, stage=9, fps=60, hero=(2941.0, 528.0), health=90, music=beneath_the_throne.ogg
+  Seal 2.3 (duel), t=346.5, 100 HP
+  Seal 2.0 (high), t=347.3, 100 HP
+  Seal 2.1 (high), t=348.4, 100 HP
+  Seal 2.2 (high), t=349.7, 90 HP
+Sample t=349.9, stage=9, fps=60, hero=(2749.0, 413.0), health=90, music=beneath_the_throne.ogg
+  Seal 2.3 (high), t=350.3, 90 HP
+  Seal 3.4 (high), t=351.0, 100 HP
+Sample t=354.9, stage=9, fps=60, hero=(3572.0, 526.0), health=70, music=beneath_the_throne.ogg
+Sample t=359.9, stage=9, fps=60, hero=(4208.0, 526.0), health=71, music=beneath_the_throne.ogg
+Sample t=364.9, stage=9, fps=60, hero=(5377.0, 398.0), health=71, music=beneath_the_throne.ogg
+Entering Кровельный обход at 366.3 s, last segment 45.5 s, deaths 0, blood 16
+Sample t=369.8, stage=4, fps=60, hero=(913.0, 564.0), health=71, music=beneath_the_throne.ogg
+Sample t=374.8, stage=4, fps=60, hero=(1553.0, 471.0), health=84, music=beneath_the_throne.ogg
+Sample t=379.8, stage=4, fps=60, hero=(2727.0, 368.0), health=85, music=beneath_the_throne.ogg
+Sample t=384.8, stage=4, fps=60, hero=(3918.0, 182.0), health=85, music=beneath_the_throne.ogg
+Entering Воронье гнездо at 389.6 s, last segment 23.2 s, deaths 0, blood 18
+Sample t=389.8, stage=14, fps=60, hero=(150.0, 673.0), health=85, music=beneath_the_throne.ogg
+Sample t=394.8, stage=14, fps=60, hero=(1340.0, 426.0), health=85, music=beneath_the_throne.ogg
+Sample t=399.8, stage=14, fps=60, hero=(2329.0, 413.0), health=93, music=beneath_the_throne.ogg
+Sample t=404.8, stage=14, fps=59, hero=(3519.0, 603.0), health=93, music=beneath_the_throne.ogg
+Sample t=409.8, stage=14, fps=60, hero=(4647.0, 425.0), health=100, music=beneath_the_throne.ogg
+Sample t=414.8, stage=14, fps=60, hero=(5605.0, 525.0), health=100, music=beneath_the_throne.ogg
+Sample t=419.8, stage=14, fps=60, hero=(6795.0, 512.0), health=100, music=beneath_the_throne.ogg
+Sample t=424.8, stage=14, fps=60, hero=(7985.0, 360.0), health=100, music=beneath_the_throne.ogg
+Sample t=429.8, stage=14, fps=60, hero=(8627.0, 344.0), health=100, music=sentinels.ogg
+Sample t=434.8, stage=14, fps=60, hero=(8445.0, 344.0), health=100, music=sentinels.ogg
+Sample t=439.8, stage=14, fps=60, hero=(8768.0, 344.0), health=85, music=sentinels.ogg
+Sample t=444.8, stage=14, fps=60, hero=(8545.0, 344.0), health=85, music=sentinels.ogg
+Sample t=449.8, stage=14, fps=60, hero=(8607.0, 344.0), health=85, music=sentinels.ogg
+Entering Грозовые крыши at 451.6 s, last segment 62.0 s, deaths 0, blood 20
+Sample t=454.8, stage=10, fps=60, hero=(842.0, 442.0), health=85, music=beneath_the_throne.ogg
+Sample t=459.8, stage=10, fps=60, hero=(1817.0, 518.0), health=85, music=beneath_the_throne.ogg
+  Seal 0.0 (duel), t=464.4, 85 HP
+Sample t=464.8, stage=10, fps=60, hero=(2877.0, 420.0), health=85, music=beneath_the_throne.ogg
+  Seal 0.1 (duel), t=468.5, 85 HP
+Sample t=469.8, stage=10, fps=60, hero=(2996.0, 420.0), health=85, music=beneath_the_throne.ogg
+  Seal 1.2 (duel), t=471.6, 85 HP
+  Seal 1.0 (valves), t=472.5, 85 HP
+  Seal 1.1 (valves), t=474.3, 85 HP
+Sample t=474.8, stage=10, fps=60, hero=(2957.0, 331.0), health=85, music=beneath_the_throne.ogg
+  Seal 1.2 (valves), t=475.6, 85 HP
+  Seal 1.3 (valves), t=477.5, 85 HP
+  Seal 2.4 (valves), t=478.8, 85 HP
+  Seal 2.0 (duel), t=479.6, 85 HP
+Sample t=479.8, stage=10, fps=60, hero=(2940.0, 420.0), health=85, music=beneath_the_throne.ogg
+  Seal 2.1 (duel), t=483.6, 100 HP
+Sample t=484.8, stage=10, fps=61, hero=(2915.0, 420.0), health=100, music=beneath_the_throne.ogg
+  Seal 2.2 (duel), t=487.0, 100 HP
+Sample t=489.8, stage=10, fps=60, hero=(2850.0, 420.0), health=91, music=beneath_the_throne.ogg
+  Seal 3.3 (duel), t=491.1, 100 HP
+Sample t=494.8, stage=10, fps=60, hero=(3421.0, 521.0), health=100, music=beneath_the_throne.ogg
+Sample t=499.8, stage=10, fps=60, hero=(4391.0, 511.0), health=100, music=beneath_the_throne.ogg
+Sample t=504.8, stage=10, fps=60, hero=(5567.0, 428.0), health=100, music=beneath_the_throne.ogg
+Entering Алая цитадель at 505.8 s, last segment 54.2 s, deaths 0, blood 25
+Sample t=509.8, stage=11, fps=60, hero=(1024.0, 546.0), health=100, music=beneath_the_throne.ogg
+Sample t=514.8, stage=11, fps=60, hero=(1995.0, 484.0), health=100, music=beneath_the_throne.ogg
+  Seal 0.0 (duel), t=519.5, 100 HP
+Sample t=519.8, stage=11, fps=60, hero=(2915.0, 520.0), health=100, music=beneath_the_throne.ogg
+  Seal 0.1 (duel), t=522.8, 100 HP
+Sample t=524.8, stage=11, fps=60, hero=(3018.0, 453.0), health=100, music=beneath_the_throne.ogg
+  Seal 0.2 (duel), t=525.1, 100 HP
+Sample t=529.8, stage=11, fps=60, hero=(2830.0, 520.0), health=85, music=beneath_the_throne.ogg
+  Seal 1.3 (duel), t=530.2, 85 HP
+  Seal 1.0 (high), t=531.0, 85 HP
+  Seal 1.1 (high), t=531.3, 85 HP
+  Seal 1.2 (high), t=533.0, 85 HP
+  Seal 1.3 (high), t=533.7, 85 HP
+Sample t=534.8, stage=11, fps=60, hero=(2800.0, 453.0), health=85, music=beneath_the_throne.ogg
+  Seal 2.4 (high), t=534.9, 85 HP
+  Seal 2.0 (duel), t=535.7, 85 HP
+  Seal 2.1 (duel), t=538.1, 85 HP
+Sample t=539.8, stage=11, fps=60, hero=(2814.0, 520.0), health=77, music=beneath_the_throne.ogg
+  Seal 2.2 (duel), t=540.8, 77 HP
+  Seal 2.3 (duel), t=544.1, 82 HP
+Sample t=544.8, stage=11, fps=60, hero=(3012.0, 520.0), health=82, music=beneath_the_throne.ogg
+  Seal 3.4 (duel), t=548.1, 85 HP
+Sample t=549.8, stage=11, fps=60, hero=(3017.0, 520.0), health=85, music=beneath_the_throne.ogg
+Sample t=554.8, stage=11, fps=60, hero=(4145.0, 479.0), health=85, music=beneath_the_throne.ogg
+Sample t=559.8, stage=11, fps=60, hero=(5303.0, 360.0), health=85, music=beneath_the_throne.ogg
+Entering Тронный зал at 562.2 s, last segment 56.5 s, deaths 0, blood 31
+Sample t=564.8, stage=5, fps=60, hero=(689.0, 470.0), health=85, music=beneath_the_throne.ogg
+Sample t=569.8, stage=5, fps=60, hero=(1571.0, 524.0), health=85, music=beneath_the_throne.ogg
+Sample t=574.8, stage=5, fps=60, hero=(1906.0, 389.0), health=85, music=usurper.ogg
+Sample t=579.8, stage=5, fps=60, hero=(2204.0, 398.0), health=85, music=usurper.ogg
+Sample t=584.8, stage=5, fps=60, hero=(1966.0, 470.0), health=85, music=usurper.ogg
+Sample t=589.8, stage=5, fps=60, hero=(1956.0, 470.0), health=85, music=usurper.ogg
+Sample t=594.8, stage=5, fps=60, hero=(1906.0, 470.0), health=97, music=usurper.ogg
+Sample t=599.8, stage=5, fps=60, hero=(1900.0, 470.0), health=97, music=usurper.ogg
+Sample t=604.8, stage=5, fps=60, hero=(1641.0, 524.0), health=97, music=usurper.ogg
+Sample t=609.8, stage=5, fps=60, hero=(1621.0, 449.0), health=97, music=usurper.ogg
+Sample t=614.8, stage=5, fps=62, hero=(1965.0, 470.0), health=100, music=usurper.ogg
+Sample t=619.8, stage=5, fps=61, hero=(2203.0, 398.0), health=85, music=usurper.ogg
+Sample t=624.8, stage=5, fps=60, hero=(2203.0, 398.0), health=85, music=usurper.ogg
+Sample t=629.8, stage=5, fps=60, hero=(1969.0, 470.0), health=85, music=usurper.ogg
+Throne claimed in 633.0 s. Kills 55, parries 13, falls 1, deaths 0, blood 32
+Objects 1976, orphan nodes 0, static bytes 0
+Live route passed: all fourteen chapters and coronation.
+Final save: {"best":633,"run":{},"settings":{"effects":false,"hints":true,"motion":true,"music":false},"version":1}
+WebKit wall seconds 635.473 fps samples after startup 127 min/median/max 1 60 63 errors 0
