@@ -81,6 +81,7 @@ var _shake_jump_pending := false
 var _jump_attack_in := 0.0
 var _hit_reaction := HitReaction.new()
 var _ward: Ward
+var emerging := false
 
 @onready var _spawn := global_position
 @onready var _player := get_tree().get_first_node_in_group("player") as Player
@@ -150,8 +151,19 @@ func _physics_process(delta: float) -> void:
 	_animate(delta)
 
 
+func begin_summon() -> void:
+	emerging = true
+	process_mode = PROCESS_MODE_DISABLED
+	if _state == State.ATTACK:
+		_state = State.GUARD
+		_elapsed = 0.0
+		_animate(0.0)
+	_cooldown = maxf(_cooldown, 0.22)
+	queue_redraw()
+
+
 func can_receive_ward() -> bool:
-	return is_visible_in_tree() and health > 0 and not is_being_drained() and not is_instance_valid(_ward)
+	return not emerging and is_visible_in_tree() and health > 0 and not is_being_drained() and not is_instance_valid(_ward)
 
 
 func grant_ward() -> void:
@@ -172,7 +184,7 @@ func _end_ward() -> void:
 
 
 func take_damage(amount: int, method := "") -> bool:
-	if health == 0 or amount <= 0:
+	if emerging or health == 0 or amount <= 0:
 		return false
 	if is_instance_valid(_ward):
 		_audio.play_at(global_position, Sound.WARD_BREAK, -14.0)
@@ -209,7 +221,7 @@ func _play_hit_sound(away: float) -> void:
 
 
 func is_drainable() -> bool:
-	if health <= 0 or is_instance_valid(_ward):
+	if emerging or health <= 0 or is_instance_valid(_ward):
 		return false
 	var threshold := max_health * (30 if armored else 50)
 	var scaled_health := health * 100

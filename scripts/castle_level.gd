@@ -200,8 +200,14 @@ func _wave_saved(index: int) -> void:
 func _end_trial() -> void:
 	trial.queue_free()
 	trial = null
-	$Enemies.process_mode = Node.PROCESS_MODE_INHERIT
 	$Enemies.show()
+	for enemy in $Enemies.get_children():
+		if enemy.health <= 0:
+			enemy.hide()
+		elif absf(enemy.global_position.x - player.global_position.x) < 730:
+			Trial.Summoning.appear(enemy, self)
+	$Enemies.process_mode = Node.PROCESS_MODE_INHERIT
+	CastleAudio.play_at(_beacon.global_position, CastleAudio.APPEAR, -15, 0.82)
 	_beacon.show()
 	player.refill_health()
 	$HUD.notify("Печать снята   ·   путь свободен")

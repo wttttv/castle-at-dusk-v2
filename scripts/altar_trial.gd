@@ -7,6 +7,7 @@ const Enemy := preload("res://scripts/melee_enemy.gd")
 const Gargoyle := preload("res://scripts/gargoyle.gd")
 const Sound := preload("res://scripts/castle_audio.gd")
 const Flash := preload("res://scripts/combat_flash.gd")
+const Summoning := preload("res://scripts/summoning.gd")
 const Hazard := preload("res://scripts/seal_hazard.gd")
 const HALO := preload("res://assets/game/dusk/halo.png")
 const SYMBOLS := preload("res://assets/game/dusk/sigils.png")
@@ -213,7 +214,8 @@ func _update_guard(delta: float) -> void:
 		foe._jump_attack_in = 0.65
 	foe.attack_damage = mini(foe.attack_damage, 16)
 	add_child(foe)
-	Flash.burst(self, foe.position + Vector2.UP * 28, GOLD)
+	Summoning.appear(foe, self)
+	_audio.play_at(foe.global_position, Sound.APPEAR, -14)
 
 
 func _update_target(delta: float) -> void:
