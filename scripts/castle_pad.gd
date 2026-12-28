@@ -11,6 +11,11 @@ var _device := -1
 func _ready() -> void:
 	process_mode = PROCESS_MODE_ALWAYS
 	# Some platforms only supply keyboard shortcuts for these two UI actions.
+	InputMap.add_action(&"blood_path")
+	var shortcut := InputEventKey.new()
+	shortcut.physical_keycode = KEY_O
+	InputMap.action_add_event(&"blood_path", shortcut)
+	_menu_button(&"blood_path", JOY_BUTTON_BACK)
 	_menu_button(&"ui_accept", JOY_BUTTON_A)
 	_menu_button(&"ui_cancel", JOY_BUTTON_B)
 	Input.joy_connection_changed.connect(_connection)

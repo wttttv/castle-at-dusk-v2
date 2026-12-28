@@ -149,7 +149,10 @@ func _input(event: InputEvent) -> void:
 		if event.pressed and not event.canceled:
 			_switch_mode(true)
 			var action := _hit(event.position)
-			if action == &"pause":
+			if _hud._skills.get_global_rect().has_point(event.position):
+				_release_all()
+				_hud.get_node("Pause").open_skills()
+			elif action == &"pause":
 				_pause()
 			else:
 				if action == &"crouch":

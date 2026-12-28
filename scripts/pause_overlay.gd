@@ -46,6 +46,13 @@ func _pause_if_playing() -> void:
 
 
 func _input(event: InputEvent) -> void:
+	if event.is_action_pressed(&"blood_path") and not _level.finished:
+		get_viewport().set_input_as_handled()
+		if not visible:
+			open_skills()
+		elif $Shade.visible:
+			_open_blood()
+		return
 	var close := visible and event.is_action_pressed(&"ui_cancel")
 	if (event.is_action_pressed(&"pause") or close) and not _level.finished and not _level._changing_scene:
 		get_viewport().set_input_as_handled()
@@ -80,15 +87,27 @@ func _open() -> void:
 	_resume_button.grab_focus()
 
 
-func _dialog(trigger: Button) -> Dialog:
+func _dialog(trigger: Button = null) -> Dialog:
 	$Shade.hide()
 	var overlay := Dialog.new()
 	add_child(overlay)
 	overlay.closed.connect(func():
 		$Shade.show()
-		trigger.grab_focus()
+		if trigger:
+			trigger.grab_focus()
+		else:
+			_resume()
 	)
 	return overlay
+
+
+func open_skills() -> void:
+	# Return straight to the fight when opened from the HUD, and back to the
+	# pause card when it was the caller. Both paths use the same equipment state.
+	if visible or get_tree().paused or _level.finished or _level._changing_scene or _level.player.health <= 0:
+		return
+	_set_paused(true)
+	_dialog().blood_path(_level.player)
 
 
 func _open_blood() -> void:

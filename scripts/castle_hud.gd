@@ -9,6 +9,8 @@ const Player := preload("res://scripts/player.gd")
 var _player: Player
 var _chapter: Label
 var _progress: Label
+var _skills: Button
+var _skill_key: Label
 var _hint: Label
 var _boss_bar: ProgressBar
 var _location := ""
@@ -54,6 +56,22 @@ func _ready() -> void:
 	_chapter = UI.label(self, Vector2(214, 11), 340, 15, UI.IVORY)
 	_progress = UI.label(self, Vector2(48, 30), 145, 11)
 	_progress.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	# The whole crest and progress meter form one generously sized target.
+	_skills = Button.new()
+	_skills.name = "BloodPath"
+	_skills.flat = true
+	_skills.focus_mode = Control.FOCUS_NONE
+	_skills.action_mode = BaseButton.ACTION_MODE_BUTTON_PRESS
+	_skills.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	_skills.size = Vector2(203, 46)
+	for state in ["normal", "hover", "pressed", "hover_pressed"]:
+		_skills.add_theme_stylebox_override(state, StyleBoxEmpty.new())
+	add_child(_skills)
+	_skills.pressed.connect($Pause.open_skills)
+	_skill_key = UI.label(_skills, Vector2(142, 23), 44, 12, UI.GOLD)
+	_skill_key.add_theme_stylebox_override("normal", UI.frame(UI.SLATE, 7, 2))
+	_skills.mouse_entered.connect(func(): _skill_key.modulate = Color(1.6, 1.4, 1.25))
+	_skills.mouse_exited.connect(func(): _skill_key.modulate = Color.WHITE)
 	_hint = UI.label(self, Vector2(104, 51), 0, 12)
 	var hint_box := UI.frame(UI.SLOT, 8, 2)
 	hint_box.content_margin_left = 12
@@ -99,6 +117,9 @@ func _input_mode(touch: bool) -> void:
 	_pad = CastlePad.active and not touch
 	_help.text = ("Стик или крестовина   ·   движение и присед\nA   Прыжок      X   Меч      Y   Кровь      RB   Рывок\nДля парирования ударьте перед атакой врага" if _pad else _keyboard_help)
 	$Abilities/Attack/Key.text = "X" if _pad else "ЛКМ / K"
+	_skills.tooltip_text = "Сила крови   ·   " + ("View" if _pad else "O")
+	_skill_key.text = "Сила" if _touch else "View" if _pad else "O  +"
+	_skill_key.add_theme_font_size_override("font_size", 11 if _pad or _touch else 12)
 	$PauseButton.tooltip_text = "Пауза  ·  Start" if _pad else "Пауза  ·  Esc"
 	_layout()
 
@@ -116,6 +137,9 @@ func _layout() -> void:
 	$Top.scale = _trim.scale
 	_progress.position = anchor + Vector2(48, 30) * factor
 	_progress.scale = _trim.scale
+	_skills.position = anchor + Vector2(5, 5) * factor
+	_skills.scale = _trim.scale
+	_skills.visible = not finish.visible
 	$Time.scale = Vector2.ONE * (1.62 if tall else 1.0)
 	$Time.position = Vector2(404, roundf(hud_y - 26)) if tall else Vector2(570 if _touch else 585, 10)
 	_chapter.scale = Vector2.ONE * (1.75 if tall else 1.0)
@@ -216,7 +240,7 @@ func show_finish() -> void:
 Капель   %d     ·     Смертей   %d" % [level.kills, level.parries, _player.blood_drinks, level.deaths]
 	list.move_child(detail, 3)
 	UI.action(list, "Menu", "В главное меню", level.main_menu)
-	for control in [_chapter, _boss_bar, _hint, _progress, _trim, _skill, $Top, $Time, $Abilities, $PauseButton]:
+	for control in [_chapter, _boss_bar, _hint, _progress, _trim, _skill, _skills, $Top, $Time, $Abilities, $PauseButton]:
 		control.hide()
 	finish.show()
 	_fit_finish.call_deferred()
@@ -250,7 +274,8 @@ func track_player(player: Player) -> void:
 
 func _blood_milestone(drops: int) -> void:
 	if drops == Blood.CHOICE:
-		_skill_tip("Рывок «%s»   ·   смена в паузе" % Blood.form_name(_player.dash_form()), 4.0)
+		var shortcut := "Капля слева" if _touch else "View" if _pad else "O"
+		_skill_tip("%s   ·   выбрать технику рывка" % shortcut, 3.6)
 	elif drops != Blood.DASH:
 		_skill_tip("%s   ·   %s" % [Blood.NAMES[drops], Blood.BENEFITS[drops]], 3.2)
 
@@ -417,7 +442,7 @@ func _process(delta: float) -> void:
 		if goal > 0:
 			_progress.text = "%s   %d / %d" % [Blood.NAMES[goal], _blood, goal]
 		else:
-			_progress.text = "%s  ·  Капель %d" % [Blood.form_name(_form), _blood]
+			_progress.text = "%s  ·  %d" % [Blood.form_name(_form), _blood]
 		blood_bar.max_value = goal if goal > 0 else Blood.ARMOR
 		blood_bar.value = _blood
 		blood_bar.queue_redraw()

@@ -147,6 +147,7 @@ func close() -> void:
 
 
 func _input(event: InputEvent) -> void:
-	if visible and (event.is_action_pressed(&"pause") or event.is_action_pressed(&"ui_cancel")):
+	var close_skills := _list.has_node("Forms") and event.is_action_pressed(&"blood_path")
+	if visible and (close_skills or event.is_action_pressed(&"pause") or event.is_action_pressed(&"ui_cancel")):
 		get_viewport().set_input_as_handled()
 		close()

@@ -17,6 +17,23 @@ func _run() -> void:
 	var hero: Player = current_scene.player
 	var hud := current_scene.get_node("HUD")
 	var menu := hud.get_node("Pause")
+	var frozen: float = current_scene.elapsed
+	await _shortcut()
+	if not _check(paused and menu.has_node("Dialog") and not menu.get_node("Shade").visible
+			and current_scene.elapsed == frozen, "Physical O opens skills from the fight and freezes time"):
+		return
+	await _shortcut(true)
+	if not _check(paused and menu.get_node("Dialog").visible, "Held key does not toggle the panel"):
+		return
+	await _shortcut()
+	if not _check(not paused and not menu.visible and not menu.has_node("Dialog"), "Second O returns directly to play"):
+		return
+	hud._skills.pressed.emit()
+	await _frames(3)
+	menu.get_node("Dialog")._list.get_node("Back").pressed.emit()
+	await _frames(2)
+	if not _check(not paused and not menu.visible, "Crest shortcut and Done"):
+		return
 	hero.blood_drinks = 3
 	if not _check(hero.bite_interval() == 4.0 and not hero.dash_unlocked(), "Thirst precedes the dash"):
 		return
@@ -122,6 +139,16 @@ func _run() -> void:
 		return
 	print("Blood path passed: milestones, pause, two forms, ward, cooldowns, armor, fall, save and reset.")
 	quit(0)
+
+
+func _shortcut(repeat := false) -> void:
+	for down in [true, false]:
+		var event := InputEventKey.new()
+		event.physical_keycode = KEY_O
+		event.pressed = down
+		event.echo = repeat and down
+		Input.parse_input_event(event)
+		await _frames(3)
 
 
 func _dash() -> void:

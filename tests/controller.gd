@@ -70,6 +70,12 @@ func _run() -> void:
 	await _button(JOY_BUTTON_RIGHT_SHOULDER)
 	if not _expect(hero.dash_cooldown_remaining > 0, "RB dashes"):
 		return
+	await _button(JOY_BUTTON_BACK)
+	if not _expect(paused and hud.has_node("Pause/Dialog"), "View opens blood techniques"):
+		return
+	await _button(JOY_BUTTON_B)
+	if not _expect(not paused and not hud.get_node("Pause").visible, "B closes straight to combat"):
+		return
 	await _button(JOY_BUTTON_START)
 	if not _expect(paused and "RB" in hud.get_node("Pause/Shade/Center/Card/Copy/Controls").text, "Start pauses"):
 		return
