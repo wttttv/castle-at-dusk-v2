@@ -32,21 +32,21 @@ func _ready() -> void:
 		if chapter == 14 and i in Paths.WINDS:
 			currents.append(at + Vector2(extent.z - 46, 0))
 		var hook := at + Vector2(70 if i > 0 else 212, -116)
+		if chapter == 13 and i in Paths.DANGERS[chapter]:
+			hook.x = at.x + extent.z - 46
 		var clear: bool = i != Paths.MIDPOINT[chapter] and i < course.size() - 1
-		if clear and extent.z >= 200 and not _under_balcony(hook.x, hook.y):
+		if clear and not (chapter == 13 and extent.z <= 218) and extent.z >= 200 and not _under_balcony(hook.x, hook.y):
 			var light := Lantern.instantiate() as Node2D
 			light.position = hook
 			if chapter == 13:
 				var top := 0.0
 				for beam: Vector3 in course:
 					if beam.x <= hook.x and beam.x + beam.z >= hook.x and beam.y < hook.y - 44:
-						top = maxf(top, beam.y + 13.0)
+						top = maxf(top, beam.y + (14 if beam.z <= 218 else 36))
 				light.set("support", top - hook.y)
 			else:
 				light.set("support", at.y - hook.y)
 			$Decor.add_child(light)
-		if extent.z > 370 and i > 0 and i + 1 < course.size() and chapter == 13:
-			_prop(5, at + Vector2(0.75 * extent.z, -223))
 	for extent: Vector3 in Paths.BRANCHES[chapter]:
 		_surface(extent, true)
 	var last: Vector3 = course.back()

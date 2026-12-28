@@ -21,10 +21,21 @@ var _realm: int
 var _time := 0.0
 var _view: Rect2
 var _scroll: Vector2
+var _bearings: Array[Vector2] = []
 
 
 func _ready() -> void:
 	_realm = _wing.chapter
+	if _realm in [3, 13]:
+		for root: Vector2 in _wing.obstacles:
+			var pivot := root + Vector2.UP * 180
+			var bearing := Vector2(pivot.x, 0)
+			for beam in _wing.get_node("Terrain").get_children():
+				if pivot.x < beam.position.x or pivot.x > beam.position.x + beam.size.x:
+					continue
+				if beam.position.y < pivot.y:
+					bearing.y = maxf(bearing.y, minf(pivot.y, beam.position.y + beam.size.y - 2))
+			_bearings.append(bearing)
 	_front = Node2D.new()
 	_front.z_as_relative = false
 	_front.z_index = 2
@@ -79,16 +90,16 @@ func _garden() -> void:
 	draw_rect(_view.grow(4), Color("0c142a"))
 	for i in 2:
 		var x := start.x - fposmod(roundf(_scroll.x * 0.21), 1024) + i * 1024
-		draw_texture_rect(PINE, Rect2(x, start.y - 16, 1024, _view.size.y + 28), false, tint)
-	var sun := start + Vector2(514 - 94 * cos(_scroll.x * 0.001), 135).round()
+		draw_texture_rect(PINE, Rect2(x, start.y - 16 - roundf(_scroll.y * 0.065), 1024, _view.size.y + 56), false, tint)
+	var sun := start + Vector2(560 - _scroll.x * 0.026, 135 - _scroll.y * 0.04).round()
 	draw_texture_rect(HALO, Rect2(sun - Vector2.ONE * 163, Vector2.ONE * 326), false,
 		Color("fff7a18e").lerp(Color("aae3ff6a"), night))
 	draw_circle(sun, 27, Color("fff3bf8a").lerp(Color("dcffffa9"), night))
 	for i in 5:
 		var x := start.x - fposmod(roundf(_scroll.x * 0.78), 268) + i * 268
 		var y := start.y - 54 - roundf(_scroll.y * 0.1)
-		draw_texture_rect(ARCADE, Rect2(x, y, 270, 616), false, Color("86bfcbae"))
-		draw_texture_rect(BOWER, Rect2(x, start.y - 28, 269, 291), false, Color("cadff7"))
+		draw_texture_rect(ARCADE, Rect2(x, y, 270, maxf(616, _view.end.y - y + 6)), false, Color("86bfcbae"))
+		draw_texture_rect(BOWER, Rect2(x, y + 26, 269, 291), false, Color("cadff7"))
 	if not CastleSave.settings.motion:
 		return
 	for i in 21:
@@ -115,7 +126,7 @@ func _observatory() -> void:
 			draw_rect(Rect2(pos - Vector2(2, 0), Vector2(6, 1)), tint)
 	for i in 4:
 		var x := start.x - fposmod(roundf(_scroll.x * 0.78 + 58), 650) + (i - 1) * 650 + 270
-		var center := Vector2(x, start.y + 203 - roundf(_scroll.y * 0.038))
+		var center := Vector2(x, start.y + 271 - roundf(_scroll.y * 0.10))
 		draw_texture_rect(HALO, Rect2(center - Vector2.ONE * 273, Vector2.ONE * 546), false, Color("ba6ef831"))
 		draw_texture_rect(WHEEL, Rect2(center - Vector2.ONE * 149, Vector2.ONE * 298), false, Color("bbaaff7d"))
 		for j in 2:
@@ -202,16 +213,38 @@ func _gear(layer: Node2D, pos: Vector2, diameter: int, rate: float, color: Color
 		Rect2(frame * 64, 0, 64, 64), color)
 
 
+func _hanger(pivot: Vector2, bearing: Vector2) -> void:
+	var span := pivot.y - bearing.y
+	if span < 8:
+		return
+	_front.draw_rect(Rect2(bearing - Vector2(4, 0), Vector2(8, span)), INK)
+	_front.draw_rect(Rect2(bearing - Vector2(2, 0), Vector2(4, span)), Color("59495f"))
+	_front.draw_rect(Rect2(bearing - Vector2(2, 0), Vector2(1, span)), Color("936758"))
+	for side in [-1, 1]:
+		var start := bearing + Vector2(18 * side, 0)
+		var end := bearing + Vector2(0, minf(26, span))
+		_front.draw_line(start, end, INK, 5)
+		_front.draw_line(start, end, Color("795364"), 2)
+	_front.draw_rect(Rect2(bearing - Vector2(22, 0), Vector2(44, 5)), INK)
+	_front.draw_rect(Rect2(bearing - Vector2(21, 0), Vector2(42, 2)), Color("976250"))
+	for offset in range(13, int(span) - 13, 36):
+		var collar := bearing + Vector2(-6, offset)
+		_front.draw_rect(Rect2(collar, Vector2(12, 6)), INK)
+		_front.draw_rect(Rect2(collar + Vector2(1, 1), Vector2(10, 2)), Color("99684b"))
+
+
 func _draw_dangers() -> void:
 	if not _view.has_area():
 		return
 	for i in _wing.obstacles.size():
 		var root: Vector2 = _wing.obstacles[i]
-		if not _view.grow(205).has_point(root):
-			continue
 		if _realm in [3, 13]:
+			var head := _bearings[i]
+			if not _view.intersects(Rect2(head - Vector2(132, 0), Vector2(264, root.y - head.y + 28))):
+				continue
 			var pivot := root + Vector2.UP * 180
 			var blade: Vector2 = _wing.pendulum(i)
+			_hanger(pivot, head)
 			_front.draw_rect(Rect2(pivot - Vector2(14, 9), Vector2(28, 17)), INK)
 			_front.draw_rect(Rect2(pivot - Vector2(12, 7), Vector2(24, 13)), Color("4a3e57"))
 			for dx in [-10, 9]:
@@ -223,7 +256,8 @@ func _draw_dangers() -> void:
 			_front.draw_texture_rect(HALO, Rect2(blade - Vector2.ONE * 38, Vector2.ONE * 76), false, Color("ff5d43b6"))
 			_gear(_front, blade, 39, 1.1, Color.WHITE)
 			continue
-		_spikes(root, _wing.hazard_phase(i))
+		if _view.grow(80).has_point(root):
+			_spikes(root, _wing.hazard_phase(i))
 
 
 func _spikes(root: Vector2, phase: float) -> void:

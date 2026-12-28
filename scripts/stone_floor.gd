@@ -51,7 +51,7 @@ func _draw() -> void:
 			var inset := minf(6, bottom * 0.3)
 			var anchor := Vector2(x, bottom - inset)
 			draw_texture_rect(CORBEL, Rect2(anchor - Vector2(12, 0), Vector2(24, 28)), false, Color("8c849e"))
-			if outside and bottom <= 24:
+			if (outside and bottom <= 24) or (level and level.get("chapter") in [4, 9]):
 				var depth := 44.0
 				if level.get("world_size") != null:
 					depth = maxf(depth, level.world_size.y - position.y - bottom)
@@ -59,23 +59,29 @@ func _draw() -> void:
 					if slab == self or slab.position.y <= position.y + bottom:
 						continue
 					if position.x + x >= slab.position.x and position.x + x <= slab.position.x + slab.size.x:
-						depth = minf(depth, slab.position.y - position.y - bottom + 2)
+						var y: float = slab.position.y - slab.rise * (position.x + x - slab.position.x) / slab.size.x
+						depth = minf(depth, y - position.y - bottom + 2)
 				var post := Rect2(x - 6, bottom, 12, depth)
 				draw_rect(post, Color("131124"))
 				draw_rect(Rect2(x - 4, bottom, 3, depth), Color("34314b"))
 				draw_rect(Rect2(x + 2, bottom, 1, depth), Color("4a3651"))
 				draw_rect(Rect2(x - 8, bottom, 16, 5), Color("624556"))
 			elif gothic:
-				var metal := Color("51405c")
-				var hook := Vector2(x, -66)
-				draw_line(hook, Vector2(x, 0), Color("171427"), 4)
-				draw_dashed_line(hook, Vector2(x, 0), metal, 2, 4)
-				var brace := Vector2(x + (19 if i == 0 else -19), -4)
-				draw_line(hook, brace, Color("171427"), 3)
-				draw_line(hook, brace, metal, 1)
-				draw_circle(hook, 5, Color("171327"))
-				draw_circle(hook, 3, Color("84604b"))
-				draw_rect(Rect2(hook - Vector2(1, 1), Vector2(2, 2)), Color("dfa970"))
+				# Bolt the consoles to the rear masonry, clear of the playable surface.
+				var plate := anchor + Vector2(0, 17)
+				draw_rect(Rect2(plate - Vector2(9, 6), Vector2(18, 12)), Color("141328"))
+				draw_rect(Rect2(plate - Vector2(8, 5), Vector2(16, 8)), Color("524153"))
+				for side in [-5, 5]:
+					var bolt := plate + Vector2(side, -1)
+					draw_circle(bolt, 2, Color("171327"))
+					draw_circle(bolt, 1, Color("c48c54"))
+				if level and level.get("chapter") == 13:
+					var direction := 1 if i < fixtures else -1
+					var end := Vector2(x + direction * 34, bottom - 2)
+					draw_line(plate, end, Color("100f24"), 6)
+					draw_line(plate, end, Color("6c4e52"), 2)
+					draw_circle(plate, 4, Color("151125"))
+					draw_circle(plate, 2, Color("b47443"))
 	elif bottom >= 44 and size.x >= 90 and steps == 1:
 		var spans := maxi(1, roundi((size.x - 56) / 154))
 		for i in spans + 1:

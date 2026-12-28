@@ -10,9 +10,10 @@ enum Kind { KILN, BELL, SLUICE, RAIN }
 		queue_redraw()
 
 const Belfry := preload("res://scripts/belfry.gd")
-const IRON := Color("#171923")
-const EDGE := Color("#635047")
-const BRASS := Color("#bc9252")
+const MASONRY := preload("res://assets/game/dusk/ashlar.png")
+const SPILLWAY := preload("res://assets/game/dusk/spillway.png")
+const FLUE := preload("res://assets/game/dusk/flue.png")
+const HEARTH := preload("res://assets/game/dusk/hearth.png")
 
 var _ticks := 0.0
 var _frame := 0
@@ -65,41 +66,9 @@ func _draw() -> void:
 
 
 func _kiln() -> void:
-	# Soot-dark chimney, staggered keystones, then three layers of rising coals.
-	draw_rect(Rect2(-33, -420, 66, 420), Color("#241922"))
-	for y in range(-400, -85, 16):
-		draw_rect(Rect2(-28, y, 56, 14), Color("#3d2c30"))
-		draw_rect(Rect2(-22 + posmod(y, 42), y, 2, 14), Color("#291e25"))
-	for y in [-214, -158, -116]:
-		draw_rect(Rect2(-36, y, 72, 10), IRON)
-		draw_rect(Rect2(-34, y, 68, 3), EDGE)
-	draw_rect(Rect2(-58, -84, 116, 84), IRON)
-	draw_rect(Rect2(-42, -100, 84, 30), IRON)
-	for side in [-1, 1]:
-		for i in 6:
-			var x: int = side * (48 - maxi(0, i - 3) * 7) - 9
-			draw_rect(Rect2(x, -16 * (i + 1), 18, 14), Color("#594043"))
-			draw_rect(Rect2(x + 2, -16 * (i + 1), 14, 2), EDGE)
-			draw_rect(Rect2(x + 7 - side * 6, -16 * (i + 1) + 2, 4, 12), Color("#86433a"))
-	for y in range(-76, 0, 4):
-		var span := mini(36, 16 + y + 76)
-		draw_rect(Rect2(-span, y, span * 2, 4), Color("#722534"))
-	for i in 16:
-		var height := 18 + posmod(i * 19 + _frame * 4, 34)
-		var x := i * 4 - 32
-		draw_rect(Rect2(x, -height, 4, height), Color("#df4323"))
-		draw_rect(Rect2(x, -height + 14, 4, height - 14), Color("#ff9433"))
-		draw_rect(Rect2(x, -height - 8, 2, 4), Color("#ffaf54"))
-	for x in range(-30, 32, 12):
-		draw_rect(Rect2(x, -60, 4, 60), IRON)
-		draw_rect(Rect2(x, -54, 1, 46), Color("#ba5334"))
-	for y in [-54, -19, -6]:
-		draw_rect(Rect2(-38, y, 76, 6), IRON)
-		draw_rect(Rect2(-38, y, 76, 2), EDGE)
-	draw_rect(Rect2(-18, -103, 36, 22), EDGE)
-	draw_rect(Rect2(-14, -100, 28, 16), IRON)
-	for x in [-9, 0, 9]:
-		draw_rect(Rect2(x - 1, -96, 3, 8), BRASS)
+	var chimney := maxf(position.y, 100) - 51.0
+	draw_texture_rect(FLUE, Rect2(-36, -chimney - 51, 72, chimney), true, Color("9587a1"))
+	draw_texture_rect_region(HEARTH, Rect2(-58, -112, 116, 112), Rect2((_frame % 12) * 116, 0, 116, 112), Color("dfd3de"))
 
 
 func _bell() -> void:
@@ -107,18 +76,28 @@ func _bell() -> void:
 
 
 func _sluice() -> void:
-	# A broken drain sits below the traversable edge. Water never hides a landing.
-	draw_rect(Rect2(-32, -10, 64, 40), IRON)
-	draw_rect(Rect2(-36, -10, 72, 6), Color("#55575b"))
-	draw_rect(Rect2(-28, -2, 56, 22), Color("#313445"))
-	for x in range(-24, 24, 8):
-		draw_rect(Rect2(x, 0, 6, 20), Color("#132539"))
-		draw_rect(Rect2(x, 14, 8, 250), Color("#355875"))
-		for i in 5:
-			var y := 16 + posmod(x * 13 + _frame * 8 + i * 46, 230)
-			draw_rect(Rect2(x, y, 6, 18), Color("#588bad"))
-			draw_rect(Rect2(x + 2, y + 4, 2, 6), Color("#9fc6d7"))
-	draw_rect(Rect2(-25, 16, 50, 3), Color("#9bc4db"))
+	# Both abutments overlap the masonry behind the gap. No horizontal landing rim.
+	const FALL := 230
+	draw_texture_rect(MASONRY, Rect2(-56, 32, 112, FALL), true, Color("5b6081"))
+	draw_texture_rect(SPILLWAY, Rect2(-56, -18, 112, 80), false, Color("b1b8cf"))
+	draw_rect(Rect2(-27, 38, 54, FALL), Color("101e39"))
+	for lane in 8:
+		var x := lane * 6 - 24
+		var lip := 32 + roundi(sin(_frame * 0.53 + lane) * 2)
+		var water := Color("255577") if lane % 3 == 0 else Color("285e8b")
+		draw_rect(Rect2(x, lip, 6, FALL), water)
+		draw_rect(Rect2(x + 1, lip, 2, FALL), Color("366d93"))
+		for i in 4:
+			var y := 38 + posmod(lane * 173 + _frame * 7 + i * 58 + i * lane, FALL)
+			var shine := Color("629cc0") if i % 2 == 0 else Color("4a86ae")
+			draw_rect(Rect2(x + 1, y, 2, 14 + i * 3), shine)
+			draw_rect(Rect2(x + 4, y - 3, 1, 7), Color("75beda"))
+		draw_rect(Rect2(x, lip, 6, 3), Color("6399bc"))
+		draw_rect(Rect2(x + 1, lip, 4, 1), Color("b4deef"))
+	for i in 9:
+		var phase := posmod(i * 11 + _frame, 16)
+		var x := (23 + mini(4, phase >> 1)) * (-1 if i % 2 else 1)
+		draw_rect(Rect2(x, 35 + phase * phase * 0.42, 2, 3), Color("a3dcf9", 1.0 - phase / 16.0))
 
 
 func _rain() -> void:

@@ -67,11 +67,6 @@ shader = ExtResource("2_na163")
 shader_parameter/cut_glass = false
 shader_parameter/glass_rect = Vector4(0, 0, 0, 0)
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_6r0bo"]
-shader = ExtResource("2_na163")
-shader_parameter/cut_glass = false
-shader_parameter/glass_rect = Vector4(0, 0, 0, 0)
-
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_1xur2"]
 shader = ExtResource("2_na163")
 shader_parameter/cut_glass = false
@@ -241,13 +236,6 @@ material = SubResource("ShaderMaterial_h3sqs")
 position = Vector2(883, 766)
 script = ExtResource("4_prop")
 kind = 8
-accent = Color(0.38431373, 0.20392157, 0.2627451, 1)
-
-[node name="ServiceStairRelief" type="Node2D" parent="Decor" unique_id=1666173369]
-material = SubResource("ShaderMaterial_6r0bo")
-position = Vector2(1625, 540)
-script = ExtResource("4_prop")
-kind = 9
 accent = Color(0.38431373, 0.20392157, 0.2627451, 1)
 
 [node name="WellRubble" type="Node2D" parent="Decor" unique_id=352612807]

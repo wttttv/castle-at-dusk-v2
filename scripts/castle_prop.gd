@@ -22,7 +22,7 @@ const EMBROIDERY := [
 	"........+........",
 ]
 
-@export_enum("Фонарь", "Колонна", "Дверь", "Горгулья", "Люстра", "Знамя", "Трон", "Решётка", "Обломки", "Лестница в глубине", "Опора башни", "Надвратная башня") var kind: int
+@export_enum("Фонарь", "Колонна", "Дверь", "Горгулья", "Люстра", "Знамя", "Трон", "Решётка", "Обломки", "Опора башни:10", "Надвратная башня:11") var kind: int
 @export var accent := Color("#623039")
 
 
@@ -94,11 +94,6 @@ func _draw() -> void:
 			draw_texture_rect_region(RELIEFS, Rect2(-64, -144, 128, 144), Rect2(128, 0, 128, 144))
 		10: _buttress()
 		11: _gatehouse()
-		9:
-			for i in 12:
-				var p := Vector2(-48 + i * 7, -6 - i * 6)
-				draw_rect(Rect2(p, Vector2(26, 6 + i * 6)), Color("1e192f"))
-				draw_rect(Rect2(p, Vector2(26, 2)), Color("484158"))
 
 
 func _set_decor_light(night: float) -> void:
