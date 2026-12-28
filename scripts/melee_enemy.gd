@@ -28,6 +28,7 @@ const JUMP_ATTACK_INTERVAL := 1.65
 const KNIGHT_JUMP_ATTACK_INTERVAL := 3.5
 const KNIGHT_JUMP_LANDING_RECOVERY := 0.85
 const HURT_DURATION := 0.20
+const STUN_DURATION := 0.62
 const DEATH_DURATION := 0.8
 const BLOOD_PULSE_PERIOD := 0.85
 const BLOOD_PULSE_GROWTH := 0.16
@@ -80,6 +81,7 @@ var _jump_hit_player := false
 var _shake_jump_pending := false
 var _jump_attack_in := 0.0
 var _hit_reaction := HitReaction.new()
+var _stun := 0.0
 var _ward: Ward
 var emerging := false
 
@@ -92,7 +94,31 @@ var emerging := false
 @onready var _strike_time := wind_up
 
 
+func stagger() -> void:
+	if health <= 0 or is_being_drained() or emerging:
+		return
+	_stun = STUN_DURATION
+	_state = State.HURT
+	_elapsed = 0.0
+	_cooldown = maxf(_cooldown, STUN_DURATION + 0.28)
+	_jump_hit_pending = false
+	_shake_jump_pending = false
+	_hit_reaction.begin(-_facing)
+	queue_redraw()
+
+
+func _tick_stun(delta: float) -> void:
+	if _stun > 0.0:
+		_stun = maxf(0, _stun - delta)
+		queue_redraw()
+
+
+func _stun_frame() -> int:
+	return mini(7, floori(8.0 * (1.0 - _stun / STUN_DURATION)))
+
+
 func _physics_process(delta: float) -> void:
+	_tick_stun(delta)
 	var previous_elapsed := _elapsed
 	_elapsed += delta
 	_cooldown = maxf(0.0, _cooldown - delta)
@@ -121,7 +147,7 @@ func _physics_process(delta: float) -> void:
 			if _elapsed >= (0.40 if armored else 0.22):
 				_state = State.GUARD
 		State.HURT:
-			if _elapsed >= HURT_DURATION:
+			if _elapsed >= HURT_DURATION and _stun <= 0:
 				_state = State.GUARD
 		State.DEFEATED:
 			if _elapsed >= DEATH_DURATION and is_on_floor():
@@ -212,6 +238,8 @@ func take_damage(amount: int, method := "") -> bool:
 	else:
 		_state = State.HURT
 		_cooldown = maxf(_cooldown, HURT_DURATION + 0.12)
+		if method == "reflection":
+			stagger()
 	return true
 
 
@@ -239,6 +267,7 @@ func is_drainable() -> bool:
 func begin_drain() -> bool:
 	if not is_drainable() or not is_on_floor() or _state == State.DRAINED:
 		return false
+	_stun = 0
 	_state = State.DRAINED
 	_elapsed = 0.0
 	_jump_goal_x = INF
@@ -265,6 +294,7 @@ func finish_drain() -> void:
 
 
 func _defeat(method: String) -> void:
+	_stun = 0
 	_state = State.DEFEATED
 	_elapsed = 0.0
 	set_deferred("collision_layer", 0)
@@ -282,6 +312,8 @@ func _draw() -> void:
 	var top := -76 if armored or spellcaster else -59
 	if passive and is_drainable():
 		top = -48
+	if _stun > 0:
+		_draw_stars(top - 10)
 	var casting := _state == State.ATTACK and _elapsed < _strike_time
 	if health < max_health or casting or _jump_hit_pending:
 		draw_rect(Rect2(-18, top, 36, 5), Color("140f22"))
@@ -322,6 +354,19 @@ func _draw() -> void:
 			draw_rect(Rect2(p + Vector2(-radius * t if side < 0 else 0.0, -3),
 				Vector2(radius * t, 3)), Color("ff863d"))
 			draw_line(p + Vector2(0, -8), p + Vector2(5 * side, -13), Color("ffe1a0"), 2)
+
+
+func _draw_stars(y: int) -> void:
+	var phase := 1.0 - _stun / STUN_DURATION
+	var radius := 18.0 + 5.0 * sin(phase * PI)
+	for i in 3:
+		var angle := phase * TAU + TAU * i / 3
+		var point := Vector2(radius * cos(angle), y + 5 * sin(angle) + 10 * sin(phase * PI)).round()
+		draw_rect(Rect2(point - Vector2(3, 1), Vector2(7, 3)), Color("2c1227"))
+		draw_rect(Rect2(point - Vector2(1, 4), Vector2(3, 9)), Color("2c1227"))
+		draw_line(point + Vector2.UP * 3, point + Vector2.DOWN * 3, Color("ffbf54"))
+		draw_line(point + Vector2.LEFT * 2, point + Vector2.RIGHT * 2, Color("ffe592"))
+		draw_rect(Rect2(point - Vector2.ONE, Vector2(2, 2)), Color("ffffcd"))
 
 
 func _process(delta: float) -> void:
@@ -641,11 +686,7 @@ func _strike() -> void:
 	if distance * _facing >= -5.0:
 		if _player.can_parry(global_position.x):
 			_player.parry()
-			# The jolt breaks a swing even if the enemy has a ward.
-			_state = State.HURT
-			_elapsed = 0.0
-			_cooldown = 0.90
-			_hit_reaction.begin(-_facing)
+			stagger()
 		else:
 			_player.receive_hit(attack_damage, _facing)
 
@@ -726,6 +767,10 @@ func _animate(delta: float) -> void:
 			pose = Pose.ASH
 			animation = &"death"
 			column = mini(7, floori(8 * _elapsed / DEATH_DURATION))
+	if _stun > 0.0:
+		pose = _sprite.vframes - 1
+		animation = &"stun"
+		column = _stun_frame()
 	if _animation != animation:
 		_animation = animation
 		_animation_time = 0.0

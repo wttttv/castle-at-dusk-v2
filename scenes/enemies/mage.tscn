@@ -32,4 +32,4 @@ position = Vector2(0, -40)
 texture = ExtResource("2")
 flip_h = true
 hframes = 8
-vframes = 6
+vframes = 7

@@ -117,7 +117,7 @@ func _draw() -> void:
 			var tint := Color("87edff") if i < studs else Color("414562")
 			draw_rect(Rect2(x - 3, -88, 6, 6), tint)
 			draw_rect(Rect2(x - 2, -88, 4, 1), tint.lightened(0.5))
-	else:
+	elif _stun <= 0:
 		for i in 3:
 			var a := _animation_time * 6 + TAU * i / 3
 			var dot := Vector2(17 * cos(a), -96 + 5 * sin(a)).round()

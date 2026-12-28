@@ -5,6 +5,7 @@ const Sound := preload("res://scripts/castle_audio.gd")
 const SPEED := 265.0
 const MAX_AGE := 2.12
 
+var caster: CharacterBody2D
 var damage: int
 var _time := 0.0
 var _burst := false
@@ -31,6 +32,8 @@ func _physics_process(delta: float) -> void:
 	if player != null and player.is_physics_processing():
 		if player.can_parry(global_position.x):
 			player.parry()
+			if is_instance_valid(caster):
+				caster.stagger()
 			reflected = true
 			_time = 0.0
 			collision_mask = 5

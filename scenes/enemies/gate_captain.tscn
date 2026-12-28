@@ -39,7 +39,7 @@ position = Vector2(0, -45)
 texture = ExtResource("2")
 flip_h = true
 hframes = 8
-vframes = 8
+vframes = 9
 
 [node name="Shield" type="Sprite2D" parent="."]
 position = Vector2(-14, -29)

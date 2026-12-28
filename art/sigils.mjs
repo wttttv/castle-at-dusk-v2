@@ -14,17 +14,18 @@ function gem(p,x,y,w,h,c,d) {
   diamond(p,x,y,1,3,white)
 }
 // Each gargoyle locks its wings in the sunlight before turning into stone at rest.
-const gargoyle=new Pixels(8*96,96*3)
-for(let state=0;state<3;state++) for(let i=0;i<8;i++){
+const gargoyle=new Pixels(8*96,96*4)
+for(let state=0;state<4;state++) for(let i=0;i<8;i++){
   const p=new Pixels(96,96)
   const fly=state===0,dive=state===1
   const lift=round(8*sin(i*PI/4))
-  const y=fly?67+round(lift/4):dive?69:75
+  const stun=state===3
+  const y=fly?67+round(lift/4):dive?69:stun?75+[0,-2,1,3,3,2,1,0][i]:75
   const eye=dive?amber:jade
   const wing=new Pixels(96,96)
-  const joint=fly?y-25+lift:dive?y-28:y-6
-  const tip=fly?y-16+lift*3:dive?y-32+i:y+7
-  const reach=fly?44:dive?42-i:25
+  const joint=fly?y-25+lift:dive?y-28:stun?y-9+round(lift/3):y-6
+  const tip=fly?y-16+lift*3:dive?y-32+i:stun?y+3+round(lift/2):y+7
+  const reach=fly?44:dive?42-i:stun?31-round(lift/3):25
   const curve=[[45,y-1],[31,joint],[48-reach,tip]]
   wing.poly([...curve,[11+44-reach,tip+3],[17+44-reach,tip+12],[24+44-reach,tip+8],[32,tip+16],[42,y+10]],black)
   wing.poly([[44,y],[31,joint+2],[51-reach,tip],[17+44-reach,tip+10],[24+44-reach,tip+6],[32,tip+14],[42,y+9]],violet)
@@ -63,7 +64,8 @@ for(let state=0;state<3;state++) for(let i=0;i<8;i++){
     p.poly([[48+s*4,y-8],[48+s*13,y-22],[48+s*12,y-11],[48+s*8,y-5]],iron)
     p.line(48+s*5,y-9,48+s*13,y-21,trim,2)
     p.line(48+s*3,y-5,48+s*8,y-7,black,4)
-    if(state<2||i>2)p.line(48+s*3,y-5,48+s*7,y-6,eye,2)
+    if(stun)p.line(48+s*3,y-5,48+s*7,y-4,grey)
+    else if(state<2||i>2)p.line(48+s*3,y-5,48+s*7,y-6,eye,2)
     p.line(48+s*6,y,48+s*4,y+4,white,2)
   }
   p.line(48,y-9,48,y-2,trim,2)

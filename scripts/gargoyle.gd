@@ -29,6 +29,7 @@ func is_drainable() -> bool:
 
 
 func _physics_process(delta: float) -> void:
+	_tick_stun(delta)
 	_elapsed += delta
 	if health <= 0:
 		_sprite.position.y -= delta * 14
@@ -38,7 +39,7 @@ func _physics_process(delta: float) -> void:
 		return
 	if is_being_drained():
 		return
-	if _state == State.HURT and _elapsed >= HURT_DURATION:
+	if _state == State.HURT and _elapsed >= HURT_DURATION and _stun <= 0:
 		_state = State.GUARD
 	_time += delta
 	_animation_time += delta
@@ -79,7 +80,10 @@ func _physics_process(delta: float) -> void:
 				var x := left + 18 if _origin.x > (left + right) * 0.5 else right - 18
 				_destination = Vector2(x, _origin.y - 107)
 	var row := 0 if _flight == Flight.RISE else 1 if _flight == Flight.DIVE else 2 if _flight == Flight.PERCH else 0
-	_sprite.frame_coords = Vector2i(floori(13 * _animation_time) % 8, row)
+	if _stun > 0:
+		_sprite.frame_coords = Vector2i(_stun_frame(), 3)
+	else:
+		_sprite.frame_coords = Vector2i(floori(13 * _animation_time) % 8, row)
 	_hit_reaction.draw_pose(_sprite, _sprite_anchor, delta)
 	_on_ground = _flight == Flight.PERCH
 	queue_redraw()

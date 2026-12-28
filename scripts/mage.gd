@@ -81,6 +81,7 @@ func _strike() -> void:
 	bolt.global_position = origin
 	bolt.velocity = origin.direction_to(_aim) * Fireball.SPEED
 	bolt.rotation = bolt.velocity.angle()
+	bolt.caster = self
 	bolt.damage = attack_damage
 	_audio.play_at(origin, Sound.FIREBALL, -13.0)
 

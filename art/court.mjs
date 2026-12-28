@@ -96,6 +96,23 @@ function pose(kind,act,n) {
       if(heavy) off=[hand[0]-4,hand[1]+3]
     }
   }
+  if(act==='stun'){
+    // Recoil at the hilt, buckle at the knees, then regain balance.
+    const sink=[0,3,7,9,10,9,6,2][n]
+    bx=[-3,-4,-4,-3,-2,-2,-1,0][n]
+    by+=sink
+    sx=[-8,-4,1,6,8,7,5,2][n]; sy=by-torso+round(sink*.35)
+    bend=n>=2 && n<7?1:0; wind=[1,.72,.54,.42,.3,.2,.1,.1][n]
+    fore=[10,0,9+round(sink*.48),-10+round(sink*.25)]
+    rear=[-12,0,-6,-10+round(.6*sink)]
+    if(spear) {
+      hand=[sx-6,sy+10];off=[sx+10,sy+13];angle=[-.4,-.17,.08,.2,.26,.23,.22,.11][n]
+    } else if(heavy){
+      hand=[sx+6,sy+14];off=[sx+1,sy+10];angle=[-.14,.13,.33,.41,.38,.42,.52,.67][n]
+    } else {
+      hand=[sx+10,sy+9];off=[sx+9,sy+15];angle=.7
+    }
+  }
   if(act==='hurt' || act==='death'){
     const a=act==='death'?min(1,n/3):1-n/7
     by+=round(a*4); sx=-6*a; sy=by-torso+2
@@ -330,6 +347,7 @@ function paint(kind,act,n){
 for(const kind of Object.keys(specs)){
   const rows=['idle','run','attack','jump','hurt','death']
   if(kind!=='magus') rows.push('slam','kneel')
+  rows.push('stun')
   const sheet=new Pixels(8*128,80*rows.length)
   rows.forEach((act,row)=>{
     for(let i=0;i<8;i++){

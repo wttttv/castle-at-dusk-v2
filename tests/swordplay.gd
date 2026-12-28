@@ -30,10 +30,16 @@ func _run() -> void:
 	Input.action_press("attack")
 	await _frames(8)
 	if not _check(parries == 1 and hero.health == 85 and guard._state == Enemy.State.HURT
+			and guard._animation == &"stun" and guard._stun > 0.4
 			and hero.sprite.frame in range(Player.COUNTER_FRAME, Player.COUNTER_FRAME + 8),
 			"Guard timing staggers the attacker and raises the vampire's blade"):
 		return
-	await _frames(36)
+	var frames := {}
+	for tick in 36:
+		frames[guard._sprite.frame_coords.x] = true
+		await physics_frame
+	if not _check(frames.size() == 8 and guard._stun == 0.0, "Full stagger animation completes once"):
+		return
 	if not _check(guard.health == 10 and hero.sprite.frame in Player.FRAMES.riposte
 			and not hero.can_parry(guard.position.x), "Held sword chains without a second guard"):
 		return
@@ -69,7 +75,7 @@ func _run() -> void:
 			break
 	await _frames(9)
 	Input.action_release("attack")
-	if not _check(parries == 2 and hero.health == hero.max_health, "A fresh attack reflects the projectile"):
+	if not _check(parries == 2 and hero.health == hero.max_health and mage._animation == &"stun", "A fresh attack reflects the projectile"):
 		return
 	await _frames(46)
 	if not _check(mage.health == 0, "Reflected fireball reaches the caster"):
