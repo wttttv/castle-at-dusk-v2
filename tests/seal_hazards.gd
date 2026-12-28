@@ -62,7 +62,19 @@ func _run() -> void:
 		if not _expect(hero.health == hp - 10 and absf(hero.position.y - trial.position.y - Trial.LEDGES[i].y) < 3,
 				"Real fireball reaches a standing player across the shelf at %d" % i):
 			return
-	print("Seal hazards passed: six locked columns and three actual fireball hits on the mirror shelves.")
+	for wave in [0, 2]:
+		var trial := await _load_trial(7, wave)
+		trial.step = trial.targets.size() - 1
+		var last: int = trial.targets[trial.step]
+		trial._complete_step()
+		for tick in 17:
+			await physics_frame
+		var age: float = trial._time - trial._rung[last]
+		if not _expect(age > 0.21 and age < 0.4 and trial._transition > 0.45
+				and trial._platforms.is_empty() and trial.hint().is_empty() and ("%d/3" % (wave + 1)) in trial.title(),
+				"The last bell still rings after retracting the ledges"):
+			return
+	print("Seal hazards passed: six waterfall columns, three hits on the shelves and both bell endings.")
 	quit(0)
 
 

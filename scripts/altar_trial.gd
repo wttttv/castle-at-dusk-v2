@@ -16,6 +16,7 @@ const Belfry := preload("res://scripts/belfry.gd")
 const GOLD := Color("ffcd73")
 const ICE := Color("74edff")
 const HALF_WIDTH := 182.0
+const RELEASE := 0.82
 const LEDGES := [Vector2(-115, -52), Vector2(0, -104), Vector2(115, -52)]
 const GUARDS := {
 	"lance": preload("res://scenes/enemies/huntress.tscn"),
@@ -138,7 +139,8 @@ func target_position() -> Vector2:
 
 
 func title() -> String:
-	return "%s   %d/3     ·     %d / %d" % [NAMES[_chapter - 6], mini(wave + 1, 3), step, targets.size()]
+	var round_number := wave if _transition > 0 else wave + 1
+	return "%s   %d/3     ·     %d / %d" % [NAMES[_chapter - 6], round_number, step, targets.size()]
 
 
 func hint() -> String:
@@ -258,7 +260,7 @@ func _complete_step() -> void:
 		body.queue_free()
 	_platforms.clear()
 	_player.heal(12)
-	_transition = 0.82
+	_transition = RELEASE
 	_audio.play_at(global_position, Sound.WARD, -14, 1.2)
 
 
@@ -271,6 +273,12 @@ func _draw() -> void:
 			draw_rect(Rect2(edge - 1, y, 3, 4), Color(GOLD, 1 + y / 205.0))
 		draw_texture_rect(HALO, Rect2(edge - 60, -104, 120, 168), false, Color(GOLD, 0.38))
 	if _transition > 0:
+		# The platforms retract immediately. Leave the final strike audible and
+		# visible through its follow-through, before the next wave begins.
+		if _chapter == 7 and goal == "high":
+			var fade := smoothstep(0.08, 0.63, _transition)
+			for i in 3:
+				_draw_bell(i, _socket(i), false, fade)
 		return
 	if _elevated():
 		for a: Vector2 in LEDGES:
@@ -306,13 +314,7 @@ func _draw() -> void:
 				draw_rect(Rect2(p.round() - Vector2.ONE, Vector2(3, 3)), glow if lit else Color(glow, 0.28))
 		var tint := Color.WHITE if active else Color("8584b4d7")
 		if _chapter == 7:
-			var age: float = _time - _rung[i]
-			var kick := exp(-age * 3.2)
-			var angle := sin(age * 20) * kick * 0.56 + sin(_time * 2 + i) * 0.045
-			Belfry.bell(self, at - Vector2(0, 20), 0.71, angle if get_node("/root/CastleSave").settings.motion else 0.0,
-				Color.WHITE if active or age < 0.5 else Color("aca3dba0"))
-			if age < 0.5:
-				draw_arc(at, 21 + age * 57, 0, TAU, 28, Color(GOLD, kick), 2)
+			_draw_bell(i, at, active, 1.0)
 		else:
 			var foot := at + Vector2(0, 28 if _elevated() else 32)
 			draw_rect(Rect2(foot - Vector2(5, 14), Vector2(10, 14)), Color("19142a"))
@@ -324,3 +326,15 @@ func _draw() -> void:
 		if active:
 			for dir in [-1, 1]:
 				draw_line(at + Vector2(0, -31), at + Vector2(dir * 5, -36), glow, 3)
+
+
+func _draw_bell(i: int, at: Vector2, active: bool, fade: float) -> void:
+	var age: float = _time - _rung[i]
+	var kick := exp(-age * 3.2)
+	var motion: bool = get_node("/root/CastleSave").settings.motion
+	var angle := sin(age * 20) * kick * 0.56 + sin(_time * 2 + i) * 0.045 if motion else 0.0
+	var tint := Color.WHITE if active or age < 0.5 else Color("aca3dba0")
+	tint.a *= fade
+	Belfry.bell(self, at - Vector2(0, 20), 0.71, angle, tint)
+	if age < 0.58:
+		draw_arc(at, 21 + (age * 57 if motion else 0.0), 0, TAU, 28, Color(GOLD, kick * fade), 2)
