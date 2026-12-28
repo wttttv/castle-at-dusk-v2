@@ -1,6 +1,7 @@
 extends Node2D
 
 const CREST := preload("res://assets/game/dusk/ui_crest.png")
+const FEATHERS := preload("res://assets/game/dusk/feathers.png")
 const CLOCK := preload("res://assets/game/dusk/ui_clock.png")
 const DARK := Color("100f20d9")
 const HONEY := Color("ffdb93")
@@ -8,6 +9,7 @@ const TRAIL_LENGTH := 0.40
 var _time := 0.0
 var _caption := ""
 var _pulsing := false
+var _gust := 0
 var _trails: Dictionary[ProgressBar, Vector2] = {}
 var _sparks := 0.0
 @onready var _hud := get_parent()
@@ -23,6 +25,11 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_time += delta
+	if _hud.get_parent().chapter == 14 and is_instance_valid(_hud._player):
+		var next := roundi(_hud._player.wind / 10.0)
+		if _gust != next:
+			_gust = next
+			_hud.get_node("Time").queue_redraw()
 	var motion: bool = CastleSave.settings.motion
 	var pulse: bool = motion and is_instance_valid(_hud._player) and _hud._player.health <= 25
 	if pulse or _pulsing or _sparks > 0 or _caption != _hud._chapter.text:
@@ -112,6 +119,8 @@ func _phases() -> void:
 
 func _sky() -> void:
 	var clock := _hud.get_node("Time") as PanelContainer
+	if _hud.get_parent().chapter == 14:
+		_wind_indicator(clock)
 	var phase := 0 if CastleClock.night < CastleClock.DAY_THRESHOLD else 2 if CastleClock.night > 0.88 else 1
 	clock.draw_texture_rect_region(CLOCK, Rect2(7, 4, 24, 24), Rect2(24 * phase, 0, 24, 24))
 	var left := CastleClock.seconds_left()
@@ -119,6 +128,27 @@ func _sky() -> void:
 		var ratio := float(left) / CastleClock.HOLD_SECONDS
 		var tint := HONEY if phase == 0 else Color("92bfff")
 		clock.draw_rect(Rect2(10, clock.size.y - 4, roundf((clock.size.x - 20) * ratio), 1), tint)
+
+
+# Attach the vane to the sky clock, not the scrolling scenery. Reading
+# direction must also work with the moving feathers disabled.
+func _wind_indicator(clock: PanelContainer) -> void:
+	var y := clock.size.y - 1
+	var x := roundf(clock.size.x * 0.5)
+	var base := Vector2(x, y)
+	var plate := PackedVector2Array([base + Vector2(-32, 0), base + Vector2(32, 0),
+		base + Vector2(27, 16), base + Vector2(-27, 16)])
+	clock.draw_colored_polygon(plate, DARK)
+	clock.draw_polyline([plate[1], plate[2], plate[3], plate[0]], Color("966447"), 1.0)
+	clock.draw_texture_rect_region(FEATHERS, Rect2(base + Vector2(-24, 0), Vector2(18, 15)),
+		Rect2(0, 0, 32, 28), Color("a8edff"))
+	if not _gust:
+		clock.draw_rect(Rect2(base + Vector2(3, 7), Vector2(13, 2)), Color("96829b"))
+		return
+	var dir := signi(_gust)
+	for i in absi(_gust):
+		var p := base + Vector2(9 + (i - 1) * 8 * dir, 8)
+		clock.draw_polyline([p + Vector2(-4 * dir, -4), p, p + Vector2(-4 * dir, 4)], Color("abedff"), 2.0)
 
 
 func flash() -> void:

@@ -24,6 +24,8 @@ const VAULT_GRACE := 0.146
 const GRAVITY := 1320.0
 const JUMP_GRACE := 0.10
 const STEP_STRIDE := 42.0
+const SPECIAL_DURATION := 0.41
+const GROUND_WIND := 0.44
 const MAX_HEALTH := 100
 const DAY_MAX_HEALTH := 85
 const DAY_FEED_HEAL := 8
@@ -266,7 +268,7 @@ func _physics_process(delta: float) -> void:
 		acceleration = GROUND_BRAKING if was_grounded else AIR_BRAKING
 	elif was_grounded and axis * velocity.x < 0.0:
 		acceleration = TURN_ACCELERATION
-	var drift := wind * (0.0 if crouching else 0.44 if was_grounded else 1.0)
+	var drift := wind * (0.0 if crouching else GROUND_WIND if was_grounded else 1.0)
 	velocity.x = move_toward(velocity.x, axis * speed + drift, acceleration * delta)
 	_run_linger = RUN_LINGER if axis != 0.0 else maxf(0.0, _run_linger - delta)
 	_coyote_time = JUMP_GRACE if is_on_floor() else maxf(0.0, _coyote_time - delta)
@@ -871,7 +873,7 @@ func _proc(branch: int, chance: float, delay: float) -> bool:
 
 func _special(branch: int) -> void:
 	_special_kind = branch
-	_special_time = 0.41
+	_special_time = SPECIAL_DURATION
 	_special_facing = _facing
 	if branch == Blood.ARMOR:
 		_audio.play_at(position, Sound.EVADE, -17)
@@ -883,7 +885,7 @@ func _special(branch: int) -> void:
 
 
 func _draw_special() -> void:
-	var t := 1.0 - _special_time / 0.41
+	var t := 1.0 - _special_time / SPECIAL_DURATION
 	var origin := Vector2(0, -31)
 	var dodge := _special_kind == Blood.ARMOR
 	var ink := Color("bd96ff") if dodge else Color("8afaff") if _special_kind == Blood.PARRY else Color("ff424f")
@@ -892,11 +894,23 @@ func _draw_special() -> void:
 		draw_arc(origin, 31, 0, TAU, 16, Color(ink, alpha), 2)
 		return
 	if dodge:
+		# Two echoes of the current animation part around the incoming blow
+		# and merge again before the grace period ends. The body stays put.
+		var cel := sprite.texture.get_size() / Vector2(sprite.hframes, sprite.vframes)
+		var src := Rect2(Vector2(sprite.frame_coords) * cel, cel)
+		var split := sin(PI * pow(t, 0.68))
+		var extent := Vector2(-cel.x if sprite.flip_h else cel.x, cel.y)
+		draw_texture_rect(ReturnFlight.HALO, Rect2(origin - Vector2(47, 47), Vector2(94, 94)),
+				false, Color("8d63ff", split * 0.76))
+		for side in [-1, 1]:
+			var shift := Vector2(19 * side, -6) * split
+			var at := (sprite.position - cel * 0.5 + shift).round()
+			draw_texture_rect_region(sprite.texture, Rect2(at, extent), src, Color(1.05, 0.96, 2.6, alpha * 0.70))
 		for i in 12:
 			var a := TAU * i / 12.0 + t * 1.54
-			var pos := origin + Vector2(cos(a), sin(a) * 1.34) * (18 + 24 * t)
+			var pos := origin + Vector2(cos(a) * 1.35, sin(a)) * (22 + 15 * t)
 			var tail := pos + Vector2(sin(a), -cos(a)) * (6 + t * 9)
-			draw_line(pos.round(), tail.round(), Color(ink, alpha * 0.8), 3)
+			draw_line(pos.round(), tail.round(), Color(ink, alpha), 3)
 			draw_rect(Rect2(pos.round() - Vector2.ONE, Vector2(3, 3)), Color(Color.WHITE, alpha))
 	else:
 		for i in 17:
@@ -1016,7 +1030,7 @@ func _animate(delta: float) -> void:
 		state = "crouch"
 	elif not is_on_floor():
 		state = "jump" if velocity.y < 0.0 else "fall"
-	elif _run_linger > 0.0 or absf(velocity.x) > 10.0:
+	elif _run_linger > 0.0 or absf(velocity.x) > maxf(10.0, absf(wind) * GROUND_WIND + 0.5):
 		state = "run"
 	if state != _animation:
 		_animation = state
@@ -1059,6 +1073,8 @@ func _show_frame(frame: int, delta: float) -> void:
 	var grace := maxf(_fall_invulnerability, _hit_grace)
 	var fade := 0.65 + 0.35 * absf(cos(grace * TAU * 4.0)) if _motion else 0.84
 	sprite.self_modulate.a = fade if grace > 0 else 1.0
+	if _special_time > 0 and _special_kind == Blood.ARMOR and _motion:
+		sprite.self_modulate.a *= 1.0 - 0.66 * sin(PI * _special_time / SPECIAL_DURATION)
 
 
 func is_striking() -> bool:

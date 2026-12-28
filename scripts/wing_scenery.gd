@@ -169,14 +169,6 @@ func _roost() -> void:
 	draw_rect(_view.grow(4), Color("1d104336"))
 	var gust: float = _wing.player.wind
 	var amount := absf(gust) / 30.0
-	if amount > 0.05:
-		var origin := start + Vector2(382, 76)
-		for j in 3:
-			var p := origin + Vector2((j - 1) * 9 * signf(gust), 0)
-			var line := Vector2(signf(gust) * 5, 0)
-			var tint := Color(Color("c4efff"), clampf(amount * 3 - j * 0.62, 0, 0.84))
-			draw_line(p - line + Vector2.UP * 4, p, tint, 2)
-			draw_line(p - line + Vector2.DOWN * 4, p, tint, 2)
 	if not CastleSave.settings.motion:
 		return
 	var flock := Vector2(fposmod(_time * 47 - _scroll.x * 0.3, 1060) - 140, 112)

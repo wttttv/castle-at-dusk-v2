@@ -180,6 +180,7 @@ func _wind() -> void:
 	current_scene.wing_time = 1.8
 	var origin := hero.position.x
 	await _frames(60)
+	_expect(hero.sprite.frame in Player.FRAMES.idle, "Wind drift does not trigger a running animation")
 	_expect(hero.position.x > origin + 11 and hero.position.x < origin + 15, "Gentle tailwind")
 	current_scene.wing_time = 5.2
 	await _frames(3)
