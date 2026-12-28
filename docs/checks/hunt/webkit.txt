@@ -1,0 +1,199 @@
+bf6b3dd, WebKit automation with an isolated test driver, 768 x 432.
+Selected browser events. Times begin at page navigation.
+
+Engine 26.5
+t=0.345 Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+t=3.164 Entering Подвал at 0.1 s, last segment 0.0 s, deaths 0, blood 0
+STAGE 1 best 0 frame 4.665
+t=20.565 Entering Караульное крыло at 17.5 s, last segment 17.4 s, deaths 0, blood 3
+STAGE 2 best 0 frame 21.891
+t=42.239 Entering Терновый сад at 39.1 s, last segment 21.6 s, deaths 0, blood 3
+STAGE 12 best 0 frame 42.912
+t=98.940 Entering Литейная at 95.9 s, last segment 56.8 s, deaths 0, blood 5
+STAGE 6 best 0 frame 100.17
+t=141.047 Entering Колокольня at 138.0 s, last segment 42.1 s, deaths 0, blood 8
+STAGE 7 best 0 frame 142.189
+t=183.863 Entering Парадная галерея at 180.7 s, last segment 42.8 s, deaths 0, blood 10
+STAGE 3 best 0 frame 184.253
+t=206.017 Entering Звёздные часы at 203.0 s, last segment 22.2 s, deaths 0, blood 12
+STAGE 13 best 0 frame 207.19
+t=287.788 Entering Акведук at 284.6 s, last segment 81.7 s, deaths 0, blood 17
+STAGE 8 best 0 frame 289.41
+t=334.949 Entering Лунная часовня at 331.8 s, last segment 47.1 s, deaths 0, blood 20
+STAGE 9 best 0 frame 335.335
+t=381.155 Entering Кровельный обход at 377.9 s, last segment 46.2 s, deaths 0, blood 23
+STAGE 4 best 0 frame 381.212
+STAGE 14 best 0 frame 404.15
+t=404.152 Entering Воронье гнездо at 401.0 s, last segment 23.0 s, deaths 0, blood 25
+t=474.859 Entering Грозовые крыши at 471.7 s, last segment 70.7 s, deaths 0, blood 28
+STAGE 10 best 0 frame 476.723
+t=532.507 Entering Алая цитадель at 529.3 s, last segment 57.7 s, deaths 0, blood 34
+STAGE 11 best 0 frame 534.014
+t=590.724 Entering Тронный зал at 587.5 s, last segment 58.2 s, deaths 0, blood 41
+STAGE 5 best 0 frame 591.326
+t=670.669 Throne claimed in 667.4 s. Kills 68, parries 15, falls 0, deaths 0, blood 42
+t=670.669 Live route passed: all fourteen chapters and coronation.
+STAGE undefined best 667 frame 671.558
+SAVED {"best":667,"run":{},"settings":{"effects":true,"hints":true,"motion":true,"music":true},"version":1}
+DONE 728.944
+
+Frames per second by game time. First reading at 0 s omitted.
+Seconds  FPS
+      5  59
+     10  60
+     15  60
+     20  60
+     25  61
+     30  54
+     35  59
+     40  57
+     45  60
+     50  60
+     55  60
+     60  59
+     65  60
+     70  60
+     75  60
+     80  60
+     85  60
+     90  60
+     95  60
+    100  60
+    105  60
+    110  60
+    115  60
+    120  61
+    125  60
+    130  59
+    135  60
+    140  59
+    145  60
+    150  60
+    155  59
+    160  61
+    165  60
+    170  60
+    175  60
+    180  60
+    185  60
+    190  60
+    195  60
+    200  60
+    205  60
+    210  59
+    215  60
+    220  58
+    225  61
+    230  60
+    235  62
+    240  62
+    245  60
+    250  60
+    255  60
+    260  60
+    265  60
+    270  60
+    275  60
+    280  60
+    285  58
+    290  56
+    295  54
+    300  58
+    305  52
+    310  53
+    315  61
+    320  60
+    325  60
+    330  60
+    335  60
+    340  60
+    345  60
+    350  54
+    355  60
+    360  60
+    365  60
+    370  59
+    375  57
+    380  61
+    385  60
+    390  60
+    395  61
+    400  60
+    405  60
+    410  60
+    415  60
+    420  60
+    425  60
+    430  60
+    435  59
+    440  60
+    445  60
+    450  60
+    455  59
+    460  60
+    465  60
+    470  60
+    475  60
+    480  60
+    485  61
+    490  60
+    495  60
+    500  61
+    505  60
+    510  60
+    515  60
+    520  60
+    525  60
+    530  60
+    535  60
+    540  60
+    545  60
+    550  61
+    555  60
+    560  60
+    565  60
+    570  60
+    575  60
+    580  60
+    585  60
+    590  60
+    595  60
+    600  60
+    605  60
+    610  60
+    615  60
+    620  60
+    625  60
+    630  60
+    635  60
+    640  60
+    645  60
+    650  60
+    655  60
+    660  60
+    665  60
+n=133, min=52, median=60, max=62
+
+Audio sources, music only, plus the single coronation cue.
+App time, timestamp on the audio thread, buffer length, loop data and start arguments.
+t=0.993 TRACE source ["0.008",54.00089583333333,false,0,0,[0,0]]
+t=3.148 TRACE source ["2.120",100,false,0,0,[0,0]]
+t=32.227 TRACE source ["31.200",47.9608125,false,0,0,[0,0]]
+t=39.835 TRACE source ["38.805",100,false,0,0,[0,29.698666666666664]]
+t=79.089 TRACE source ["78.061",47.9608125,false,0,0,[0,0]]
+t=98.238 TRACE source ["97.211",100,false,0,0,[0,76.664]]
+t=121.600 TRACE source ["120.555",100,false,0,0,[0,0]]
+t=221.618 TRACE source ["220.571",100,false,0,0,[0,0]]
+t=254.470 TRACE source ["253.421",47.9608125,false,0,0,[0,0]]
+t=285.073 TRACE source ["284.024",100,false,0,0,[0,33.584]]
+t=351.512 TRACE source ["350.459",100,false,0,0,[0,0]]
+t=442.689 TRACE source ["441.632",47.9608125,false,0,0,[0,0]]
+t=473.799 TRACE source ["472.741",100,false,0,0,[0,91.90933333333334]]
+t=481.900 TRACE source ["480.843",100,false,0,0,[0,0]]
+t=581.907 TRACE source ["580.848",100,false,0,0,[0,0]]
+t=599.878 TRACE source ["598.821",63.9608125,false,0,0,[0,0]]
+t=663.853 TRACE source ["662.792",63.9608125,false,0,0,[0,0]]
+t=668.786 TRACE source ["667.723",100,false,0,0,[0,18.581333333333305]]
+t=670.687 TRACE source ["669.627",54.00089583333333,false,0,0,[0,0]]
+t=671.762 TRACE source ["670.701",1.34,false,0,0,[0,0]]
+t=724.699 TRACE source ["723.637",54.00089583333333,false,0,0,[0,0]]

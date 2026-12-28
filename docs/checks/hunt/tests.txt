@@ -1,0 +1,38 @@
+tests/approach.gd  Approaches passed: pendulum hit, crouched lower route, late wind jump and checkpoint.
+tests/approach_attacks.gd  Approach attacks passed: five warnings, pause, matching lanes, one hit, damage and stair height.
+tests/blood_drain.gd  Blood drain passed: thresholds, tutorial, range, interruption, healing, cooldown HUD and level transition.
+tests/blood_path.gd  Blood path passed: milestones, pause, two forms, ward, cooldowns, armor, fall, save and reset.
+tests/campaign.gd  Campaign passed: blood, lower door, six checkpoints, damage, pause, retries, throne and new game.
+tests/chalices.gd  Chalices passed: six landings, one charge, day cap, no spending at full HP, no blood progression.
+tests/combat.gd  Combat passed: 41 placements, patrols, pursuit up a step and over a gap, damage and restart.
+tests/controller.gd  Controller passed: menus, analog stick, D-pad, crouch, jump, blood, sword, dash, pause and disconnect.
+tests/crouch.gd  Crouch passed: both keys, capsule, fireball dodge, clearance, movement, attack and jump.
+tests/crown_wings.gd  Crown wings passed: three safe entries, six checkpoints, warnings, shielding, no-hit duels and three shards.
+tests/dash_phasing.gd  Dash phasing passed: both enemy types, ending in overlap, damage and healing, exit detection.
+tests/day_cycle.gd  Day cycle passed: 5 update rates, dawn, dusk, countdown, pause and reload in mid-transition.
+tests/fall_recovery.gd  Fall recovery passed: upper platform, 15 HP, bat flight, reduced motion, 0.5 second protection, ledges, enemy heads, dash cancellation and death.
+tests/feedback.gd  Feedback passed: damage, sunrise, boss, reduced motion and legible threats.
+tests/first_steps.gd  First steps passed: intro, prompt range, drain, progress, jump hint and retry.
+tests/gate_captain.gd  Captain passed: chip damage, pressure, jump, deflected wave, clean ripostes, beacon, victory and garden.
+tests/guard_bridge.gd  Guard wing passed: four gaps, eight takeoff timings each, including late jumps.
+tests/guidance.gd  Guidance passed: silent entry, timed reminders, new mechanics, retry, opt-out and reset.
+tests/hunter.gd  Hunter passed: aim, flight, crouch, jump, cover, both parries, bite, cutlass and interruption.
+tests/jump_combat.gd  Jump combat passed: solid bodies, direct landings, rider throws, controlled vaults, opening leaps, knight recovery, narrow landing, wide slam and dodge.
+tests/live_route.gd  Live route passed: all fourteen chapters and coronation.
+tests/mage.gd  Mage passed: ally selection, long range, persistent ward, sword, feeding, interruption, projectile, cover and dodge.
+tests/menu_flow.gd  Menus passed: preferences, loss of focus, cancel, Continue, manual restart and new game.
+tests/narrow_window.gd  Narrow window passed: keyboard, menu, record, clock, hints and hotbar at six sizes.
+tests/playthrough.gd  Castle playthrough passed: all fourteen levels, lanterns, windows, restart and ending.
+tests/portrait_controls.gd  Portrait passed: 7 layouts, taps, jump, pause and rotation with held controls and ending.
+tests/save_resume.gd  Save passed: JSON, settings, clock, statistics, wave, guardian, shard, throne, best time and malformed files.
+tests/scene_lifetime.gd  Scene lifetime passed: title, 14 linked rooms, distinct labels, anchors and off-tree cleanup.
+tests/scenery.gd  Scenery passed: 14 entrances, 117 window bays, 52 lamp posts, 122 chains, 10 spillways and 15 turrets.
+tests/score.gd  Score passed: four loops, eight metal contacts, five encounters, menu and coronation.
+tests/seal_hazards.gd  Seal hazards passed: six waterfall columns, three hits on the shelves and both bell endings.
+tests/summoning.gd  Summoning passed: six altars, harmless arrival, pause, restored patrols and no resurrection.
+tests/swordplay.gd  Swordplay passed: parry, return stroke, feed priority, grace and reflected fireball.
+tests/throne_duel.gd  Throne passed: all spells, all stages, six locks, sword parries and phase retries.
+tests/touch_controls.gd  Touch passed: multi-touch, drag, jump, crouch, combat, pause, focus and keyboard switching.
+tests/vampire.gd  Vampire passed: 168 poses, flourish, air and step attacks, landing cancel and quiet dash.
+tests/wing_routes.gd  Wing routes passed: six approaches and the chapel balconies.
+Passed 37 tests.
