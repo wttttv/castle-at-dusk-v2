@@ -258,31 +258,32 @@ script = ExtResource("4_prop")
 kind = 2
 
 [node name="GateLantern" parent="Decor" instance=ExtResource("8_lantern")]
-position = Vector2(114, 423)
-
-[node name="WestWatchLantern" parent="Decor" instance=ExtResource("8_lantern")]
-position = Vector2(549, 481)
+position = Vector2(104, 423)
+support = -423.0
 
 [node name="SplitLantern" parent="Decor" instance=ExtResource("8_lantern")]
-position = Vector2(960, 491)
+position = Vector2(978, 491)
+support = -491.0
 
 [node name="BridgeLantern" parent="Decor" instance=ExtResource("8_lantern")]
-position = Vector2(1105, 450)
+position = Vector2(1089, 450)
+support = -450.0
 
 [node name="GutterLantern" parent="Decor" instance=ExtResource("8_lantern")]
 position = Vector2(1151, 625)
+support = -65.0
 
 [node name="ReturnLantern" parent="Decor" instance=ExtResource("8_lantern")]
-position = Vector2(1422, 616)
+position = Vector2(1334, 616)
+support = -616.0
 
 [node name="EastWatchLantern" parent="Decor" instance=ExtResource("8_lantern")]
 position = Vector2(1636, 484)
-
-[node name="RampartLantern" parent="Decor" instance=ExtResource("8_lantern")]
-position = Vector2(2051, 416)
+support = -484.0
 
 [node name="DoorLantern" parent="Decor" instance=ExtResource("8_lantern")]
 position = Vector2(4476, 220)
+support = 88.0
 
 [node name="Lookout0" type="Node2D" parent="Decor"]
 position = Vector2(2656, 368)

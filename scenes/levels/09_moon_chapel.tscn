@@ -261,7 +261,8 @@ kind = 5
 accent = Color(0.259, 0.216, 0.408, 1)
 
 [node name="Lantern562" parent="Decor" instance=ExtResource("lantern")]
-position = Vector2(504, 406)
+position = Vector2(508, 406)
+support = -406.0
 
 [node name="Chandelier650" type="Node2D" parent="Decor"]
 position = Vector2(704, 176)
@@ -270,9 +271,11 @@ kind = 4
 
 [node name="Lantern808" parent="Decor" instance=ExtResource("lantern")]
 position = Vector2(808, 428)
+support = -428.0
 
 [node name="Lantern1030" parent="Decor" instance=ExtResource("lantern")]
 position = Vector2(1030, 392)
+support = -392.0
 
 [node name="Banner1288" type="Node2D" parent="Decor"]
 position = Vector2(1272, 294)
@@ -281,19 +284,16 @@ kind = 5
 accent = Color(0.259, 0.216, 0.408, 1)
 
 [node name="Lantern1390" parent="Decor" instance=ExtResource("lantern")]
-position = Vector2(1390, 304)
-
-[node name="Lantern1750" parent="Decor" instance=ExtResource("lantern")]
-position = Vector2(1826, 290)
+position = Vector2(1374, 266)
+support = -266.0
 
 [node name="Lantern2102" parent="Decor" instance=ExtResource("lantern")]
 position = Vector2(2120, 304)
+support = -304.0
 
 [node name="Lantern2416" parent="Decor" instance=ExtResource("lantern")]
 position = Vector2(2324, 428)
-
-[node name="Lantern2580" parent="Decor" instance=ExtResource("lantern")]
-position = Vector2(2564, 458)
+support = -428.0
 
 [node name="Chandelier2658" type="Node2D" parent="Decor"]
 position = Vector2(2548, 308)
@@ -302,38 +302,40 @@ kind = 4
 
 [node name="Lantern3140" parent="Decor" instance=ExtResource("lantern")]
 position = Vector2(3140, 458)
+support = -458.0
 
 [node name="Lantern3360" parent="Decor" instance=ExtResource("lantern")]
 position = Vector2(3360, 436)
+support = -436.0
 
 [node name="Lantern3600" parent="Decor" instance=ExtResource("lantern")]
-position = Vector2(3582, 456)
+position = Vector2(3580, 456)
+support = -456.0
 
 [node name="Lantern3864" parent="Decor" instance=ExtResource("lantern")]
 position = Vector2(3864, 356)
+support = -356.0
 
 [node name="Lantern4050" parent="Decor" instance=ExtResource("lantern")]
 position = Vector2(4078, 310)
+support = -310.0
 
 [node name="Lantern4354" parent="Decor" instance=ExtResource("lantern")]
 position = Vector2(4354, 310)
+support = -310.0
 
 [node name="Lantern4680" parent="Decor" instance=ExtResource("lantern")]
 position = Vector2(4610, 310)
+support = -310.0
 
 [node name="Lantern5044" parent="Decor" instance=ExtResource("lantern")]
 position = Vector2(4978, 364)
-
-[node name="Lantern5386" parent="Decor" instance=ExtResource("lantern")]
-position = Vector2(5262, 360)
+support = -364.0
 
 [node name="Chandelier5508" type="Node2D" parent="Decor"]
 position = Vector2(5628, 178)
 script = ExtResource("castle_prop")
 kind = 4
-
-[node name="Lantern5618" parent="Decor" instance=ExtResource("lantern")]
-position = Vector2(5618, 328)
 
 [node name="Bell738" type="Node2D" parent="Decor"]
 position = Vector2(738, 279)

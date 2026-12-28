@@ -150,9 +150,11 @@ accent = Color(0.38431373, 0.20392157, 0.2627451, 1)
 
 [node name="CellLantern" parent="Decor" unique_id=1005025512 instance=ExtResource("8_lantern")]
 position = Vector2(110, 826)
+support = -826.0
 
 [node name="LedgeLantern" parent="Decor" unique_id=789144123 instance=ExtResource("8_lantern")]
 position = Vector2(339, 800)
+support = -800.0
 
 [node name="CellRack" type="Node2D" parent="Decor" unique_id=1805884742]
 material = SubResource("ShaderMaterial_qfonq")
@@ -163,9 +165,11 @@ accent = Color(0.38431373, 0.20392157, 0.2627451, 1)
 
 [node name="PassageLantern" parent="Decor" unique_id=35969658 instance=ExtResource("8_lantern")]
 position = Vector2(744, 703)
+support = -703.0
 
 [node name="ShaftLantern" parent="Decor" unique_id=534683112 instance=ExtResource("8_lantern")]
 position = Vector2(977, 634)
+support = -634.0
 
 [node name="ShaftColumn" type="Node2D" parent="Decor" unique_id=1502507839]
 material = SubResource("ShaderMaterial_7b8j2")
@@ -176,6 +180,7 @@ accent = Color(0.38431373, 0.20392157, 0.2627451, 1)
 
 [node name="UpperLantern" parent="Decor" unique_id=1722094714 instance=ExtResource("8_lantern")]
 position = Vector2(1325, 537)
+support = -537.0
 
 [node name="UpperIrons" type="Node2D" parent="Decor" unique_id=112917180]
 material = SubResource("ShaderMaterial_7d6kc")
@@ -186,6 +191,7 @@ accent = Color(0.38431373, 0.20392157, 0.2627451, 1)
 
 [node name="StairLantern" parent="Decor" unique_id=1223817315 instance=ExtResource("8_lantern")]
 position = Vector2(1513, 500)
+support = -500.0
 
 [node name="GuardDoor" type="Node2D" parent="Decor" unique_id=1941248601]
 material = SubResource("ShaderMaterial_4o8rr")
@@ -203,6 +209,7 @@ accent = Color(0.38431373, 0.20392157, 0.2627451, 1)
 
 [node name="WellLowerLantern" parent="Decor" unique_id=2061770190 instance=ExtResource("8_lantern")]
 position = Vector2(1848, 443)
+support = -443.0
 
 [node name="WellColumn" type="Node2D" parent="Decor" unique_id=12444562]
 material = SubResource("ShaderMaterial_7sk8e")
@@ -213,9 +220,11 @@ accent = Color(0.38431373, 0.20392157, 0.2627451, 1)
 
 [node name="WellUpperLantern" parent="Decor" unique_id=889117087 instance=ExtResource("8_lantern")]
 position = Vector2(2154, 352)
+support = -352.0
 
 [node name="FinalStairLantern" parent="Decor" unique_id=863084327 instance=ExtResource("8_lantern")]
 position = Vector2(2364, 306)
+support = -306.0
 
 [node name="GuardRack" type="Node2D" parent="Decor" unique_id=856967916]
 material = SubResource("ShaderMaterial_f0k1w")

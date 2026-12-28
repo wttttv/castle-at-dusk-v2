@@ -392,6 +392,7 @@ kind = 2
 
 [node name="VestibuleLantern" parent="Decor" unique_id=1892034334 instance=ExtResource("8_lantern")]
 position = Vector2(177, 516)
+support = -516.0
 
 [node name="HallBanner" type="Node2D" parent="Decor" unique_id=911800958]
 material = SubResource("ShaderMaterial_lpshu")
@@ -466,12 +467,15 @@ kind = 2
 
 [node name="LowerTowerDoorLantern" parent="Decor" instance=ExtResource("8_lantern")]
 position = Vector2(4398, 481)
+support = -91.0
 
 [node name="EastBalconyLantern" parent="Decor" unique_id=1268396021 instance=ExtResource("8_lantern")]
 position = Vector2(2027, 324)
+support = -324.0
 
 [node name="ChoirLantern" parent="Decor" unique_id=1171523669 instance=ExtResource("8_lantern")]
 position = Vector2(2321, 239)
+support = -239.0
 
 [node name="ChoirBanner" type="Node2D" parent="Decor" unique_id=978542568]
 material = SubResource("ShaderMaterial_cvl6y")
@@ -498,16 +502,16 @@ script = ExtResource("4_prop")
 kind = 1
 
 [node name="LowerBridgeLantern" parent="Decor" unique_id=1448089355 instance=ExtResource("8_lantern")]
-position = Vector2(2638, 494)
+position = Vector2(2700, 494)
+support = -134.0
 
 [node name="TowerDoorLantern" parent="Decor" unique_id=1411654192 instance=ExtResource("8_lantern")]
 position = Vector2(2892, 249)
-
-[node name="WestGalleryLantern" parent="Decor" unique_id=117638965 instance=ExtResource("8_lantern")]
-position = Vector2(1016, 349)
+support = -249.0
 
 [node name="EastGalleryLantern" parent="Decor" unique_id=841706425 instance=ExtResource("8_lantern")]
 position = Vector2(1537, 342)
+support = -342.0
 
 [node name="WestGalleryColumn" type="Node2D" parent="Decor" unique_id=155566575]
 material = SubResource("ShaderMaterial_ke8wj")
@@ -535,9 +539,11 @@ kind = 1
 
 [node name="PendulumLantern0_0" parent="Decor" instance=ExtResource("8_lantern")]
 position = Vector2(3342, 179)
+support = -179.0
 
 [node name="PendulumLantern0_1" parent="Decor" instance=ExtResource("8_lantern")]
 position = Vector2(3316, 450)
+support = -60.0
 
 [node name="ChoirPillar0" type="Node2D" parent="Decor"]
 position = Vector2(3243, 576)
@@ -546,9 +552,11 @@ kind = 1
 
 [node name="PendulumLantern1_0" parent="Decor" instance=ExtResource("8_lantern")]
 position = Vector2(3664, 179)
+support = -179.0
 
 [node name="PendulumLantern1_1" parent="Decor" instance=ExtResource("8_lantern")]
 position = Vector2(3664, 450)
+support = -60.0
 
 [node name="ChoirPillar1" type="Node2D" parent="Decor"]
 position = Vector2(3609, 576)
@@ -557,9 +565,11 @@ kind = 1
 
 [node name="PendulumLantern2_0" parent="Decor" instance=ExtResource("8_lantern")]
 position = Vector2(3948, 179)
+support = -179.0
 
 [node name="PendulumLantern2_1" parent="Decor" instance=ExtResource("8_lantern")]
 position = Vector2(4048, 450)
+support = -60.0
 
 [node name="ChoirPillar2" type="Node2D" parent="Decor"]
 position = Vector2(3975, 576)
@@ -568,6 +578,7 @@ kind = 1
 
 [node name="PendulumLantern3_0" parent="Decor" instance=ExtResource("8_lantern")]
 position = Vector2(4376, 179)
+support = -179.0
 
 [node name="Terrain" type="Node2D" parent="." unique_id=1862325079]
 z_index = 1

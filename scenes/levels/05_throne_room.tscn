@@ -122,7 +122,8 @@ script = ExtResource("4_prop")
 kind = 2
 
 [node name="VestibuleLantern" parent="Decor" instance=ExtResource("8_lantern")]
-position = Vector2(182, 389)
+position = Vector2(241, 358)
+support = -358.0
 
 [node name="HallColumn" type="Node2D" parent="Decor"]
 position = Vector2(327, 470)
@@ -171,6 +172,7 @@ kind = 6
 
 [node name="InnerLantern" parent="Decor" instance=ExtResource("8_lantern")]
 position = Vector2(397, 408)
+support = -408.0
 
 [node name="AnteroomGrate" type="Node2D" parent="Decor"]
 position = Vector2(560, 470)
@@ -179,6 +181,7 @@ kind = 7
 
 [node name="AnteroomLantern" parent="Decor" instance=ExtResource("8_lantern")]
 position = Vector2(641, 407)
+support = -407.0
 
 [node name="HallEntryColumn" type="Node2D" parent="Decor"]
 position = Vector2(817, 524)
@@ -186,10 +189,12 @@ script = ExtResource("4_prop")
 kind = 1
 
 [node name="HallEntryLantern" parent="Decor" instance=ExtResource("8_lantern")]
-position = Vector2(865, 480)
+position = Vector2(857, 480)
+support = -480.0
 
 [node name="AisleLantern" parent="Decor" instance=ExtResource("8_lantern")]
-position = Vector2(1301, 453)
+position = Vector2(1327, 453)
+support = -453.0
 
 [node name="DaisColumn" type="Node2D" parent="Decor"]
 position = Vector2(1844, 470)
@@ -197,10 +202,12 @@ script = ExtResource("4_prop")
 kind = 1
 
 [node name="DaisLantern" parent="Decor" instance=ExtResource("8_lantern")]
-position = Vector2(1855, 335)
+position = Vector2(1855, 323)
+support = -323.0
 
 [node name="ThroneLantern" parent="Decor" instance=ExtResource("8_lantern")]
 position = Vector2(2175, 296)
+support = -296.0
 
 [node name="VestibuleColumn" type="Node2D" parent="Decor"]
 position = Vector2(482, 470)

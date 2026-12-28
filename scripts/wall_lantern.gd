@@ -2,6 +2,7 @@
 extends Node2D
 
 const LAMP := preload("res://assets/game/dusk/lantern.png")
+const CHAIN := preload("res://assets/game/dusk/lamp_chain.png")
 const HALO := preload("res://assets/game/dusk/halo.png")
 
 @onready var light: PointLight2D = $Light
@@ -45,10 +46,17 @@ func _process(delta: float) -> void:
 
 func _mount() -> void:
 	if support < 0:
-		var chain := preload("res://assets/game/dusk/chain.png")
-		draw_texture_rect(chain, Rect2(-16, support, 32, -support - 14), true, Color("c3a380"))
-		draw_rect(Rect2(-8, support - 3, 16, 5), Color("171327"))
-		draw_rect(Rect2(-6, support, 12, 1), Color("d09560"))
+		# Repeat whole links from the lantern upwards so even a short chain
+		# always joins the bail. A forged lug is sunk into the beam above it.
+		draw_texture_rect(CHAIN, Rect2(-5, support, 10, -support - 12), true)
+		draw_rect(Rect2(-9, support - 2, 18, 7), Color("121020"))
+		draw_rect(Rect2(-8, support, 16, 2), Color("946655"))
+		draw_rect(Rect2(-4, support + 3, 8, 4), Color("453248"))
+		for x in [-5, 5]:
+			draw_rect(Rect2(x - 1, support + 1, 2, 2), Color("d09560"))
+		draw_rect(Rect2(-4, -19, 8, 7), Color("16101d"))
+		draw_rect(Rect2(-3, -18, 6, 2), Color("b98158"))
+		draw_rect(Rect2(-1, -17, 2, 4), Color("745064"))
 	elif support > 0:
 		draw_rect(Rect2(-4, 8, 8, support - 6), Color("100f23"))
 		draw_rect(Rect2(-2, 13, 2, support - 13), Color("70515a"))

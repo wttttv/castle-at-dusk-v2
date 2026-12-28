@@ -84,16 +84,14 @@ func set_night(night: float) -> void:
 	(_sky.material as ShaderMaterial).set_shader_parameter("night", night)
 	_lamp.color = DAY_LIGHT.lerp(NIGHT_LIGHT, night)
 	_lamp.energy = lerpf(0.96, 0.24, night)
-
-
 	_frame.self_modulate = Color.WHITE.lerp(Color(0.65, 0.77, 1.0), night)
 
 
 func _draw_frame() -> void:
 	var pos := Vector2(-opening.x * 0.5, -opening.y)
-	_frame.draw_texture_rect(TRACERY, Rect2(pos, opening), false, Color(1.13, 1.08, 1.15))
+	_frame.draw_texture_rect(TRACERY, Rect2(pos, opening), false, Color(1.02, 1.0, 1.07))
 	var glow := Color("ffbf7e") if get_parent().get_parent().chapter in [2, 5, 11] else Color("adbefb")
-	_frame.draw_texture_rect(HALO, Rect2(pos - opening * 0.5, opening * 2), false, Color(glow, 0.24))
+	_frame.draw_texture_rect(HALO, Rect2(pos - opening * 0.5, opening * 2), false, Color(glow, 0.18))
 	var start := pos + opening * Vector2(0.30, 0.49)
 	for x in [0.0, 0.25]:
 		var a := start + Vector2(opening.x * x, 0)

@@ -260,6 +260,7 @@ kind = 2
 
 [node name="GuardLantern" parent="Decor" unique_id=1952515481 instance=ExtResource("8_lantern")]
 position = Vector2(329, 369)
+support = -369.0
 
 [node name="GuardBanner" type="Node2D" parent="Decor" unique_id=1343575458]
 material = SubResource("ShaderMaterial_biba0")
@@ -274,7 +275,8 @@ script = ExtResource("4_prop")
 kind = 7
 
 [node name="ChasmLantern" parent="Decor" unique_id=784934094 instance=ExtResource("8_lantern")]
-position = Vector2(799, 429)
+position = Vector2(845, 429)
+support = -429.0
 
 [node name="Colonnade" type="Node2D" parent="Decor" unique_id=2046477572]
 material = SubResource("ShaderMaterial_m6wjy")
@@ -284,6 +286,7 @@ kind = 1
 
 [node name="GateLantern" parent="Decor" unique_id=1630229005 instance=ExtResource("8_lantern")]
 position = Vector2(1268, 419)
+support = -419.0
 
 [node name="UpperBanner" type="Node2D" parent="Decor" unique_id=1243387533]
 material = SubResource("ShaderMaterial_vt3tc")
@@ -292,7 +295,8 @@ script = ExtResource("4_prop")
 kind = 5
 
 [node name="DoorLantern" parent="Decor" unique_id=1347938658 instance=ExtResource("8_lantern")]
-position = Vector2(1927, 322)
+position = Vector2(1923, 322)
+support = -322.0
 
 [node name="GalleryDoor" type="Node2D" parent="Decor" unique_id=1881486969]
 material = SubResource("ShaderMaterial_rcfgs")
@@ -308,6 +312,7 @@ kind = 7
 
 [node name="BridgeLantern" parent="Decor" unique_id=1931955591 instance=ExtResource("8_lantern")]
 position = Vector2(2140, 388)
+support = -388.0
 
 [node name="BridgePillar" type="Node2D" parent="Decor" unique_id=875792524]
 material = SubResource("ShaderMaterial_42n7v")
@@ -317,15 +322,13 @@ kind = 1
 
 [node name="EastRampartLantern" parent="Decor" unique_id=426140005 instance=ExtResource("8_lantern")]
 position = Vector2(2476, 385)
+support = -385.0
 
 [node name="GateBanner" type="Node2D" parent="Decor" unique_id=129465788]
 material = SubResource("ShaderMaterial_6bdv8")
 position = Vector2(2737, 166)
 script = ExtResource("4_prop")
 kind = 5
-
-[node name="GalleryArchLantern" parent="Decor" unique_id=968467329 instance=ExtResource("8_lantern")]
-position = Vector2(2724, 311)
 
 [node name="CollapseRubble" type="Node2D" parent="Decor" unique_id=1618911164]
 material = SubResource("ShaderMaterial_7fhfl")
@@ -351,10 +354,12 @@ script = ExtResource("4_prop")
 kind = 5
 
 [node name="LampEast" parent="Decor" instance=ExtResource("8_lantern")]
-position = Vector2(3514, 299)
+position = Vector2(3566, 299)
+support = -299.0
 
 [node name="LampWest" parent="Decor" instance=ExtResource("8_lantern")]
-position = Vector2(2870, 244)
+position = Vector2(2850, 213)
+support = -213.0
 
 [node name="Terrain" type="Node2D" parent="." unique_id=1533019719]
 z_index = 1

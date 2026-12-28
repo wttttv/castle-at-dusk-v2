@@ -49,6 +49,7 @@ kind = 2
 
 [node name="Lantern135" parent="Decor" instance=ExtResource("lantern")]
 position = Vector2(145, 290)
+support = -290.0
 
 [node name="Kiln309" type="Node2D" parent="Decor"]
 position = Vector2(309, 360)
@@ -57,6 +58,7 @@ kind = 0
 
 [node name="Lantern471" parent="Decor" instance=ExtResource("lantern")]
 position = Vector2(471, 290)
+support = -290.0
 
 [node name="AnvilWest" type="Node2D" parent="Decor"]
 position = Vector2(569, 360)
@@ -65,6 +67,7 @@ kind = 14
 
 [node name="Lantern932" parent="Decor" instance=ExtResource("lantern")]
 position = Vector2(932, 402)
+support = -402.0
 
 [node name="Kiln1120" type="Node2D" parent="Decor"]
 position = Vector2(1120, 472)
@@ -73,6 +76,7 @@ kind = 0
 
 [node name="Lantern1228" parent="Decor" instance=ExtResource("lantern")]
 position = Vector2(1228, 402)
+support = -402.0
 
 [node name="Rubble1402" type="Node2D" parent="Decor"]
 position = Vector2(1402, 500)
@@ -81,9 +85,11 @@ kind = 8
 
 [node name="Lantern1492" parent="Decor" instance=ExtResource("lantern")]
 position = Vector2(1492, 430)
+support = -430.0
 
 [node name="Lantern1725" parent="Decor" instance=ExtResource("lantern")]
 position = Vector2(1725, 442)
+support = -442.0
 
 [node name="Kiln1836" type="Node2D" parent="Decor"]
 position = Vector2(1836, 512)
@@ -92,6 +98,7 @@ kind = 0
 
 [node name="Lantern1954" parent="Decor" instance=ExtResource("lantern")]
 position = Vector2(1954, 442)
+support = -442.0
 
 [node name="Rubble2210" type="Node2D" parent="Decor"]
 position = Vector2(2210, 594)
@@ -100,12 +107,15 @@ kind = 8
 
 [node name="Lantern2468" parent="Decor" instance=ExtResource("lantern")]
 position = Vector2(2468, 566)
+support = -566.0
 
 [node name="Lantern3034" parent="Decor" instance=ExtResource("lantern")]
 position = Vector2(3034, 604)
+support = -604.0
 
 [node name="Lantern3290" parent="Decor" instance=ExtResource("lantern")]
 position = Vector2(3290, 530)
+support = -530.0
 
 [node name="Kiln3450" type="Node2D" parent="Decor"]
 position = Vector2(3450, 600)
@@ -114,9 +124,11 @@ kind = 0
 
 [node name="Lantern3570" parent="Decor" instance=ExtResource("lantern")]
 position = Vector2(3570, 530)
+support = -530.0
 
 [node name="Lantern3798" parent="Decor" instance=ExtResource("lantern")]
 position = Vector2(3798, 502)
+support = -502.0
 
 [node name="Rubble3894" type="Node2D" parent="Decor"]
 position = Vector2(3894, 572)
@@ -125,9 +137,11 @@ kind = 8
 
 [node name="Lantern4080" parent="Decor" instance=ExtResource("lantern")]
 position = Vector2(4080, 478)
+support = -478.0
 
 [node name="Lantern4272" parent="Decor" instance=ExtResource("lantern")]
 position = Vector2(4272, 434)
+support = -434.0
 
 [node name="Kiln4408" type="Node2D" parent="Decor"]
 position = Vector2(4408, 504)
@@ -136,6 +150,7 @@ kind = 0
 
 [node name="Lantern4550" parent="Decor" instance=ExtResource("lantern")]
 position = Vector2(4550, 434)
+support = -434.0
 
 [node name="AnvilEast" type="Node2D" parent="Decor"]
 position = Vector2(4630, 504)
@@ -144,6 +159,7 @@ kind = 14
 
 [node name="Lantern4906" parent="Decor" instance=ExtResource("lantern")]
 position = Vector2(4906, 332)
+support = -332.0
 
 [node name="Kiln5034" type="Node2D" parent="Decor"]
 position = Vector2(5034, 402)
@@ -157,6 +173,7 @@ kind = 0
 
 [node name="Lantern5250" parent="Decor" instance=ExtResource("lantern")]
 position = Vector2(5250, 332)
+support = -332.0
 
 [node name="Terrain" type="Node2D" parent="."]
 z_index = 1

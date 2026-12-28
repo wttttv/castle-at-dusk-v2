@@ -1,5 +1,6 @@
 extends SceneTree
 
+var _panes := 0
 var _checked := 0
 var _turrets := 0
 var _chains := 0
@@ -36,6 +37,15 @@ func _run() -> void:
 					if not _check(absf(object.position.x - center) >= clearance, "%s obscures %s" % [object.name, turret.name]):
 						return
 		for pane in openings:
+			var facade := room.get_node("Backdrop")
+			var slot: int = pane.get_index()
+			var frame: Rect2 = facade._bays[slot]
+			var footing: Rect2 = facade._aprons[slot]
+			if not _check(facade.global_transform == glass.global_transform and not facade.is_processing(), "Moving masonry"):
+				return
+			if not _check(absf(frame.get_center().x - pane.position.x) <= 0.5 and frame.end.y == pane.position.y and frame.intersects(footing), "Detached window"):
+				return
+			_panes += 1
 			var rect := Rect2(pane.position - pane.opening * Vector2(0.5, 1), pane.opening)
 			if not _check(glass.z_index < room.get_node("Decor").z_index, "Window depth"):
 				return
@@ -56,11 +66,29 @@ func _run() -> void:
 				if not _check(_drain(room, light.position), "Displaced spillway " + str(light.name)):
 					return
 				_drains += 1
-			if not light.has_node("Light") or is_zero_approx(light.support):
+			if not light.has_node("Light"):
 				continue
+			if not _check(absf(light.support) > 24, "Missing lamp support " + str(light.name)):
+				return
 			if light.support < 0:
+				var links := Rect2(light.position + Vector2(-4, light.support), Vector2(8, -light.support))
+				for pane in openings:
+					var window := Rect2(pane.position - pane.opening * Vector2(0.5, 1), pane.opening)
+					if not _check(not links.intersects(window), "Chain through glass " + str(light.name)):
+						return
 				if not _check(_suspended(room, light.position, light.support), "Broken chain " + str(light.position)):
 					return
+				if room.has_node("CheckpointAnchor"):
+					var beacon: Vector2 = room.get_node("CheckpointAnchor").position
+					if not _check(not links.grow(14).intersects(Rect2(beacon - Vector2(26, 82), Vector2(52, 82))), "Lamp in checkpoint"):
+						return
+				for object in room.get_node("Decor").get_children():
+					var bell: bool = object.get_script() == preload("res://scripts/wing_ornament.gd") and object.kind == object.Kind.BELL
+					var chandelier: bool = object.get_script() == props and object.kind == 4
+					if bell or chandelier:
+						var fixture := Rect2(object.position - Vector2(44, 44), Vector2(88, 98))
+						if not _check(not links.intersects(fixture), "Chain crosses " + str(object.name)):
+							return
 				_chains += 1
 				continue
 			var foot: Vector2 = light.position + Vector2.DOWN * light.support
@@ -73,8 +101,8 @@ func _run() -> void:
 			_checked += 1
 	if not _check(_drains == 10 and _chains > 0 and _turrets > 0, "Aqueduct, tower and rooftop coverage"):
 		return
-	print("Scenery passed: 14 entrances, glazing, %d lamp posts, %d chains, %d spillways and %d turrets." %
-		[_checked, _chains, _drains, _turrets])
+	print("Scenery passed: 14 entrances, %d window bays, %d lamp posts, %d chains, %d spillways and %d turrets." %
+		[_panes, _checked, _chains, _drains, _turrets])
 	quit()
 
 
@@ -91,7 +119,7 @@ func _suspended(room: Node, hook: Vector2, support: float) -> bool:
 	var ceiling := 0.0
 	for slab in room.get_node("Terrain").get_children():
 		if slab.position.x <= hook.x and hook.x < slab.position.x + slab.size.x and slab.position.y < hook.y:
-			ceiling = maxf(ceiling, slab.position.y + slab.size.y)
+			ceiling = maxf(ceiling, slab.position.y + slab.size.y + maxf(-slab.rise, 0))
 	return absf(hook.y + support - ceiling) <= 2 and support <= -18
 
 

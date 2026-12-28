@@ -1,7 +1,9 @@
 @tool
 extends Node2D
 
-const WALL := preload("res://assets/game/dusk/mortar.png")
+const WALL := preload("res://assets/game/dusk/courses.png")
+const REVEAL := preload("res://assets/game/dusk/embrasure.png")
+const SILL := preload("res://assets/game/dusk/sill.png")
 const VAULT := preload("res://assets/game/dusk/arcade.png")
 const AISLE := preload("res://assets/game/dusk/triforium.png")
 const HALO := preload("res://assets/game/dusk/halo.png")
@@ -15,46 +17,40 @@ const WASH := {
 @export var room_size := Vector2(1800, 900)
 @export var wall_color := Color("#101c20")
 @export var masonry_patches: Array[Rect2] = []
-@onready var _distant := Node2D.new()
-@onready var _ribs := Node2D.new()
 var _chapter := 1
-var _arches: Array[Vector2] = []
-var _span: Array[Vector2] = []
+var _windows: Array[Node] = []
+var _bays: Array[Rect2] = []
+var _aprons: Array[Rect2] = []
 
 
 func _ready() -> void:
 	material = null
 	_chapter = get_parent().chapter
-	# The ribs belong to the same stone wall as the glass. In a double-height
-	# gallery, stop the upper pillars at the balcony instead of crossing lower panes.
-	var windows := get_node("../Windows").get_children()
-	if get_parent().has_windows and not windows.is_empty():
-		for pane in windows:
-			var span := 254.0
-			var bottom := room_size.y
-			for other in windows:
-				if other == pane:
-					continue
-				var dx := absf(other.position.x - pane.position.x)
-				if dx < 72 and other.position.y > pane.position.y:
-					bottom = minf(bottom, pane.position.y + 48)
-				elif absf(other.position.y - pane.position.y) < 154:
-					span = minf(span, dx)
-			var top := roundf(pane.position.y - pane.opening.y - 62)
-			span = maxf(span, pane.opening.x + 8)
-			_arches.append(Vector2(roundf(pane.position.x - span * 0.5), top))
-			_span.append(Vector2(span, bottom - top))
-	else:
-		for bay in ceili(room_size.x / BAY) + 1:
-			var x := bay * BAY - 20
-			var y := roundf(_floor_at(x + 128) - (358 if _chapter == 1 else 328))
-			_arches.append(Vector2(x, y))
-			_span.append(Vector2(BAY, room_size.y - y))
-	_distant.draw.connect(_draw_distant)
-	add_child(_distant)
-	_ribs.draw.connect(_draw_ribs)
-	add_child(_ribs)
-	set_process(not Engine.is_editor_hint())
+	if get_parent().has_windows:
+		_windows = get_node("../Windows").get_children()
+	for pane in _windows:
+		# The arch and its courses are painted onto the actual wall. Only the
+		# view beyond the glass scrolls. Leave room for adjacent pairs of jambs.
+		var width := roundf(pane.opening.x * 160 / 112)
+		var bottom := room_size.y
+		var top := roundf(pane.position.y - pane.opening.y * 224 / 208)
+		for other in _windows:
+			if other == pane:
+				continue
+			var dx := absf(other.position.x - pane.position.x)
+			var other_top := roundf(other.position.y - other.opening.y * 224 / 208)
+			if other_top > pane.position.y and dx < width * 0.5 + other.opening.x * 0.68:
+				bottom = minf(bottom, other_top + 2)
+			elif other_top < pane.position.y and other.position.y > top:
+				width = minf(width, dx)
+		width = maxf(width, pane.opening.x + 6)
+		var left := roundf(pane.position.x - width * 0.5)
+		_bays.append(Rect2(left, top, width, pane.position.y - top))
+		_aprons.append(Rect2(left, pane.position.y - 3, width, bottom - pane.position.y + 3))
+
+
+func vault_top(bay: int) -> float:
+	return roundf(_floor_at(bay * BAY + 108) - (358 if _chapter == 1 else 328))
 
 
 func _floor_at(x: float) -> float:
@@ -69,42 +65,43 @@ func _floor_at(x: float) -> float:
 	return ground
 
 
-func _process(_delta: float) -> void:
-	var scroll: Vector2 = get_node("/root/CastleScreen").view().position
-	# Move only distant stone. All anchors, chains and leaded glass stay in world space.
-	var factor := Vector2(0.24, 0.13) if get_node("/root/CastleSave").settings.motion else Vector2.ZERO
-	_distant.position = (scroll * factor).round()
-
-
 func _draw() -> void:
-	draw_rect(Rect2(Vector2.ZERO, room_size), wall_color)
-	draw_texture_rect(WALL, Rect2(Vector2.ZERO, room_size), true, Color(1, 1, 1, 0.74))
+	var wall := Rect2(Vector2.ZERO, room_size)
+	var wash: Color = WASH.get(_chapter, Color.WHITE)
+	var tint := Color.WHITE.lerp(wash, 0.34)
+	draw_rect(wall, wall_color)
+	draw_texture_rect(WALL, wall, true, Color(tint, 0.92))
 	for patch in masonry_patches:
-		draw_texture_rect(WALL, patch, true, Color(1.45, 1.3, 1.53, 0.55))
+		draw_rect(patch, Color(wash, 0.028))
+	if _windows.is_empty():
+		# Sealed masonry in the cellar and foundry has no moving façade either.
+		draw_texture_rect(AISLE, wall, true, Color(wash, 0.64))
+		for bay in ceili(room_size.x / BAY) + 1:
+			var x := bay * BAY - 20
+			var y := vault_top(bay)
+			draw_texture_rect(HALO, Rect2(x - 80, y - 20, BAY + 160, 490), false, Color(wash, 0.30))
+			draw_texture_rect_region(VAULT, Rect2(x, y, BAY, 180), Rect2(0, 0, BAY, 180), Color(tint, 0.82))
+			var start := y + 180
+			while start < room_size.y:
+				var h := minf(400, room_size.y - start)
+				draw_texture_rect_region(VAULT, Rect2(x, start, BAY, h), Rect2(0, 180, BAY, h), Color(tint, 0.82))
+				start += h
+	for apron in _aprons:
+		_draw_piers(apron, tint)
+	for bay in _bays:
+		draw_texture_rect(REVEAL, bay, false, tint)
+	# A structural lintel above the chains, visible in the upper galleries.
+	draw_rect(Rect2(0, 0, room_size.x, 8), Color("171427"))
+	draw_rect(Rect2(0, 5, room_size.x, 2), Color("463e55"))
 
 
-func _draw_distant() -> void:
-	var wash: Color = WASH.get(_chapter, Color.WHITE)
-	var opacity := 0.72 if _chapter in [1, 6] else 0.48
-	var area := Rect2(-BAY * 8, -528, room_size.x + BAY * 9, room_size.y + 1056)
-	_distant.draw_texture_rect(AISLE, area, true, Color(wash, opacity))
-
-
-func _draw_ribs() -> void:
-	var wash: Color = WASH.get(_chapter, Color.WHITE)
-	var tint := Color(Color.WHITE.lerp(wash, 0.4), 0.80)
-	var intensity := 0.35 if _chapter in [1, 6] else 0.16
-	for i in _arches.size():
-		var at := _arches[i]
-		var span := _span[i]
-		_ribs.draw_texture_rect(HALO, Rect2(at - Vector2(80, 20), Vector2(span.x + 160, 490)),
-			false, Color(wash, intensity))
-		# Preserve capitals and arch curvature while extending the shaft to the floor.
-		var head := minf(170, roundf(span.x * 0.75))
-		_ribs.draw_texture_rect_region(VAULT, Rect2(at, Vector2(span.x, head)), Rect2(0, 0, 256, 180), tint)
-		var y := head
-		while y < span.y:
-			var height := minf(400, span.y - y)
-			_ribs.draw_texture_rect_region(VAULT, Rect2(at + Vector2(0, y), Vector2(span.x, height)),
-				Rect2(0, 180, 256, height), tint)
-			y += height
+func _draw_piers(bounds: Rect2, tint: Color) -> void:
+	var remaining := bounds.size.y
+	var at := bounds.position
+	var source_y := 0.0
+	while remaining > 0:
+		var height := minf(160 - source_y, remaining)
+		draw_texture_rect_region(SILL, Rect2(at, Vector2(bounds.size.x, height)), Rect2(0, source_y, 160, height), tint)
+		remaining -= height
+		at.y += height
+		source_y = 80.0
