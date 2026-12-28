@@ -15,7 +15,7 @@ script = ExtResource("1")
 patrol_radius = 0.0
 armored = true
 max_health = 340
-attack_damage = 12
+attack_damage = 19
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 position = Vector2(0, -55)

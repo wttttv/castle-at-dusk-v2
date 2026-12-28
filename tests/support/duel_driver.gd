@@ -55,6 +55,11 @@ func drive(boss: Boss, hero: Player) -> void:
 				_swing = hero.position.y - target.y < 77 and not hero.is_on_floor()
 			else:
 				_swing = true
+	var wave := boss.wave
+	if wave.visible and wave.time > -0.13 and wave.time < wave.TRAVEL[wave.kind] and hero.is_on_floor():
+		var gap := absf(wave.global_position.x - hero.global_position.x) - wave._front()
+		if gap >= -20 and gap <= 124:
+			_jump()
 	var attack := boss.magic
 	if attack.kind != _previous:
 		_previous = attack.kind

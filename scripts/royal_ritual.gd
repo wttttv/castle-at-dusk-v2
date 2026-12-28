@@ -14,7 +14,7 @@ const GOLD := Color("ffda85")
 const LEFT := 1474.0
 const RIGHT := 2430.0
 const RADIUS := 42.0
-const BLADE_TIME := 2.28
+const BLADE_TIME := 1.94
 const GAP := 6.0
 const BEHIND_ACTORS := 3
 
@@ -63,7 +63,7 @@ func start(spell: Spell, phase: int, damage: int) -> void:
 	returned = false
 	_already_hit = false
 	_damage = damage
-	warning = 1.18 if phase == 1 else 1.06 if phase == 2 else 0.94
+	warning = 1.0 if phase == 1 else 0.88 if phase == 2 else 0.79
 	span = BLADE_TIME if is_blade() else 0.55
 	direction = 1 if _player.position.x > (LEFT + RIGHT) * 0.5 else -1
 	marks.clear()

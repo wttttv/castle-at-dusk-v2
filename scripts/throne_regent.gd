@@ -12,8 +12,9 @@ const CRESTS := preload("res://assets/game/dusk/relics.png")
 const CHAIN := preload("res://assets/game/dusk/chain.png")
 const PERCHES := [Vector2(1610, 524), Vector2(1936, 470), Vector2(2235, 398)]
 const HEALTH_PER_PHASE := 240
-const SHIFT_TIME := 0.72
-const OPEN_TIMES := [3.30, 3.13, 2.98]
+const Surge := preload("res://scripts/approach_attack.gd")
+const SHIFT_TIME := 0.64
+const OPEN_TIMES := [2.50, 2.34, 2.18]
 const PATTERNS := [
 	[Magic.Spell.FIRE, Magic.Spell.LOW],
 	[Magic.Spell.HIGH, Magic.Spell.FIRE],
@@ -38,6 +39,11 @@ var _block_flash := 0.0
 var _last_swing := -1
 var _echo := false
 var _in_seals := 0.0
+@onready var wave := Surge.new()
+
+
+func _ready() -> void:
+	add_child(wave)
 
 
 func can_receive_ward() -> bool:
@@ -68,6 +74,7 @@ func take_damage(amount: int, method := "") -> bool:
 	if health == 0:
 		_ritual = Ritual.ASH
 		active = false
+		wave.stop()
 		magic.stop()
 		magic.queue_free()
 		_defeat(method)
@@ -85,6 +92,8 @@ func title() -> String:
 
 
 func hint() -> String:
+	if wave.visible:
+		return "Перепрыгните волну огня"
 	if _ritual == Ritual.BONDS:
 		return "Разбейте три герба мечом" if phase == 1 else "Бейте по гербам в прыжке"
 	return magic.hint() if _ritual == Ritual.CAST else ""
@@ -119,6 +128,7 @@ func _physics_process(delta: float) -> void:
 
 
 func _update_ritual(delta: float) -> void:
+	wave.advance(delta, _player)
 	_elapsed += delta
 	match _ritual:
 		Ritual.EXPOSED:
@@ -149,7 +159,11 @@ func _cast(kind: Magic.Spell, echo := false) -> void:
 	_elapsed = 0
 	guard_up = true
 	_echo = echo
-	magic.start(kind, phase, attack_damage)
+	magic.start(kind, phase, _power())
+
+
+func _power() -> int:
+	return attack_damage + 2 * (phase - 1)
 
 
 func _shift() -> void:
@@ -159,6 +173,8 @@ func _shift() -> void:
 	if _perch in [0, 2]:
 		_step = 1 if _perch == 0 else -1
 	_destination = _perch + _step
+	# Fire always starts at the announced step, even if the hero denies that landing.
+	wave.start(Surge.Kind.FIRE, PERCHES[_destination], SHIFT_TIME, _power(), 0, magic.surface)
 	set_collision_layer_value(3, false)
 	_audio.play_at(global_position, Sound.APPEAR, -17.0, 1.0)
 
@@ -178,6 +194,7 @@ func _materialize() -> void:
 
 
 func _bind_crown() -> void:
+	wave.stop()
 	magic.stop()
 	_ritual = Ritual.BONDS
 	_elapsed = 0
@@ -208,8 +225,8 @@ func _update_locks(delta: float) -> void:
 			_in_seals = 0
 	else:
 		_in_seals += delta
-		if _in_seals >= 1.38:
-			magic.start(Magic.Spell.FIRE if phase == 1 else Magic.Spell.LOW, 1, 10)
+		if _in_seals >= 1.15:
+			magic.start(Magic.Spell.FIRE if phase == 1 else Magic.Spell.LOW, phase, 16)
 	if not _player.is_striking() or _last_swing == _player.swing_number:
 		return
 	var edge := _player.strike.global_position

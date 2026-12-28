@@ -4,6 +4,10 @@ extends "res://scripts/melee_enemy.gd"
 ## parry. Players who prefer continuous attacks can chip away its three studs.
 signal slain
 const STUDS := 3
+const Surge := preload("res://scripts/approach_attack.gd")
+@onready var wave := Surge.new()
+var _bash := false
+var _brace := 0.0
 var active := false
 var guard_up := true
 var studs := STUDS
@@ -11,6 +15,10 @@ var _broken := 0.0
 var _glint := 0.0
 @onready var floor_y := position.y
 @onready var _buckler: Sprite2D = $Shield
+
+
+func _ready() -> void:
+	add_child(wave)
 
 
 func awaken() -> void:
@@ -29,6 +37,8 @@ func title() -> String:
 func hint() -> String:
 	if not guard_up:
 		return "Щит выбит   ·   бейте мечом"
+	if wave.visible:
+		return "Перепрыгните волну или отразите её"
 	if _state == State.ATTACK and _elapsed < _strike_time:
 		return "Ударьте, когда ромб сожмётся"
 	return "Парируйте или бейте по щиту"
@@ -39,14 +49,35 @@ func _guard(delta: float) -> void:
 		return
 	var dx := _player.position.x - position.x
 	_facing = -1 if dx < 0 else 1
-	if not _can_hit_player(attack_start_reach):
+	if _cooldown <= 0 and _brace <= 0 and absf(dx) >= 70 and _can_hit_player(178):
+		_state = State.ATTACK
+		_elapsed = 0
+		_bash = true
+		_brace = 2.45
+		_attack_duration = wind_up + 0.49
+		wave.start(Surge.Kind.BASH, global_position, wind_up, attack_damage, int(_facing))
+		_audio.play_armor_hit(position, Sound.Metal.SHIELD)
+	elif not _can_hit_player(attack_start_reach):
 		_walk(_player.position.x, chase_speed, delta)
 	elif _cooldown <= 0:
+		_bash = false
+		_attack_duration = swing_duration
 		_state = State.ATTACK
 		_elapsed = 0
 
 
+func _wind_up(delta: float) -> void:
+	if not _bash:
+		super(delta)
+
+
+func _melee_warning() -> bool:
+	return not _bash
+
+
 func _strike() -> void:
+	if _bash:
+		return
 	super()
 	if _state == State.HURT:
 		_break_guard(true)
@@ -54,10 +85,12 @@ func _strike() -> void:
 
 func _break_guard(riposte: bool) -> void:
 	guard_up = false
+	wave.stop()
+	_bash = false
 	_stud_flash(true)
 	_state = State.HURT
 	_elapsed = 0
-	_broken = 2.7 if riposte else 1.94
+	_broken = 1.95 if riposte else 1.35
 	_hit_reaction.begin(-_facing)
 	_audio.play_at(position, Sound.CHAINS, -11, 0.89)
 
@@ -89,23 +122,33 @@ func _play_hit_sound(_away: float) -> void:
 
 func _defeat(method: String) -> void:
 	active = false
+	wave.stop()
 	super(method)
 	slain.emit()
 
 
 func _physics_process(delta: float) -> void:
 	_glint = maxf(0, _glint - delta)
+	_brace = maxf(0, _brace - delta)
+	if active and _player_available() and wave.advance(delta, _player):
+		stagger()
+		_break_guard(true)
 	if active and not guard_up and not is_being_drained():
 		_broken = maxf(0, _broken - delta)
 		if _broken == 0:
 			guard_up = true
 			studs = STUDS
-			_cooldown = 0.4
+			_cooldown = 0.19
 			_audio.play_at(position, Sound.WARD, -17)
 	super(delta)
 	_buckler.visible = guard_up and health > 0
 	var lunging := _state == State.ATTACK and _elapsed >= _strike_time - 0.1
 	_buckler.position = Vector2((1 if lunging else 15) * _facing, -29 + roundf(sin(_animation_time * 7.0) * 2))
+	_buckler.rotation = 0.0
+	if _bash and _state == State.ATTACK:
+		var punch := smoothstep(-0.15, 0, wave.time) * (1.0 - smoothstep(0.06, 0.33, wave.time))
+		_buckler.position = Vector2(_facing * (13 + roundf(18 * punch)), -34 + roundf(12 * punch))
+		_buckler.rotation = _facing * (punch - 0.4) * 0.48
 	_buckler.modulate = Color.WHITE.lerp(Color(1.7, 1.7, 1.7), _glint / 0.12)
 	queue_redraw()
 

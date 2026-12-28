@@ -137,3 +137,14 @@ func _engage(keeper: Keeper, hero: Hero) -> void:
 				_walk = _steer(avoid + 81 * side, hero)
 		Keeper.Move.MIGRATE:
 			_walk = _steer(keeper._to.x - hero.position.x, hero)
+	var wave := keeper.wave
+	if not wave.visible:
+		return
+	var distance := absf(wave.global_position.x - hero.global_position.x)
+	if keeper.realm == 14:
+		if distance <= wave._front() + 57 and distance >= wave._front() - 24 and wave.time > -0.16:
+			_low = true
+			_strike = false
+	elif hero.is_on_floor() and wave.time >= -0.15 and wave.time < wave.TRAVEL[wave.kind]:
+		if distance <= 188 and (keeper.realm == 12 or distance <= wave._front() + 130):
+			_jump()

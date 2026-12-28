@@ -102,8 +102,8 @@ func _run() -> void:
 			furthest = hero.position.x
 			var distance: float = captain.position.x - hero.position.x
 			_walk(int(signf(distance)) if absf(distance) > 40 or hero._facing * distance < -4 else 0)
-			var counter: bool = captain._state == captain.State.ATTACK and captain._elapsed >= captain.wind_up - 0.075
-			var swing: bool = absf(distance) < 52 and (not _swift or not captain.guard_up or counter)
+			var counter: bool = captain._telegraph and captain._elapsed >= captain.wind_up - 0.075
+			var swing: bool = absf(distance) < 52 and (not captain.guard_up or counter)
 			if swing != Input.is_action_pressed(&"attack"):
 				if swing:
 					Input.action_press(&"attack")

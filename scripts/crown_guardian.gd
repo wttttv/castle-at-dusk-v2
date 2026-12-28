@@ -4,6 +4,10 @@ signal slain
 
 const Projectile := preload("res://scripts/fireball.gd")
 const ORB := preload("res://scenes/enemies/fireball.tscn")
+const Surge := preload("res://scripts/approach_attack.gd")
+const LANDINGS := [Surge.Kind.THORNS, Surge.Kind.COGS, Surge.Kind.FEATHERS]
+const DAMAGE := [19, 21, 24]
+const OPEN := [2.44, 2.34, 2.24]
 const Art := preload("res://scripts/attack_art.gd")
 const HALO := preload("res://assets/game/dusk/halo.png")
 const COG := preload("res://assets/game/dusk/cogs.png")
@@ -31,6 +35,7 @@ var _glint := 0.0
 var _orb_pending := false
 var _echo := false
 var _last_dive := -1.0
+@onready var wave := Surge.new()
 @onready var _marks := Node2D.new()
 
 
@@ -39,6 +44,8 @@ func _ready() -> void:
 	_marks.material.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
 	_marks.draw.connect(_draw_marks)
 	add_child(_marks)
+	add_child(wave)
+	attack_damage = DAMAGE[realm - 12]
 	max_health = [340, 380, 420][realm - 12]
 	health = max_health
 	_sprite.frame_coords = Vector2i(0, realm - 12)
@@ -76,6 +83,7 @@ func take_damage(amount: int, method := "") -> bool:
 		_audio.play_armor_hit(global_position, Sound.Metal.HEAVY if realm == 13 else Sound.Metal.PLATE)
 	if health == 0:
 		active = false
+		wave.stop()
 		move = Move.FALL
 		_defeat(method)
 		_audio.play_at(global_position, Sound.WARD_BREAK, -11, 0.76)
@@ -91,6 +99,11 @@ func title() -> String:
 
 
 func hint() -> String:
+	if wave.visible:
+		match realm:
+			12: return "Перепрыгните шипы"
+			13: return "Прыгните над нижними шестернями"
+			_: return "Присядьте под перьями"
 	if move == Move.REST:
 		return "Щит снят   ·   бейте мечом"
 	if move == Move.MIGRATE:
@@ -116,15 +129,19 @@ func _physics_process(delta: float) -> void:
 		queue_redraw()
 		return
 	if active and _player_available():
+		if wave.advance(delta, _player):
+			take_damage(20, "reflection")
+			if not active:
+				return
 		match move:
 			Move.REST:
 				if _elapsed >= _duration:
 					_aim()
 			Move.AIM:
-				if _orb_pending and _elapsed >= 0.53:
+				if _orb_pending and _elapsed >= 0.46:
 					_fire_orb()
 				if realm == 14:
-					position.y = floor_y - smoothstep(0, 0.7, _elapsed) * 114
+					position.y = floor_y - smoothstep(0, 0.64, _elapsed) * 114
 				if _elapsed >= _duration:
 					_release()
 			Move.RELEASE:
@@ -157,7 +174,7 @@ func _physics_process(delta: float) -> void:
 func _rest() -> void:
 	move = Move.REST
 	_elapsed = 0
-	_duration = 3.38 if _turn == 0 else 3.05
+	_duration = 2.70 if _turn == 0 else OPEN[realm - 12] - (0.14 if health * 2 <= max_health else 0.0)
 	guard_up = false
 	_audio.play_at(position, Sound.WARD_BREAK, -22, 1.07)
 
@@ -168,7 +185,7 @@ func _aim(echo := false) -> void:
 		_turn += 1
 	move = Move.AIM
 	_elapsed = 0
-	_duration = 1.15 if health > max_health / 2 else 0.90
+	_duration = 0.95 if health * 2 > max_health else 0.77
 	guard_up = true
 	_aim_x = clampf(_player.position.x, _left + 30, _right - 30)
 	_sweep = 1 if _turn % 2 else -1
@@ -182,9 +199,9 @@ func _fire_orb() -> void:
 	_orb_pending = false
 	var orb := ORB.instantiate() as CharacterBody2D
 	orb.position = position - Vector2(0, 41)
-	orb.velocity.x = -210 if _player.position.x <= position.x else 210
+	orb.velocity.x = -262 if _player.position.x <= position.x else 262
 	orb.rotation = orb.velocity.angle()
-	orb.set("damage", 9)
+	orb.set("damage", 16)
 	get_tree().current_scene.add_child(orb)
 	_audio.play_at(position, Sound.FIREBALL, -18)
 
@@ -194,7 +211,7 @@ func _release() -> void:
 	_struck = false
 	_elapsed = 0
 	_from = position
-	_duration = [0.65, 2.16, 0.52][realm - 12]
+	_duration = [0.57, 1.76, 0.50][realm - 12]
 	var cue: String = [Sound.ROOTS, Sound.CRYSTAL, Sound.FLOCK][realm - 12]
 	_audio.play_at(Vector2(_aim_x, floor_y), cue, -13, 1.24 if _echo else 1.0)
 
@@ -241,9 +258,10 @@ func _migrate() -> void:
 	_from = position
 	move = Move.MIGRATE
 	_elapsed = 0.0
-	_duration = 0.78
+	_duration = 0.67
 	var fraction: float = [0.22, 0.79, 0.47, 0.84][(_turn - 1) % 4]
 	_to = Vector2(lerpf(_left, _right, fraction), floor_y)
+	wave.start(LANDINGS[realm - 12], _to, _duration, attack_damage)
 	_audio.play_at(position, Sound.APPEAR, -21, 1.22)
 
 

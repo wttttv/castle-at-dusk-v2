@@ -57,13 +57,60 @@ func _run() -> void:
 		if guard.health == 0 or hero.health == 0:
 			break
 	Input.action_release("attack")
-	if not _check(guard.health == 0 and hero.health == hero.max_health and current_scene.deaths == 1, "Hold-to-strike clears duel"):
+	if not _check(guard.health > 0 and hero.health == 0, "Holding attack alone fails against the renewed shield"):
+		return
+	await scene_changed
+	hero = current_scene.player
+	guard = current_scene.captain
+	await _frames(3)
+	hero.position = guard.position + Vector2.LEFT * 142
+	await _frames(28)
+	if not _check(guard.wave.visible and guard.wave.time < 0 and hero.health == hero.max_health, "Warn before the shield wave"):
+		return
+	Input.action_press("jump")
+	await _frames(31)
+	Input.action_release("jump")
+	if not _check(hero.health == hero.max_health, "Jump over the approaching wave"):
+		return
+	hero.take_damage(999)
+	await scene_changed
+	hero = current_scene.player
+	guard = current_scene.captain
+	await _frames(3)
+	hero.position = guard.position + Vector2.LEFT * 120
+	for i in 70:
+		await physics_frame
+		if guard.wave.visible and guard.wave.time > 0.17:
+			break
+	Input.action_press("attack")
+	await _frames(9)
+	Input.action_release("attack")
+	if not _check(not guard.guard_up and not guard.wave.visible and guard._broken > 1.65
+			and hero.health == hero.max_health, "A reflected wave immediately breaks the shield"):
+		return
+	Input.action_press("move_right")
+	for i in 1200:
+		await physics_frame
+		if guard.health == 0 or hero.health == 0:
+			break
+		if guard.position.x - hero.position.x < 41:
+			Input.action_release("move_right")
+		if not guard.guard_up or (guard._telegraph and guard._elapsed >= guard.wind_up - 0.075):
+			if not Input.is_action_pressed("attack"):
+				Input.action_press("attack")
+		else:
+			Input.action_release("attack")
+		if not _check(hero.health == hero.max_health, "Parry every renewed swing without losing health"):
+			return
+	Input.action_release("attack")
+	Input.action_release("move_right")
+	if not _check(guard.health == 0 and hero.health == hero.max_health and current_scene.deaths == 3, "Timed counters open the gate"):
 		return
 	hero.position = current_scene.exit_area.position + Vector2.DOWN * 38
 	await scene_changed
 	if not _check(current_scene.chapter == 12, "Garden opens after victory"):
 		return
-	print("Captain passed: deflect, chip damage, reset at beacon, shield return, victory and garden.")
+	print("Captain passed: chip damage, pressure, jump, deflected wave, clean ripostes, beacon, victory and garden.")
 	quit()
 
 
