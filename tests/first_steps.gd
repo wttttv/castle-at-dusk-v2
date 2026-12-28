@@ -15,7 +15,7 @@ func _run() -> void:
 	var player := current_scene.get_node("Vampire")
 	var hud := current_scene.get_node("HUD")
 	await _frames(3)
-	if not _check("подойдите" in hud._hint.text, "Show approach first"):
+	if not _check(not hud._hint.visible and hud._hint.text.is_empty(), "Silent arrival in the cell"):
 		return
 	Input.action_press("move_right")
 	await _frames(13)

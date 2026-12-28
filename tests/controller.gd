@@ -31,7 +31,7 @@ func _run() -> void:
 	var level := current_scene
 	var hud := level.get_node("HUD")
 	var hero := level.player as CharacterBody2D
-	if not _expect(hero.is_on_floor() and "Стик" in hud._hint.text and hud.get_node("Abilities/Attack/Key").text == "X",
+	if not _expect(hero.is_on_floor() and not hud._hint.visible and hud.get_node("Abilities/Attack/Key").text == "X",
 			"Controller prompts and a grounded start"):
 		return
 	_motion(JOY_AXIS_LEFT_X, 0.18)

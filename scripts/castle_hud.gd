@@ -334,12 +334,12 @@ func _guidance() -> String:
 		return ""
 	var x := _player.position.x
 	if x < 225 and level.has_node("Enemies/CellHuntress") and level.get_node("Enemies/CellHuntress").health > 0:
-		if _player.position.distance_to(level.get_node("Enemies/CellHuntress").position) <= Player.FEED_RANGE:
+		if _ready_to_feed:
 			if _touch:
 				return "Нажмите на каплю"
 			return ("Y" if _pad else "L или ПКМ") + "  ·  выпить кровь"
-		var key := "Вправо" if _touch else "Стик" if _pad else "D"
-		return key + "  ·  подойдите к капле"
+		# Let the drop lead the eye. Show a binding only when a bite is possible.
+		return ""
 	if x < 525:
 		if _touch:
 			return "Удерживайте прыжок, чтобы подняться выше"
