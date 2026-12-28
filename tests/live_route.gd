@@ -185,8 +185,12 @@ func _drive(level, hero) -> void:
 		if _frame % _decision_frames == 0 and dist.x < (55 if _jump_shift else 60):
 			if enemy.is_drainable() and hero.feed_cooldown_remaining <= 0 and hero._feed_reachable(enemy):
 				Input.action_press(&"feed")
-			elif hero.attack_readiness() > 0.86:
+			elif hero.attack_readiness() > 0.86 and not (enemy.follow_through > 0 and enemy._telegraph):
 				Input.action_press(&"attack")
+		# Wait for the cyan cross instead of trading hits with a descending longsword.
+		if (enemy.follow_through > 0 and enemy._telegraph and not enemy._jump_hit_pending
+				and dist.x < enemy.strike_reach and enemy.wind_up - enemy._elapsed <= 0.095):
+			Input.action_press(&"attack")
 		if dist.x < 37 and hero._facing > 0:
 			direction = 0
 		break

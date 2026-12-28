@@ -24,9 +24,9 @@ const HUNTRESS_AIR_RADIUS := 26.0
 const HUNTRESS_LANDING_RADIUS := 34.0
 const KNIGHT_LANDING_RADIUS := 88.0
 const LANDING_HEIGHT := 22.0
-const JUMP_ATTACK_INTERVAL := 1.65
+const JUMP_ATTACK_INTERVAL := 1.38
 const KNIGHT_JUMP_ATTACK_INTERVAL := 3.5
-const KNIGHT_JUMP_LANDING_RECOVERY := 0.85
+const KNIGHT_JUMP_LANDING_RECOVERY := 0.68
 const HURT_DURATION := 0.20
 const STUN_DURATION := 0.62
 const DEATH_DURATION := 0.8
@@ -44,6 +44,7 @@ enum State { GUARD, ATTACK, LAND, HURT, DRAINED, DEFEATED }
 @export var strike_reach := 50.0
 @export var recovery := 0.47
 @export var armored := false
+@export var follow_through := 0.0
 @export var passive := false
 @export_range(0.01, 1.0, 0.01) var starting_health_ratio := 1.0
 @export var allow_drain_at_threshold := false
@@ -232,12 +233,19 @@ func take_damage(amount: int, method := "") -> bool:
 	var away := signf(global_position.x - _player.global_position.x) if is_instance_valid(_player) else 0.0
 	_hit_reaction.begin(away if away != 0.0 else -_facing)
 	_play_hit_sound(away)
+	# Plate can carry an already descending blade through a frontal slash.
+	# Damage still lands. A kill, a flanking strike or a parry always stops it.
+	var remaining := _strike_time - _elapsed
+	if (health > 0 and method == "sword" and away * _facing < 0 and _state == State.ATTACK
+			and remaining > 0.0 and remaining <= follow_through):
+		Flash.burst(self, Vector2(9 * _facing, -36), Color("ffce72"))
+		return true
 	_elapsed = 0.0
 	if health == 0:
 		_defeat(method)
 	else:
 		_state = State.HURT
-		_cooldown = maxf(_cooldown, HURT_DURATION + 0.12)
+		_cooldown = maxf(_cooldown, HURT_DURATION + (0.02 if follow_through > 0 else 0.12))
 		if method == "reflection":
 			stagger()
 	return true

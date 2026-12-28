@@ -2,7 +2,7 @@ extends "res://scripts/melee_enemy.gd"
 
 # A stone sentinel commits to a landing before taking off. Breaking its dive grounds it.
 enum Flight { RISE, HOVER, DIVE, PERCH }
-const SPAN := [0.63, 1.08, 0.41, 2.45]
+const SPAN := [0.53, 0.90, 0.36, 1.94]
 const HALO := preload("res://assets/game/dusk/halo.png")
 var left := -INF
 var right := INF

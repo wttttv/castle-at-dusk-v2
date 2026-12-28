@@ -25,7 +25,7 @@ func _run() -> void:
 		return
 	if not await _check_jump(2, "FirstBalconyKnight", Vector2(1254, 394), Vector2(1410, 386)):
 		return
-	if not await _check_knight():
+	if not await _check_knight() or not await _check_follow_through():
 		return
 	if not await _load(0):
 		return
@@ -229,6 +229,30 @@ func _check_knight() -> bool:
 			return false
 	await _frames(48)
 	return _expect(not is_instance_valid(knight), "The defeated knight fades out")
+
+
+func _check_follow_through() -> bool:
+	if not await _load(1):
+		return false
+	var knight: Enemy = current_scene.get_node("Enemies/BridgeKnight")
+	var hero: Player = current_scene.player
+	knight._jump_attack_in = 10.0
+	_freeze_other_enemies(knight)
+	hero.position = knight.position - Vector2(40, 0)
+	Input.action_press("attack")
+	await _frames(55)
+	Input.action_release("attack")
+	if not _expect(knight.health == knight.max_health - 2 * Player.ATTACK_DAMAGE and hero.health == 75,
+			"Holding attack trades the second slash with the descending sword"):
+		return false
+	if not await _until(func() -> bool:
+			return knight._state == Enemy.State.ATTACK and knight._elapsed < knight.wind_up \
+				and knight._elapsed >= knight.wind_up - 0.075, 115):
+		return _expect(false, "Knight readies a second blow")
+	Input.action_press("attack")
+	await _frames(8)
+	Input.action_release("attack")
+	return _expect(knight._stun > 0 and hero.health == 75, "A fresh parry beats the armored follow-through")
 
 
 func _freeze_other_enemies(active_enemy: Enemy) -> void:

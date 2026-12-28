@@ -215,7 +215,7 @@ func _update_guard(delta: float) -> void:
 		foe._last_seen = _player.global_position
 		foe._alert_time = 3.0
 		foe._jump_attack_in = 0.65
-	foe.attack_damage = mini(foe.attack_damage, 16)
+	foe.attack_damage = mini(foe.attack_damage, 20)
 	add_child(foe)
 	Summoning.appear(foe, self)
 	_audio.play_at(foe.global_position, Sound.APPEAR, -14)

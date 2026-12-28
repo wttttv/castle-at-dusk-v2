@@ -16,15 +16,16 @@ platform_floor_layers = 1
 floor_snap_length = 8.0
 script = ExtResource("1")
 patrol_speed = 34.0
-chase_speed = 92.0
+chase_speed = 116.0
 max_health = 75
 attack_damage = 25
 attack_start_reach = 48.0
 strike_reach = 57.0
-recovery = 0.60
+recovery = 0.42
 armored = true
-wind_up = 0.40
-swing_duration = 0.74
+follow_through = 0.19
+wind_up = 0.37
+swing_duration = 0.68
 ground_impact_texture = ExtResource("8")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
