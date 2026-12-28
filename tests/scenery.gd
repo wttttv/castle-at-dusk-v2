@@ -70,6 +70,8 @@ func _run() -> void:
 				continue
 			if not _check(absf(light.support) > 24, "Missing lamp support " + str(light.name)):
 				return
+			if chapter in [3, 13] and not _check(_clears_pendulums(room, light), "Pendulum through " + str(light.name)):
+				return
 			if light.support < 0:
 				var links := Rect2(light.position + Vector2(-4, light.support), Vector2(8, -light.support))
 				for pane in openings:
@@ -104,6 +106,31 @@ func _run() -> void:
 	print("Scenery passed: 14 entrances, %d window bays, %d lamp posts, %d chains, %d spillways and %d turrets." %
 		[_panes, _checked, _chains, _drains, _turrets])
 	quit()
+
+
+func _clears_pendulums(room: Node, light: Node2D) -> bool:
+	var lamp := light.position
+	var anchor: Vector2 = lamp + Vector2.DOWN * light.support
+	var start: float = room.wing_time
+	for i in room.obstacles.size():
+		var pivot: Vector2 = room.obstacles[i] + Vector2.UP * 180
+		if absf(lamp.x - pivot.x) > 180:
+			continue
+		# Sample the actual blade and rod across an entire swing.
+		for tick in 90:
+			room.wing_time = start + tick / 30.0
+			var blade: Vector2 = room.pendulum(i)
+			room.wing_time = start
+			var near := Geometry2D.get_closest_points_between_segments(anchor, lamp, pivot, blade)
+			if near[0].distance_to(near[1]) < 10:
+				return false
+			if Geometry2D.get_closest_point_to_segment(lamp, pivot, blade).distance_to(lamp) < 26:
+				return false
+			if Geometry2D.get_closest_point_to_segment(blade, lamp, anchor).distance_to(blade) < 27:
+				return false
+			if lamp.distance_to(blade) < 44:
+				return false
+	return true
 
 
 func _drain(room: Node, pos: Vector2) -> bool:

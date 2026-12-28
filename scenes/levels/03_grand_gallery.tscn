@@ -502,8 +502,8 @@ script = ExtResource("4_prop")
 kind = 1
 
 [node name="LowerBridgeLantern" parent="Decor" unique_id=1448089355 instance=ExtResource("8_lantern")]
-position = Vector2(2700, 494)
-support = -134.0
+position = Vector2(2656, 427)
+support = -67.0
 
 [node name="TowerDoorLantern" parent="Decor" unique_id=1411654192 instance=ExtResource("8_lantern")]
 position = Vector2(2892, 249)
@@ -538,8 +538,8 @@ script = ExtResource("4_prop")
 kind = 1
 
 [node name="PendulumLantern0_0" parent="Decor" instance=ExtResource("8_lantern")]
-position = Vector2(3342, 179)
-support = -179.0
+position = Vector2(3348, 155)
+support = -155.0
 
 [node name="PendulumLantern0_1" parent="Decor" instance=ExtResource("8_lantern")]
 position = Vector2(3316, 450)
@@ -564,8 +564,8 @@ script = ExtResource("4_prop")
 kind = 1
 
 [node name="PendulumLantern2_0" parent="Decor" instance=ExtResource("8_lantern")]
-position = Vector2(3948, 179)
-support = -179.0
+position = Vector2(3948, 155)
+support = -155.0
 
 [node name="PendulumLantern2_1" parent="Decor" instance=ExtResource("8_lantern")]
 position = Vector2(4048, 450)
