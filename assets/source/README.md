@@ -8,6 +8,8 @@ The original 100-second theme “Beneath the Throne” (`beneath_the_throne.ogg`
 
 All game audio is mixed at 44.1 kHz. The effects combine the sources below with synthesized transients, filtered noise, resonances and short reflections. The crouch and blood dash cues are synthesized.
 
+Nine non-looping effects for the skill update were generated with OpenAI Sound, then trimmed, layered and mixed for this game. The hunter uses `stalker_hit.wav`, `stalker_fall.wav`, `stalker_guard.wav` and `cutlass.wav`. The player's cues are `silver_parry.wav`, `updraft.wav`, `ruby_edge.wav`, `miststep.wav` and `skill_gem.wav`. The finished audio lives under `assets/game/audio/`. The source sheets are excluded from the build.
+
 The earlier mage animations used AI-generated character art. The fireball frames were generated procedurally, and Godot draws the ward at runtime. The six mono WAV effects (`kindle`, `fireball`, `fire_hit`, `ward`, `ward_break`, `mage_hurt`) were synthesized for this project from oscillators and filtered noise.
 
 ## Credits for the current assets and earlier prototypes

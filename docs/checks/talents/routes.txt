@@ -1,0 +1,132 @@
+52a2f5a / Godot 4.7.2 / simulation at 60 Hz.
+Filtered traversal logs. First run of each policy includes the actual purchases.
+
+$ godot --headless --fixed-fps 60 --script res://tests/live_route.gd -- --marathon
+Entering Подвал at 0.0 s, last segment 0.0 s, deaths 0, blood 0
+  Парирование 1 at 17 s
+Entering Караульное крыло at 17.8 s, last segment 17.8 s, deaths 0, blood 6
+Entering Терновый сад at 40.8 s, last segment 23.0 s, deaths 0, blood 6
+  Укус 1 at 62 s
+Entering Литейная at 97.5 s, last segment 56.8 s, deaths 0, blood 11
+  Оружие 1 at 105 s
+Entering Колокольня at 139.6 s, last segment 42.1 s, deaths 0, blood 19
+  Броня 1 at 161 s
+Entering Парадная галерея at 182.4 s, last segment 42.8 s, deaths 0, blood 25
+Entering Звёздные часы at 204.6 s, last segment 22.2 s, deaths 0, blood 31
+  Парирование 2 at 218 s
+Entering Акведук at 284.2 s, last segment 79.6 s, deaths 0, blood 47
+  Оружие 2 at 287 s
+Entering Лунная часовня at 334.7 s, last segment 50.5 s, deaths 0, blood 64
+  Укус 2 at 339 s
+Entering Кровельный обход at 388.1 s, last segment 53.4 s, deaths 0, blood 84
+  Укус 3 at 406 s
+Entering Воронье гнездо at 411.7 s, last segment 23.7 s, deaths 0, blood 92
+  Рывок 1 at 421 s
+Entering Грозовые крыши at 482.0 s, last segment 70.3 s, deaths 0, blood 106
+  Рывок 2 at 491 s
+Entering Алая цитадель at 540.6 s, last segment 58.6 s, deaths 0, blood 123
+  Броня 2 at 545 s
+Entering Тронный зал at 604.2 s, last segment 63.6 s, deaths 0, blood 144
+  Парирование 3 at 612 s
+Throne claimed in 683.5 s. Kills 81, parries 20, falls 0, deaths 0, blood 152
+Objects 2143, orphan nodes 0, static bytes 76192697
+Throne claimed in 702.3 s. Kills 79, parries 17, falls 0, deaths 0, blood 149
+Objects 2146, orphan nodes 0, static bytes 76491693
+Throne claimed in 702.4 s. Kills 79, parries 17, falls 0, deaths 0, blood 149
+Objects 2146, orphan nodes 0, static bytes 76553593
+Throne claimed in 702.3 s. Kills 79, parries 17, falls 0, deaths 0, blood 149
+Objects 2146, orphan nodes 0, static bytes 76553133
+Throne claimed in 702.4 s. Kills 79, parries 17, falls 0, deaths 0, blood 149
+Objects 2146, orphan nodes 0, static bytes 76676513
+Throne claimed in 702.3 s. Kills 79, parries 17, falls 0, deaths 0, blood 149
+Objects 2146, orphan nodes 0, static bytes 76676053
+Live route passed: all fourteen chapters and coronation.
+
+$ godot --headless --fixed-fps 60 --script res://tests/live_route.gd -- --swift
+Entering Подвал at 0.0 s, last segment 0.0 s, deaths 0, blood 0
+Entering Караульное крыло at 13.7 s, last segment 13.7 s, deaths 0, blood 1
+Entering Терновый сад at 59.8 s, last segment 46.1 s, deaths 0, blood 1
+  Парирование 1 at 81 s
+Entering Литейная at 116.5 s, last segment 56.8 s, deaths 0, blood 6
+Entering Колокольня at 155.5 s, last segment 38.9 s, deaths 0, blood 8
+  Укус 1 at 177 s
+Entering Парадная галерея at 195.4 s, last segment 40.0 s, deaths 0, blood 10
+Entering Звёздные часы at 216.9 s, last segment 21.5 s, deaths 0, blood 13
+  Оружие 1 at 225 s
+  Броня 1 at 230 s
+Entering Акведук at 296.5 s, last segment 79.6 s, deaths 0, blood 29
+  Парирование 2 at 306 s
+Entering Лунная часовня at 345.7 s, last segment 49.3 s, deaths 0, blood 45
+  Оружие 2 at 378 s
+Entering Кровельный обход at 389.8 s, last segment 44.1 s, deaths 0, blood 51
+Entering Воронье гнездо at 410.7 s, last segment 20.9 s, deaths 0, blood 51
+  Укус 2 at 450 s
+Entering Грозовые крыши at 480.9 s, last segment 70.3 s, deaths 0, blood 65
+Entering Алая цитадель at 536.3 s, last segment 55.4 s, deaths 0, blood 81
+  Укус 3 at 565 s
+Entering Тронный зал at 590.4 s, last segment 54.2 s, deaths 0, blood 93
+Throne claimed in 649.0 s. Kills 53, parries 15, falls 0, deaths 0, blood 93
+Objects 2158, orphan nodes 0, static bytes 76256797
+Live route passed: all fourteen chapters and coronation.
+
+$ godot --headless --fixed-fps 60 --script res://tests/live_route.gd -- --early
+Entering Подвал at 0.0 s, last segment 0.0 s, deaths 0, blood 0
+Entering Подвал at 16.8 s, last segment 16.8 s, deaths 1, blood 0
+Entering Караульное крыло at 31.8 s, last segment 15.0 s, deaths 1, blood 3
+Entering Терновый сад at 77.1 s, last segment 45.3 s, deaths 1, blood 3
+  Парирование 1 at 79 s
+Entering Литейная at 133.8 s, last segment 56.8 s, deaths 1, blood 8
+  Укус 1 at 142 s
+  Оружие 1 at 169 s
+Entering Колокольня at 176.0 s, last segment 42.1 s, deaths 1, blood 16
+  Броня 1 at 199 s
+Entering Парадная галерея at 219.3 s, last segment 43.3 s, deaths 1, blood 24
+Entering Звёздные часы at 244.0 s, last segment 24.7 s, deaths 1, blood 29
+  Парирование 2 at 257 s
+Entering Акведук at 323.5 s, last segment 79.6 s, deaths 1, blood 45
+  Оружие 2 at 334 s
+Entering Лунная часовня at 371.9 s, last segment 48.4 s, deaths 1, blood 59
+  Укус 2 at 396 s
+Entering Кровельный обход at 425.2 s, last segment 53.3 s, deaths 1, blood 79
+Entering Воронье гнездо at 449.0 s, last segment 23.8 s, deaths 1, blood 87
+  Укус 3 at 458 s
+  Рывок 1 at 473 s
+Entering Грозовые крыши at 519.2 s, last segment 70.3 s, deaths 1, blood 101
+  Рывок 2 at 533 s
+Entering Алая цитадель at 578.5 s, last segment 59.3 s, deaths 1, blood 121
+  Броня 2 at 600 s
+Entering Тронный зал at 643.3 s, last segment 64.8 s, deaths 1, blood 143
+  Парирование 3 at 651 s
+Throne claimed in 722.4 s. Kills 85, parries 41, falls 0, deaths 1, blood 151
+Objects 2146, orphan nodes 0, static bytes 76193649
+Live route passed: all fourteen chapters and coronation.
+
+$ godot --headless --fixed-fps 60 --script res://tests/live_route.gd -- --late
+Entering Подвал at 0.0 s, last segment 0.0 s, deaths 0, blood 0
+Entering Караульное крыло at 14.1 s, last segment 14.1 s, deaths 0, blood 3
+Entering Терновый сад at 60.3 s, last segment 46.2 s, deaths 0, blood 3
+  Парирование 1 at 62 s
+Entering Литейная at 117.0 s, last segment 56.8 s, deaths 0, blood 8
+  Укус 1 at 125 s
+  Оружие 1 at 152 s
+Entering Колокольня at 159.5 s, last segment 42.4 s, deaths 0, blood 16
+  Броня 1 at 193 s
+Entering Парадная галерея at 202.3 s, last segment 42.9 s, deaths 0, blood 22
+Entering Звёздные часы at 221.8 s, last segment 19.5 s, deaths 0, blood 25
+  Парирование 2 at 240 s
+Entering Акведук at 301.4 s, last segment 79.6 s, deaths 0, blood 41
+Entering Лунная часовня at 349.1 s, last segment 47.7 s, deaths 0, blood 48
+  Оружие 2 at 354 s
+  Укус 2 at 392 s
+Entering Кровельный обход at 399.1 s, last segment 50.0 s, deaths 0, blood 68
+Entering Воронье гнездо at 423.1 s, last segment 24.0 s, deaths 0, blood 76
+  Укус 3 at 463 s
+Entering Грозовые крыши at 493.3 s, last segment 70.3 s, deaths 0, blood 90
+  Рывок 1 at 506 s
+Entering Алая цитадель at 551.1 s, last segment 57.8 s, deaths 0, blood 106
+  Рывок 2 at 573 s
+Entering Тронный зал at 614.2 s, last segment 63.1 s, deaths 0, blood 124
+  Броня 2 at 617 s
+Throne claimed in 693.7 s. Kills 74, parries 20, falls 0, deaths 0, blood 132
+Objects 2141, orphan nodes 0, static bytes 76191653
+Live route passed: all fourteen chapters and coronation.

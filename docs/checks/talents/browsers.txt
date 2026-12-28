@@ -1,0 +1,4 @@
+webkit tall spent [2,2,2] wing
+webkit tall restored 57 drops, 3 dash tiers, wing; script errors 0
+chromium desk spent [2,2,2] wing
+chromium desk restored 57 drops, 3 dash tiers, wing; script errors 0
