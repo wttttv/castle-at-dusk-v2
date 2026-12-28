@@ -61,7 +61,8 @@ func _run() -> void:
 			last_progress = tick
 			furthest = level.player.position.x
 			if paused:
-				level.get_node("HUD/Pause/Shade/Center/Card/Daylight/Continue").pressed.emit()
+				_fail("Unexpected pause on entry")
+				return
 		if level.finished:
 			if _visited != Route.ROUTE or not level.get_node("HUD/Finish").visible:
 				_fail("Incomplete route: " + str(_visited))

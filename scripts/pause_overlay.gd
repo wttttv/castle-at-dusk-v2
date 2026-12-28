@@ -4,7 +4,6 @@ const UI := preload("res://scripts/castle_ui.gd")
 const Dialog := preload("res://scripts/castle_dialog.gd")
 
 @onready var pause_copy: VBoxContainer = $Shade/Center/Card/Copy
-@onready var daylight: VBoxContainer = $Shade/Center/Card/Daylight
 @onready var _level := get_parent().get_parent()
 @onready var _resume_button: Button = pause_copy.get_node("Resume")
 @onready var _retry_button: Button = pause_copy.get_node("Retry")
@@ -16,7 +15,6 @@ var _options_button: Button
 func _ready() -> void:
 	CastlePad.lost.connect(_pause_if_playing)
 	$Shade/Center/Card.add_theme_stylebox_override("panel", UI.frame())
-	UI.button(daylight.get_node("Continue"))
 	UI.button(_resume_button)
 	UI.button(_retry_button, false)
 	_resume_button.pressed.connect(_resume)
@@ -79,14 +77,6 @@ func _open() -> void:
 	_resume_button.grab_focus()
 
 
-func show_daylight_hint(day_hp: int, day_heal: int) -> void:
-	pause_copy.hide()
-	daylight.show()
-	daylight.get_node("Body").text = "На свету днём у вас до %d HP.\nКровь восстанавливает %d HP вместо 15.\nНочью предел здоровья вернётся к 100." % [day_hp, day_heal]
-	_set_paused(true)
-	daylight.get_node("Continue").grab_focus()
-
-
 func _dialog(trigger: Button) -> Dialog:
 	$Shade.hide()
 	var overlay := Dialog.new()
@@ -124,8 +114,6 @@ func _retry() -> void:
 
 func _resume() -> void:
 	_set_paused(false)
-	daylight.hide()
-	pause_copy.show()
 
 
 func _set_paused(paused: bool) -> void:

@@ -23,15 +23,15 @@ func is_drainable() -> bool:
 
 
 func title() -> String:
-	return "Капитан караула   ·   %d" % health
+	return "Капитан караула   ·   %d" % health + ("    Щит %d/3" % studs if guard_up else "")
 
 
 func hint() -> String:
 	if not guard_up:
 		return "Щит выбит   ·   бейте мечом"
 	if _state == State.ATTACK and _elapsed < _strike_time:
-		return "Парирование   ·   ударьте, когда ромб сожмётся"
-	return "Парируйте или бейте по щиту   ·   прочность %d/3" % studs
+		return "Ударьте, когда ромб сожмётся"
+	return "Парируйте или бейте по щиту"
 
 
 func _guard(delta: float) -> void:

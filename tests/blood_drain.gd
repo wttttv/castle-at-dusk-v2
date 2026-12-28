@@ -107,8 +107,8 @@ func _run() -> void:
 		and absf(player.feed_cooldown_remaining - remaining) < 0.12,
 		"The exit preserves HP and cooldown and applies daylight on the floor with windows"):
 		return
-	var continue_button: Button = current_scene.get_node("HUD/Pause/Shade/Center/Card/Daylight/Continue")
-	continue_button.pressed.emit()
+	if not _expect(not paused, "Daylight applies without interrupting the run"):
+		return
 	for enemy: Enemy in get_nodes_in_group(&"enemies"):
 		enemy.passive = true
 	await _frames(ceilf(remaining * 60.0) + 2)

@@ -11,6 +11,8 @@ var _progress: Label
 var _hint: Label
 var _boss_bar: ProgressBar
 var _location := ""
+var _lesson := ""
+var _lesson_time := 0.0
 var _notice := ""
 var _notice_time := 0.0
 var _touch := false
@@ -50,12 +52,12 @@ func _ready() -> void:
 	_chapter = UI.label(self, Vector2(214, 11), 340, 15, UI.IVORY)
 	_progress = UI.label(self, Vector2(48, 30), 145, 11)
 	_progress.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-	_hint = UI.label(self, Vector2(104, 51), 0, 14)
-	var hint_box := UI.frame(UI.SLOT, 8, 4)
-	hint_box.content_margin_left = 16
-	hint_box.content_margin_right = 16
+	_hint = UI.label(self, Vector2(104, 51), 0, 12)
+	var hint_box := UI.frame(UI.SLOT, 8, 2)
+	hint_box.content_margin_left = 12
+	hint_box.content_margin_right = 12
 	_hint.add_theme_stylebox_override("normal", hint_box)
-	_skill = UI.label(self, Vector2(231, 340), 306, 13, UI.IVORY)
+	_skill = UI.label(self, Vector2(231, 340), 0, 12, UI.IVORY)
 	_skill.add_theme_stylebox_override("normal", hint_box)
 	_skill.hide()
 	var clock_box := UI.frame(UI.SLOT, 9, 3)
@@ -120,14 +122,15 @@ func _layout() -> void:
 	_boss_bar.scale = Vector2(1.55, 0.45) if tall else Vector2(1.0, 0.33)
 	_hint.custom_minimum_size.x = 706 if tall else 0
 	_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART if tall else TextServer.AUTOWRAP_OFF
-	_hint.add_theme_font_size_override("font_size", 24 if tall else 14)
+	_hint.add_theme_font_size_override("font_size", 21 if tall else 12)
 	_hint.position.y = CastleScreen.field.end.y + 14 if tall else 51
 	# Label recomputes its minimum after the wrap mode changes.
 	_fit_hint.call_deferred()
 	var room := CastleScreen.height - CastleScreen.field.end.y
 	var overlap := room <= COMPACT_FOOTER
 	_skill.scale = Vector2.ONE * (1.68 if tall else 1.0)
-	_skill.position = Vector2(127, CastleScreen.field.end.y + (18 if overlap else 107)) if tall else Vector2(231, 340)
+	_skill.position.y = CastleScreen.field.end.y + (18 if overlap else 107) if tall else 340
+	_center_skill.call_deferred()
 	# Tall keyboard windows have space for a readable hotbar beneath the playfield.
 	$Abilities.scale = Vector2.ONE * (2.1 if tall else 1.0)
 	$Abilities.pivot_offset = Vector2(89, 45)
@@ -175,11 +178,9 @@ func configure(has_windows: bool) -> void:
 		_update_clock(CastleClock.night)
 
 
-func set_chapter(index: int, total: int, title: String, objective: String) -> void:
+func set_chapter(index: int, total: int, title: String) -> void:
 	_location = "%02d / %02d    ·    %s" % [index, total, title]
 	_chapter.text = _location
-	if index > 1:
-		notify(objective, 3.8)
 
 
 func _update_clock(night: float) -> void:
@@ -274,17 +275,30 @@ func notify(message: String, duration := 2.4) -> void:
 	_notice_time = duration
 
 
+func _teach_once(message: String) -> String:
+	if message.is_empty() or not CastleSave.settings.hints:
+		_lesson = ""
+		return ""
+	if message != _lesson:
+		_lesson = message
+		_lesson_time = 0.0
+		if message.hash() not in CastleSave.lessons:
+			CastleSave.teach(message)
+			_lesson_time = 2.45
+	return message if _lesson_time > 0 else ""
+
+
 func _guidance() -> String:
 	var trial = get_parent().trial
 	if is_instance_valid(trial):
 		_chapter.text = trial.title()
-		return trial.hint()
+		return _teach_once(trial.hint())
 	var boss = get_parent().boss
 	_boss_bar.visible = is_instance_valid(boss) and boss.active
 	if _boss_bar.visible:
 		_trim.set_health(_boss_bar, boss.health, boss.max_health)
 		_chapter.text = boss.title()
-		return boss.hint()
+		return _teach_once(boss.hint())
 	_chapter.text = _location
 	if _notice_time > 0:
 		return _notice
@@ -294,8 +308,8 @@ func _guidance() -> String:
 	if not CastleSave.settings.hints:
 		return ""
 	if level.chapter == 3:
-		if _player.position.x < 800:
-			return "Разбейте щит мага первым ударом меча"
+		if _player.position.x > 210 and _player.position.x < 800:
+			return _teach_once("Щит разбивается только мечом")
 		var lower := _player.position.y > 440
 		if lower and _player.position.x > level.exit_area.position.x - 170:
 			return "В башню ведут обе двери"
@@ -309,22 +323,27 @@ func _guidance() -> String:
 	if x < 225 and level.has_node("Enemies/CellHuntress") and level.get_node("Enemies/CellHuntress").health > 0:
 		if _player.position.distance_to(level.get_node("Enemies/CellHuntress").position) <= Player.FEED_RANGE:
 			if _touch:
-				return "Нажмите на каплю справа, чтобы выпить кровь"
-			return ("Y" if _pad else "L или ПКМ") + "  ·  выпейте кровь и восстановите здоровье"
-		var key := "Стрелка вправо" if _touch else "Стик вправо" if _pad else "Вправо (D)"
-		return key + "  ·  подойдите к охотнице с каплей"
+				return "Нажмите на каплю"
+			return ("Y" if _pad else "L или ПКМ") + "  ·  выпить кровь"
+		var key := "Вправо" if _touch else "Стик" if _pad else "D"
+		return key + "  ·  подойдите к капле"
 	if x < 525:
 		if _touch:
 			return "Удерживайте прыжок, чтобы подняться выше"
-		return ("Стик + A" if _pad else "D + Пробел") + "  ·  удерживайте прыжок для высоты"
+		return ("Стик + A" if _pad else "D + Пробел") + "  ·  высокий прыжок"
 	if x < 790:
 		if _touch:
 			return "Бейте мечом до появления капли"
 		var keys := ["X", "Y"] if _pad else ["K", "L"]
-		return "%s  ·  удар мечом     %s  ·  выпейте кровь, когда появится капля" % keys
+		return "%s  ·  меч      %s  ·  укус при капле" % keys
 	if x < 1110:
 		return "Отпустите прыжок раньше, чтобы прыгнуть короче"
 	return ""
+
+
+func _center_skill() -> void:
+	_skill.reset_size()
+	_skill.position.x = floorf((768 - _skill.size.x * _skill.scale.x) / 2)
 
 
 func _skill_tip(message: String, seconds: float) -> void:
@@ -332,6 +351,7 @@ func _skill_tip(message: String, seconds: float) -> void:
 	if seconds < 2 and (_skill_time > 0 or not CastleSave.settings.hints):
 		return
 	_skill.text = message
+	_center_skill()
 	_skill_time = seconds
 	_skill.show()
 
@@ -348,12 +368,13 @@ func _physics_process(_delta: float) -> void:
 		elif not _player.is_on_floor() or _player.crouching:
 			_skill_tip("Встаньте на землю рядом с врагом", 1.2)
 		elif not _ready_to_feed:
-			_skill_tip("Подойдите к врагу с каплей", 1.2)
+			_skill_tip("Ближе к капле", 1.2)
 
 
 func _process(delta: float) -> void:
 	if not is_instance_valid(_player) or finish.visible:
 		return
+	_lesson_time = maxf(0, _lesson_time - delta)
 	_notice_time = maxf(0, _notice_time - delta)
 	_skill_time = maxf(0, _skill_time - delta)
 	_skill.visible = _skill_time > 0

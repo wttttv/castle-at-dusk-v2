@@ -19,7 +19,6 @@ size = Vector2(54, 76)
 script = ExtResource("castle_level")
 chapter = 7
 level_title = "Колокольня"
-objective = "По лестницам и выступам поднимитесь к верхнему колоколу."
 world_size = Vector2i(5552, 1352)
 next_level = "res://scenes/levels/03_grand_gallery.tscn"
 has_windows = true

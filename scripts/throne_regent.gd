@@ -86,19 +86,8 @@ func title() -> String:
 
 func hint() -> String:
 	if _ritual == Ritual.BONDS:
-		var action := "Разбейте три герба мечом" if phase == 1 else "Бейте по гербам в прыжке"
-		var dist := nearest_lock().x - _player.position.x
-		if absf(dist) > 226:
-			return action + ("   ·   левее" if dist < 0 else "   ·   правее")
-		return action + ("   ·   берегитесь огня" if magic.kind == Magic.Spell.FIRE else "")
-	if _ritual == Ritual.CAST:
-		return magic.hint()
-	if _ritual == Ritual.SHIFT:
-		return "Регент перемещается влево" if PERCHES[_destination].x < _player.position.x else "Регент перемещается вправо"
-	var distance := position.x - _player.position.x
-	if absf(distance) > 172:
-		return "Регент слева" if distance < 0 else "Регент справа"
-	return "Щит снят   ·   атакуйте"
+		return "Разбейте три герба мечом" if phase == 1 else "Бейте по гербам в прыжке"
+	return magic.hint() if _ritual == Ritual.CAST else ""
 
 
 func _physics_process(delta: float) -> void:

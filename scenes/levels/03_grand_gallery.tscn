@@ -156,7 +156,6 @@ script = ExtResource("1_level")
 chapter = 3
 obstacles = Array[Vector2]([Vector2(1330, 576), Vector2(1980, 576), Vector2(2760, 576), Vector2(3200, 576), Vector2(3570, 576), Vector2(3950, 576), Vector2(4190, 576), Vector2(3280, 312), Vector2(3780, 312), Vector2(4020, 312)])
 level_title = "Парадная галерея"
-objective = "В башню ведут два пути   ·   балконы и нижний зал"
 world_size = Vector2i(4550, 720)
 next_level = "res://scenes/levels/13_star_clock.tscn"
 has_windows = true

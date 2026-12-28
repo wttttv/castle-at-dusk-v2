@@ -18,7 +18,6 @@ size = Vector2(54, 76)
 script = ExtResource("castle_level")
 chapter = 6
 level_title = "Литейная"
-objective = "Спуститесь к печам и поднимитесь по ту сторону литейной."
 world_size = Vector2i(5430, 846)
 next_level = "res://scenes/levels/07_bell_tower.tscn"
 

@@ -27,7 +27,6 @@ size = Vector2(56, 76)
 script = ExtResource("1")
 chapter = 14
 level_title = "Воронье гнездо"
-objective = "Прыгайте из потока перьев, чтобы преодолеть широкие пропасти."
 world_size = Vector2i(9110, 852)
 next_level = "res://scenes/levels/10_storm_roofs.tscn"
 open_air = true

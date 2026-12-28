@@ -33,7 +33,6 @@ size = Vector2(54, 76)
 script = ExtResource("castle_level")
 chapter = 8
 level_title = "Акведук"
-objective = "Перепрыгните водосливы и доберитесь до часовни."
 world_size = Vector2i(5664, 644)
 next_level = "res://scenes/levels/09_moon_chapel.tscn"
 open_air = true

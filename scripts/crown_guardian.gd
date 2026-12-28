@@ -88,17 +88,15 @@ func title() -> String:
 
 func hint() -> String:
 	if move == Move.REST:
-		if absf(_player.position.x - position.x) > 280:
-			return "Хранитель справа" if position.x > _player.position.x else "Хранитель слева"
 		return "Щит снят   ·   бейте мечом"
 	if move == Move.MIGRATE:
-		return "Следите за светом короны"
+		return ""
 	if _echo:
-		return "Пикирование повторится! Смените место"
+		return "Второй бросок   ·   смените место"
 	match realm:
-		12: return "Прыгните над шипами или покиньте отмеченную зону"
-		13: return "Присядьте под шестернёй и огнём"
-		_: return "Уйдите от метки до пикирования"
+		12: return "Перепрыгните шипы"
+		13: return "Присядьте под шестернёй"
+		_: return "Уйдите от метки пикирования"
 
 
 func _physics_process(delta: float) -> void:

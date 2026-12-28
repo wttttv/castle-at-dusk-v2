@@ -121,7 +121,6 @@ size = Vector2(54, 76)
 
 [node name="Basement" type="Node2D" unique_id=1970453139]
 script = ExtResource("1_level")
-objective = "Через камеры и две шахты поднимитесь к караульному крылу."
 world_size = Vector2i(2626, 1050)
 next_level = "res://scenes/levels/02_guard_wing.tscn"
 starting_health = 85

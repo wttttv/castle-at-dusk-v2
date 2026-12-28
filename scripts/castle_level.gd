@@ -17,7 +17,6 @@ const PLAYER_TRIGGER_LAYER := 4
 
 @export var chapter := 1
 @export var level_title := "Подвал"
-@export var objective := ""
 @export var world_size := Vector2i(1780, 1050)
 @export_file("*.tscn") var next_level: String
 @export var has_windows := false
@@ -42,7 +41,6 @@ var _entry_feed_cooldown := 0.0
 var _entry_blood_drinks := 0
 var _entry_dash_cooldown := 0.0
 var _entry_attempt_source := "initial"
-var _show_daylight_hint := false
 
 @onready var captain := get_node_or_null("Enemies/Captain") as Captain
 @onready var regent := get_node_or_null("Enemies/ThroneRegent") as Regent
@@ -82,7 +80,7 @@ func _ready() -> void:
 	var exposed_to_daylight := has_windows or open_air
 	$HUD.configure(exposed_to_daylight)
 	$HUD.track_player(player)
-	$HUD.set_chapter(ROUTE.find(chapter) + 1, ROUTE.size(), level_title, objective)
+	$HUD.set_chapter(ROUTE.find(chapter) + 1, ROUTE.size(), level_title)
 	if _checkpoint_blood >= 0:
 		$HUD.notify("Путь свободен   ·   идите направо" if _saved_point == Book.Point.CLEARED else "Возвращение к алтарю")
 	player.health_changed.connect(_on_player_health_changed)
@@ -100,8 +98,6 @@ func _ready() -> void:
 	for prop in $Decor.get_children():
 		if prop is DoorProp and prop.kind == DoorProp.DOOR and is_equal_approx(prop.position.x, exit_area.position.x):
 			prop.watch_exit(self)
-	if _show_daylight_hint and CastleSave.settings.hints:
-		$HUD/Pause.show_daylight_hint(Player.DAY_MAX_HEALTH, Player.DAY_FEED_HEAL)
 	_analytics.enter_level(chapter, scene_file_path.get_file().get_basename(),
 		player.dash_unlocked(), _entry_attempt_source)
 	CastleSave.checkpoint(self)
@@ -330,7 +326,6 @@ func _change_level(path: String, source: String) -> Error:
 		level.set("_entry_feed_cooldown", player.feed_cooldown_remaining)
 		level.set("_entry_blood_drinks", player.blood_drinks)
 		level.set("_entry_dash_cooldown", player.dash_cooldown_remaining)
-		level.set("_show_daylight_hint", chapter == 1 and level.get("chapter") == 2)
 	elif path == scene_file_path:
 		level.set("_entry_blood_drinks", _entry_blood_drinks)
 		if source == "auto_retry" and _checkpoint_blood >= 0:

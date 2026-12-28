@@ -136,26 +136,25 @@ func target_position() -> Vector2:
 
 
 func title() -> String:
-	return "%s   ·   %d / %d" % [NAMES[_chapter - 6], mini(wave + 1, 3), PATTERNS[_chapter].size()]
+	return "%s   %d/3     ·     %d / %d" % [NAMES[_chapter - 6], mini(wave + 1, 3), step, targets.size()]
 
 
 func hint() -> String:
 	if _transition > 0:
-		return "Рубеж пройден   ·   прогресс сохранён"
-	var count := "    %d / %d" % [step, targets.size()]
-	if goal == "duel":
-		if is_instance_valid(foe) and foe is Gargoyle:
-			return "Избегайте пикирования и бейте после посадки" + count
-		if is_instance_valid(foe) and foe.spellcaster:
-			return "Отразите снаряд взмахом меча или подойдите вплотную" + count
-		return "Победите стражу печати" + count
-	if goal == "valves":
-		return "Стойте у светящегося затвора, пока круг не замкнётся" + count
-	if goal == "mirrors":
-		return "Бейте золотое зеркало мечом" + count
-	if goal == "high":
-		return ("Ударьте в сияющий колокол" if _chapter == 7 else "Бейте печати на уступах") + count
-	return "Дважды ударьте по ядру и перепрыгивайте огонь" + count
+		return ""
+	match goal:
+		"duel":
+			if not is_instance_valid(foe):
+				return ""
+			if foe is Gargoyle:
+				return "Бейте горгулью после посадки"
+			if foe.spellcaster:
+				return "Отразите снаряд мечом"
+			return "Победите стражу печати"
+		"valves": return "Стойте у затвора до замыкания круга"
+		"mirrors": return "Бейте золотое зеркало мечом"
+		"high": return "Ударьте в сияющий колокол" if _chapter == 7 else "Бейте печати на уступах"
+	return "Дважды ударьте по ядру"
 
 
 func _physics_process(delta: float) -> void:

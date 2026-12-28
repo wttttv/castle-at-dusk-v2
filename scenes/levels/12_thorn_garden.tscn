@@ -12,7 +12,6 @@ size = Vector2(56, 76)
 script = ExtResource("1")
 chapter = 12
 level_title = "Терновый сад"
-objective = "Выбирайте балконы или пройдите через тернии к Хранителю сада."
 world_size = Vector2i(9194, 792)
 next_level = "res://scenes/levels/06_iron_foundry.tscn"
 open_air = true

@@ -24,6 +24,7 @@ signal settings_changed
 
 var settings := DEFAULTS.duplicate()
 var run := {}
+var lessons: Array[int] = []
 var best_seconds := 0
 var persistent := false
 var _path := ""
@@ -45,6 +46,7 @@ func level_path(chapter: int) -> String:
 
 
 func restore() -> void:
+	lessons.clear()
 	run.clear()
 	settings = DEFAULTS.duplicate()
 	best_seconds = 0
@@ -80,6 +82,10 @@ func restore() -> void:
 		best_seconds = int(record)
 	if _valid(data.get("run")):
 		run = data.run
+		if run.get("lessons") is Array:
+			for key in run.lessons.slice(0, 48):
+				if _in_range(key, 4294967295) and key == floorf(key):
+					lessons.append(int(key))
 		for field in LIMITS:
 			if field != "elapsed":
 				run[field] = int(run[field])
@@ -121,12 +127,25 @@ func set_option(key: String, on: bool) -> void:
 	_store()
 
 
+func teach(message: String) -> void:
+	var key := message.hash()
+	if key in lessons:
+		return
+	lessons.append(key)
+	if not run.is_empty():
+		run.lessons = lessons
+		_store()
+
+
 func checkpoint(level: Node) -> void:
 	if level.finished or level.scene_file_path != level_path(level.chapter):
 		return
+	if level._entry_attempt_source in ["new_game", "initial"] and level.chapter == 1 and level.elapsed == 0:
+		lessons.clear()
 	var entry: int = level._entry_blood_drinks
 	var life: int = level._entry_health if level._entry_health > 0 else level.starting_health
 	run = {
+		"lessons": lessons,
 		"chapter": level.chapter, "title": level.level_title, "point": level._saved_point,
 		"health": life, "entry_blood": entry, "blood": maxi(entry, level._checkpoint_blood),
 		"wave": level._saved_wave, "phase": level._saved_phase,
