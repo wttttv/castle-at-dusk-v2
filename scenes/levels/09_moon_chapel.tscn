@@ -300,9 +300,6 @@ position = Vector2(2548, 308)
 script = ExtResource("castle_prop")
 kind = 4
 
-[node name="Lantern2750" parent="Decor" instance=ExtResource("lantern")]
-position = Vector2(2748, 458)
-
 [node name="Lantern3140" parent="Decor" instance=ExtResource("lantern")]
 position = Vector2(3140, 458)
 

@@ -38,7 +38,7 @@ const PATTERNS := {
 	8: [
 		["valves", "tide", [2, 1, 0]],
 		["duel", "blade", ["lance", "mage", "blade"]],
-		["valves", "storm", [0, 2, 1, 0]],
+		["valves", "tide", [0, 2, 1, 0]],
 	],
 	9: [
 		["mirrors", "orb", [2, 0, 1, 2]],
@@ -101,7 +101,7 @@ func _begin() -> void:
 			_build_ledge(ledge)
 	danger = Hazard.new()
 	add_child(danger)
-	danger.setup(_player, spec[1], HALF_WIDTH, _chapter)
+	danger.setup(_player, spec[1], HALF_WIDTH, _chapter, _elevated())
 	_audio.play_at(global_position, Sound.KINDLE, -18, 0.93)
 	queue_redraw()
 
@@ -121,7 +121,7 @@ func _build_ledge(at: Vector2) -> void:
 
 
 func _elevated() -> bool:
-	return goal in ["high", "valves"]
+	return goal in ["high", "valves", "mirrors"]
 
 
 func _socket(index: int) -> Vector2:
@@ -154,7 +154,10 @@ func hint() -> String:
 			return "Победите стражу печати"
 		"valves": return "Стойте у затвора до замыкания круга"
 		"mirrors": return "Бейте золотое зеркало мечом"
-		"high": return "Ударьте в сияющий колокол" if _chapter == 7 else "Бейте печати на уступах"
+		"high":
+			if _chapter == 7:
+				return "Ударьте в сияющий колокол"
+			return "Бейте золотое зеркало мечом" if _chapter == 9 else "Бейте печати на уступах"
 	return "Дважды ударьте по ядру"
 
 
@@ -299,18 +302,22 @@ func _draw() -> void:
 				var p := at + Vector2.from_angle(k * TAU / 24 - PI / 2) * 26
 				var lit := charge * 24 > k if goal == "valves" else k % 3 == 0 or hits > 0
 				draw_rect(Rect2(p.round() - Vector2.ONE, Vector2(3, 3)), glow if lit else Color(glow, 0.28))
-		var tint := Color.WHITE if active else Color("9393ba70")
+		var tint := Color.WHITE if active else Color("8584b4d7")
 		if _chapter == 7:
 			var age: float = _time - _rung[i]
 			var kick := exp(-age * 3.2)
 			var angle := sin(age * 20) * kick * 0.56 + sin(_time * 2 + i) * 0.045
-			Belfry.bell(self, at - Vector2(0, 20), 0.71, angle if CastleSave.settings.motion else 0.0,
+			Belfry.bell(self, at - Vector2(0, 20), 0.71, angle if get_node("/root/CastleSave").settings.motion else 0.0,
 				Color.WHITE if active or age < 0.5 else Color("aca3dba0"))
 			if age < 0.5:
 				draw_arc(at, 21 + age * 57, 0, TAU, 28, Color(GOLD, kick), 2)
 		else:
-			var bob := Vector2(0, roundf(2 * sin(_time * 3 + i)))
-			draw_texture_rect_region(SYMBOLS, Rect2(at + bob - Vector2(26, 26), Vector2(52, 52)),
+			var foot := at + Vector2(0, 28 if _elevated() else 32)
+			draw_rect(Rect2(foot - Vector2(5, 14), Vector2(10, 14)), Color("19142a"))
+			draw_rect(Rect2(foot - Vector2(3, 14), Vector2(3, 14)), Color("8b5254"))
+			draw_rect(Rect2(foot - Vector2(13, 5), Vector2(26, 5)), Color("241932"))
+			draw_rect(Rect2(foot - Vector2(11, 5), Vector2(22, 2)), glow if active else Color("715161"))
+			draw_texture_rect_region(SYMBOLS, Rect2(at - Vector2(26, 26), Vector2(52, 52)),
 				Rect2((_chapter - 6) * 64, 0, 64, 64), tint)
 		if active:
 			for dir in [-1, 1]:

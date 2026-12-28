@@ -225,15 +225,6 @@ support = 70.0
 position = Vector2(2296, 376)
 support = 70.0
 
-[node name="Lantern2650" parent="Decor" instance=ExtResource("lantern")]
-position = Vector2(2650, 400)
-support = 70.0
-
-[node name="Gargoyle2906" type="Node2D" parent="Decor"]
-position = Vector2(2906, 470)
-script = ExtResource("castle_prop")
-kind = 3
-
 [node name="Lantern3056" parent="Decor" instance=ExtResource("lantern")]
 position = Vector2(3056, 400)
 support = 70.0
