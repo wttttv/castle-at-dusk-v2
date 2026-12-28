@@ -68,7 +68,7 @@ func _ready() -> void:
 		_skills.add_theme_stylebox_override(state, StyleBoxEmpty.new())
 	add_child(_skills)
 	_skills.pressed.connect($Pause.open_skills)
-	_skill_key = UI.label(_skills, Vector2(142, 23), 44, 12, UI.GOLD)
+	_skill_key = UI.label(_skills, Vector2(137, 23), 64, 11, UI.GOLD)
 	_skill_key.add_theme_stylebox_override("normal", UI.frame(UI.SLATE, 7, 2))
 	_skills.mouse_entered.connect(func(): _skill_key.modulate = Color(1.6, 1.4, 1.25))
 	_skills.mouse_exited.connect(func(): _skill_key.modulate = Color.WHITE)
@@ -115,11 +115,11 @@ func _device_changed() -> void:
 func _input_mode(touch: bool) -> void:
 	_touch = touch
 	_pad = CastlePad.active and not touch
-	_help.text = ("Стик или крестовина   ·   движение и присед\nA   Прыжок      X   Меч      Y   Кровь      RB   Рывок\nДля парирования ударьте перед атакой врага" if _pad else _keyboard_help)
+	_help.text = ("Стик или крестовина   ·   движение и присед\nA   Прыжок      X   Меч      Y   Кровь      RB   Рывок\nView   Сила крови     Парируйте встречным ударом" if _pad else _keyboard_help)
 	$Abilities/Attack/Key.text = "X" if _pad else "ЛКМ / K"
-	_skills.tooltip_text = "Сила крови   ·   " + ("View" if _pad else "O")
-	_skill_key.text = "Сила" if _touch else "View" if _pad else "O  +"
-	_skill_key.add_theme_font_size_override("font_size", 11 if _pad or _touch else 12)
+	_skills.tooltip_text = "" if _touch else "Сила крови   ·   " + ("View" if _pad else "O")
+	_skill_key.text = "Сила" if _touch else "View" if _pad else "Сила · O"
+	_skill_key.add_theme_font_size_override("font_size", 12 if _pad or _touch else 11)
 	$PauseButton.tooltip_text = "Пауза  ·  Start" if _pad else "Пауза  ·  Esc"
 	_layout()
 

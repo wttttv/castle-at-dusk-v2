@@ -18,6 +18,8 @@ func _run() -> void:
 	var hud := current_scene.get_node("HUD")
 	var menu := hud.get_node("Pause")
 	var frozen: float = current_scene.elapsed
+	if not _check("Сила" in hud._skill_key.text and "O" in hud._skill_key.text, "Show the skill shortcut in play"):
+		return
 	await _shortcut()
 	if not _check(paused and menu.has_node("Dialog") and not menu.get_node("Shade").visible
 			and current_scene.elapsed == frozen, "Physical O opens skills from the fight and freezes time"):
