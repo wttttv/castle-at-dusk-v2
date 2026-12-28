@@ -3,7 +3,7 @@ extends CharacterBody2D
 const Player := preload("res://scripts/player.gd")
 const Sound := preload("res://scripts/castle_audio.gd")
 const SPEED := 265.0
-const MAX_AGE := 1.8
+const MAX_AGE := 2.12
 
 var damage: int
 var _time := 0.0

@@ -46,6 +46,7 @@ const FALL_REAPPEAR_DURATION := 0.18
 const PLAYER_LAYER := 2
 const ENEMY_LAYER := 3
 const DASH_FRAMES := [56, 57, 58, 59, 60, 61, 62, 63]
+const STOMP_DAMAGE := 2
 const ATTACK_DAMAGE := 20
 const ATTACK_FPS := 24.0
 const ATTACK_MOVE_FACTOR := 0.62
@@ -255,6 +256,7 @@ func _physics_process(delta: float) -> void:
 		_step_distance = 0.0
 	if not was_grounded and is_on_floor() and fall_speed >= 150.0:
 		_landing = LAND_TIME
+		_land_on_enemy()
 		Flash.burst(self, Vector2.ZERO, Color("b9a789"), true)
 		_audio.play_at(global_position, Sound.LANDING, -20.0)
 
@@ -587,6 +589,18 @@ func _restore_health(amount: int) -> void:
 		health_delta.emit(restored - health)
 		health = restored
 		health_changed.emit(health, max_health)
+
+
+func _land_on_enemy() -> void:
+	for i in get_slide_collision_count():
+		var contact := get_slide_collision(i)
+		var body := contact.get_collider()
+		if contact.get_normal().dot(up_direction) < cos(floor_max_angle) - 0.001:
+			continue
+		if body is CharacterBody2D and body.is_in_group(&"enemies"):
+			if body.take_damage(STOMP_DAMAGE, "stomp"):
+				Flash.burst(self, Vector2.ZERO, Color("ff9e59"), true)
+			return
 
 
 func vault() -> bool:

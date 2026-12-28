@@ -17,10 +17,10 @@ script = ExtResource("1")
 patrol_radius = 0.0
 max_health = 35
 attack_damage = 12
-attack_start_reach = 340.0
-recovery = 0.85
-wind_up = 0.50
-swing_duration = 1.0
+attack_start_reach = 458.0
+recovery = 0.66
+wind_up = 0.39
+swing_duration = 0.84
 spellcaster = true
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]

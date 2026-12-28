@@ -16,11 +16,11 @@ func _initialize() -> void:
 func _run() -> void:
 	await _load_gallery()
 	var initial := player.health
-	await _frames(42)
+	await _frames(30)
 	if not _check(is_instance_valid(ally._ward) and not is_instance_valid(mage._ward),
 			"The mage protects the huntress, never itself"):
 		return
-	await _frames(119)
+	await _frames(98)
 	if not _check(current_scene.has_node("Fireball") and player.health == initial,
 			"The next cast launches a visible projectile before dealing damage"):
 		return
@@ -30,8 +30,13 @@ func _run() -> void:
 		return
 	mage.passive = true
 	await _frames(60)
-	if not _check(ally.can_receive_ward(), "An unused ward expires"):
+	await _frames(100)
+	if not _check(not ally.can_receive_ward() and is_instance_valid(ally._ward), "Only the sword breaks a persistent ward"):
 		return
+	for method in ["dash", "reflection", "stomp", ""]:
+		if not _check(not ally.take_damage(999, method) and ally.health == ally.max_health and is_instance_valid(ally._ward),
+				"No shield loss or damage from " + method):
+			return
 
 	player.position = ally.position - Vector2(34, 0)
 	ally.health = 21
@@ -91,7 +96,19 @@ func _run() -> void:
 
 	await _load_gallery()
 	ally.queue_free()
-	await _frames(67)
+	mage.position = Vector2(1140, 576)
+	player.position = mage.position - Vector2(424, 0)
+	await _frames(28)
+	if not _check(current_scene.has_node("Fireball"), "A mage can now fire at 424 pixels in under half a second"):
+		return
+	await _frames(100)
+	if not _check(player.health == initial - mage.attack_damage and current_scene.has_node("Fireball"),
+			"The long shot hits and the second cast is already on its way"):
+		return
+
+	await _load_gallery()
+	ally.queue_free()
+	await _frames(64)
 	Input.action_press(&"jump")
 	await _frames(24)
 	Input.action_release(&"jump")
@@ -99,7 +116,7 @@ func _run() -> void:
 	if not _check(player.health == initial and current_scene.has_node("Fireball"),
 			"Jumping clears the shot without changing its course"):
 		return
-	print("Mage passed: ally selection, ward expiry, sword, feeding, interruption, projectile, cover and dodge.")
+	print("Mage passed: ally selection, long range, persistent ward, sword, feeding, interruption, projectile, cover and dodge.")
 	quit(0)
 
 

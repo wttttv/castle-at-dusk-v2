@@ -72,6 +72,8 @@ func take_damage(amount: int, method := "") -> bool:
 		return false
 	if not guard_up:
 		return super(amount, method)
+	if method == "stomp":
+		return false
 	studs -= 1
 	if studs <= 0:
 		_break_guard(false)

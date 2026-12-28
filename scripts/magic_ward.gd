@@ -2,19 +2,28 @@ extends Node2D
 
 signal expired
 
-const DURATION := 4.0
 const CYAN := Color("78edff")
 const WHITE := Color("daffff")
 
 var _time := 0.0
 var _broken := false
+var _glint := 0.0
 
 
 func _ready() -> void:
 	z_index = 2
+	add_to_group(&"magic_wards")
+
+
+func deflect() -> bool:
+	if _glint > 0.0:
+		return false
+	_glint = 0.24
+	return true
 
 
 func shatter() -> void:
+	remove_from_group(&"magic_wards")
 	_broken = true
 	_time = 0.0
 	expired.emit()
@@ -23,11 +32,8 @@ func shatter() -> void:
 
 func _physics_process(delta: float) -> void:
 	_time += delta
-	if _broken:
-		if _time >= 0.24:
-			queue_free()
-	elif _time >= DURATION:
-		expired.emit()
+	_glint = maxf(0, _glint - delta)
+	if _broken and _time >= 0.24:
 		queue_free()
 	queue_redraw()
 
@@ -42,8 +48,8 @@ func _draw() -> void:
 		return
 
 	var radius := 27.0 + sin(_time * 5) * 0.8
-	var opacity := clampf((DURATION - _time) * 2.5, 0.0, 1.0)
-	var flash := 1.0 - smoothstep(0.0, 0.3, _time)
+	var opacity := 0.9 + 0.1 * cos(_time * 3)
+	var flash := maxf(_glint / 0.24, 1.0 - smoothstep(0.0, 0.3, _time))
 	draw_circle(Vector2.ZERO, radius, Color("49bfff", opacity * (0.13 + flash * 0.4)))
 	draw_circle(Vector2.ZERO, radius, Color("3188ef", 0.45 * opacity), false, 4)
 	draw_circle(Vector2.ZERO, radius, Color(CYAN, opacity), false, 1)

@@ -187,12 +187,20 @@ func take_damage(amount: int, method := "") -> bool:
 	if emerging or health == 0 or amount <= 0:
 		return false
 	if is_instance_valid(_ward):
+		if method != "sword":
+			if _ward.deflect():
+				_audio.play_at(global_position, Sound.WARD, -17.0, 1.31)
+			return false
 		_audio.play_at(global_position, Sound.WARD_BREAK, -14.0)
 		_ward.shatter()
 		# Count the contact so the same swing cannot hit again on its next frame.
 		return true
 	health = maxi(0, health - amount)
 	queue_redraw()
+	if method == "stomp" and health > 0:
+		# A tap on the shoulders does not cancel the rider throw or stun-lock a guard.
+		_hit_reaction.begin(-_facing)
+		return true
 	_jump_hit_pending = false
 	_shake_jump_pending = false
 	var away := signf(global_position.x - _player.global_position.x) if is_instance_valid(_player) else 0.0

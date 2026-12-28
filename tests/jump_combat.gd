@@ -120,6 +120,8 @@ func _check_throw_off(armored: bool) -> bool:
 	for _frame in range(65):
 		await physics_frame
 		if enemy.velocity.y < -160.0:
+			if not _expect(enemy.health == enemy.max_health - Player.STOMP_DAMAGE, "One small hit per landing"):
+				return false
 			if not _expect(player.velocity.y < 0.0, "%s jumps and launches the rider" % enemy.name):
 				return false
 			await _frames(15)
@@ -168,6 +170,8 @@ func _vault(continue_jump: bool) -> bool:
 			Input.action_press("move_right")
 		if player._vault_time > 0:
 			break
+	if not _expect(enemy.health == enemy.max_health - 2, "A running vault also taps the guard once"):
+		return false
 	if not _expect(player._vault_time > 0 and player.velocity.x > 0 and enemy.is_on_floor(),
 			"A moving rider keeps control and the huntress stays grounded"):
 		return false

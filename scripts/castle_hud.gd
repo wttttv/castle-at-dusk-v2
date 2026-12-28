@@ -307,9 +307,13 @@ func _guidance() -> String:
 		return "Подойдите к трону" if level.next_level.is_empty() else "Идите к двери справа"
 	if not CastleSave.settings.hints:
 		return ""
+	if get_tree().has_group(&"magic_wards"):
+		for ward: Node2D in get_tree().get_nodes_in_group(&"magic_wards"):
+			if ward.is_visible_in_tree() and ward.global_position.distance_squared_to(_player.global_position) < 225 * 225:
+				var tip := _teach_once("Щит разбивается только мечом")
+				if not tip.is_empty():
+					return tip
 	if level.chapter == 3:
-		if _player.position.x > 210 and _player.position.x < 800:
-			return _teach_once("Щит разбивается только мечом")
 		var lower := _player.position.y > 440
 		if lower and _player.position.x > level.exit_area.position.x - 170:
 			return "В башню ведут обе двери"

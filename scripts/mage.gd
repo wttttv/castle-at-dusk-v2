@@ -3,7 +3,8 @@ extends "res://scripts/melee_enemy.gd"
 const Enemy := preload("res://scripts/melee_enemy.gd")
 const Fireball := preload("res://scripts/fireball.gd")
 const FIREBALL_SCENE := preload("res://scenes/enemies/fireball.tscn")
-const WARD_REACH := 340.0
+const WARD_REACH := 435.0
+const CAST_HEIGHT := 168.0
 const WARD_COOLDOWN := 7.0
 const FIREBALL_HEIGHT := Vector2(0, -41)
 
@@ -22,7 +23,7 @@ func _guard(_delta: float) -> void:
 	if passive or not _player_available():
 		return
 	var offset := _player.global_position - global_position
-	if offset.length() > attack_start_reach or absf(offset.y) > ALERT_HEIGHT or not _clear_chest_ray():
+	if offset.length() > attack_start_reach or absf(offset.y) > CAST_HEIGHT or not _clear_chest_ray():
 		return
 	if absf(offset.x) > 1.0:
 		_facing = signf(offset.x)
