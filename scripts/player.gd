@@ -98,6 +98,9 @@ var blood_drinks := 0
 var dash_cooldown_remaining := 0.0
 var preferred_form := Blood.FANG
 var _dash_form := ""
+var _wing_age := -1.0
+var _wing_from := Vector2.ZERO
+var _wing_facing := 1
 var _repeat_window := 0.0
 var _repeat_armed := false
 var _repeat_buffer := false
@@ -171,6 +174,7 @@ func _apply_settings() -> void:
 	_dash_particles.visible = _motion
 	_reappear_particles.visible = _motion
 	if not _motion:
+		_wing_age = -1.0
 		_dash_particles.emitting = false
 		_reappear_particles.emitting = false
 	queue_redraw()
@@ -189,6 +193,11 @@ func _physics_process(delta: float) -> void:
 	if is_finite(_throne_x):
 		_coronation(delta)
 		return
+	if _wing_age >= 0:
+		_wing_age += delta
+		if _wing_age > DASH_DURATION + 0.21 or health == 0:
+			_wing_age = -1.0
+		queue_redraw()
 	_landing = maxf(0, _landing - delta)
 	_hit_grace = maxf(0.0, _hit_grace - delta)
 	_vault_time = maxf(0, _vault_time - delta)
@@ -434,7 +443,11 @@ func _try_start_dash(axis: float) -> bool:
 	_vault_time = 0.0
 	_step_distance = 0.0
 	_dash_particles.direction = Vector2(-_facing, 0)
-	_dash_particles.emitting = _motion
+	_dash_particles.emitting = _motion and _dash_form != Blood.WING
+	if _dash_form == Blood.WING and _motion:
+		_wing_from = global_position
+		_wing_age = 0.0
+		_wing_facing = _facing
 	_audio.play_at(global_position, Sound.DASH, -16.0, 1.27 if repeat else 0.86 if _dash_form == Blood.FANG else 1.0)
 	return true
 
@@ -459,6 +472,10 @@ func _update_dash(delta: float) -> void:
 	_restore_health(hit_count * (FANG_HEAL if fang else DASH_HEAL_PER_HIT))
 	var index := mini(floori(_dash_time / DASH_DURATION * DASH_FRAMES.size()), DASH_FRAMES.size() - 1)
 	_show_frame(DASH_FRAMES[index], delta)
+	if _wing_age >= 0:
+		# Dissolve the cloak during the burst. Restore it before control returns.
+		var phase := (_dash_time + delta) / DASH_DURATION
+		sprite.self_modulate.a *= 1.0 - 0.95 * smoothstep(0.0, 0.34, phase) * (1.0 - smoothstep(0.70, 1.0, phase))
 	_dash_time += delta
 	if _dash_time >= DASH_DURATION or (is_on_wall() and get_wall_normal().x * _facing < -0.5):
 		_end_dash()
@@ -469,6 +486,8 @@ func _end_dash() -> void:
 	if _dash_time < 0.0:
 		return
 	_dash_time = -1.0
+	if _wing_age >= 0:
+		sprite.self_modulate.a = 1.0
 	if _repeat_armed:
 		_repeat_window = REPEAT_WINDOW
 		_repeat_armed = false
@@ -518,6 +537,7 @@ func recover_from_fall() -> void:
 		return
 	_end_feed()
 	_end_dash()
+	_wing_age = -1.0
 	_clear_repeat()
 	_set_crouching(false)
 	_attack_time = -1.0
@@ -572,6 +592,7 @@ func _advance_return(delta: float) -> void:
 
 
 func stop_at_exit(throne_x: float) -> void:
+	_wing_age = -1.0
 	_end_dash.call_deferred()
 	_end_feed()
 	_throne_x = throne_x
@@ -801,7 +822,9 @@ func _draw() -> void:
 		Flash.shadow(self, 15)
 	if not _motion:
 		return
-	if _dash_time >= 0.0:
+	if _wing_age >= 0:
+		ReturnFlight.wing(self, to_local(_wing_from), _wing_facing, _wing_age, DASH_DURATION)
+	elif _dash_time >= 0.0:
 		_draw_dash_trail()
 	if not is_instance_valid(_feed_target):
 		return
@@ -821,8 +844,7 @@ func _draw_dash_trail() -> void:
 	# Bats spread behind the leading edge, keeping the hit point in view.
 	var phase := clampf(_dash_time / DASH_DURATION, 0, 1)
 	var interval := sin(phase * PI)
-	var wing := _dash_form == Blood.WING
-	var tint := Color("71eaff") if wing else Color("e32347")
+	var tint := Color("e32347")
 	if _dash_form == Blood.FANG:
 		for j in 2:
 			var a := Vector2(_facing * (19 + j * 6), -36 + j * 12)
@@ -838,7 +860,7 @@ func _draw_dash_trail() -> void:
 		var point := Vector2(-_facing * dx, dy).round()
 		draw_line(point, point - Vector2(_facing * (9 + i * 4), 0), Color(tint, interval * 0.65), 2)
 		draw_texture_rect_region(BATS, Rect2(point - Vector2(13, 10), Vector2(26, 20)),
-			Rect2(frame * 26, 0, 26, 20), Color(0.74, 1.6, 2.4, interval) if wing else Color(1.3, 1, 1, interval))
+			Rect2(frame * 26, 0, 26, 20), Color(1.3, 1, 1, interval))
 
 
 func _animate_defeat(delta: float) -> void:

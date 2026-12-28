@@ -91,18 +91,33 @@ func _run() -> void:
 	hero.velocity = Vector2.ZERO
 	guard.grant_ward()
 	await _frames(94)
-	await _dash()
+	Input.action_press(&"dash")
+	await _frames(5)
+	Input.action_release(&"dash")
+	if not _check(hero._wing_age > 0 and hero.sprite.self_modulate.a < 0.4 and not hero._dash_particles.emitting,
+			"Wing turns into a flock during the first dash"):
+		return
+	await _frames(8)
 	if not _check(hero.repeat_ready() and hero.dash_readiness() == 1 and is_instance_valid(guard._ward)
 			and guard.health == 30 and hero.health == 65, "No damage or free healing through a shield"):
 		return
 	Input.action_press(&"move_left")
 	await _dash()
 	Input.action_release(&"move_left")
+	if not _check(hero._wing_facing == -1 and hero._wing_age > 0 and hero.sprite.self_modulate.a >= 0.95,
+			"Second flock turns and the body is visible again"):
+		return
 	if not _check(hero.position.x < 130 and not hero.repeat_ready() and not hero._try_start_dash(1)
 			and hero.dash_cooldown_remaining > 1, "Reverse once without chaining a third dash"):
 		return
 	await _frames(96)
+	if not _check(hero._wing_age < 0, "Flock disperses"):
+		return
+	save.set_option("motion", false)
 	await _dash()
+	if not _check(hero._wing_age < 0 and not hero._dash_particles.emitting, "No flock in reduced motion"):
+		return
+	save.set_option("motion", true)
 	await _frames(46)
 	if not _check(not hero.repeat_ready() and not hero._try_start_dash(1), "Missed second press cannot be banked"):
 		return

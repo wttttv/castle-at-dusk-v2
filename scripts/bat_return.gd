@@ -2,6 +2,7 @@ extends RefCounted
 
 ## Coordinates are relative to the safe foothold. Individual beats converge
 ## on the heart, with the last bats folding into the cloak as the hero kneels.
+const MOON_BATS := preload("res://assets/game/dusk/wingflight.png")
 const BATS := preload("res://assets/game/dusk/nightflight.png")
 const HALO := preload("res://assets/game/dusk/halo.png")
 const HEART := Vector2(0, -30)
@@ -36,3 +37,31 @@ static func paint(layer: Node2D, origin: Vector2, t: float) -> void:
 		for s in [-1, 1]:
 			var x: float = roundf((1 - a) * 36) * s
 			layer.draw_line(Vector2(x, -2), Vector2(0, -2), Color("ff9283", pulse), 2)
+
+
+## The front of the flock tracks the real collision body. The last bats follow
+## the ground already crossed by the dash and return to the moving cloak.
+static func wing(layer: Node2D, origin: Vector2, facing: int, elapsed: float, dash_length: float) -> void:
+	var release := smoothstep(0, 0.057, elapsed)
+	var merge := smoothstep(dash_length * 0.70, dash_length + 0.20, elapsed)
+	var pulse := release * (1.0 - merge)
+	var lead := Vector2(facing * 6, -29)
+	var center_glow := Rect2(lead - Vector2.ONE * 62, Vector2.ONE * 124)
+	layer.draw_texture_rect(HALO, center_glow, false, Color("49bfe2", 0.64 * pulse))
+	for i in range(11, -1, -1):
+		var lag := (i * 7 % 12) / 12.0
+		var age := maxf(0, elapsed - lag * 0.04)
+		var flap := posmod(floori(age * 31) + i * 3, 8)
+		var swing := age * (13 + i % 4) + i * 2.4
+		var spread := smoothstep(0, 0.052, age) * (1.0 - smoothstep(dash_length * 0.68, dash_length + 0.17, age))
+		var tail := minf(110.0, absf(origin.x)) * lag * (1.0 - merge)
+		var flight := Vector2(facing * (cos(swing) * (10 + lag * 9) * spread - tail),
+			(sin(swing) * (15 + lag * 13) - 6 - lag * 7) * spread)
+		var point := (lead + flight).round()
+		var tint := Color(1.0, 1.0, 1.0, spread)
+		var trail := (point - Vector2(facing * (10 + 16 * lag), 4.0 * cos(swing))).round()
+		layer.draw_line(trail, point, Color("73d7ff", pulse * spread * 0.62), 2)
+		var size := Vector2(38, 28) if i == 0 else Vector2(26, 20)
+		layer.draw_texture_rect_region(MOON_BATS, Rect2(point - size * 0.5, size),
+			Rect2(flap * 32, 0, 32, 24), tint)
+		layer.draw_rect(Rect2(trail, Vector2(2, 2)), Color("ffce93", spread))

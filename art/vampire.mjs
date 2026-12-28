@@ -528,3 +528,30 @@ for(let i=0;i<8;i++){
   bats.dot(x-1,y-1,ruby)
 }
 bats.save('nightflight')
+
+
+// Moonlit wings for the much shorter double dash. Pick out the leading
+// edges and the two ears even on frames with both wings folded down.
+const host=new Pixels(8*32,24)
+for(let i=0;i<8;i++){
+  const x=i*32+16,y=12
+  const spread=[12,14,15,12,8,10,14,13][i]
+  const tip=[-10,-6,0,6,10,6,-1,-8][i]
+  const elbow=[-6,-5,-2,1,4,2,-3,-5][i]
+  for(const s of [-1,1]){
+    const a=[x+2*s,y-1],b=[x+7*s,y+elbow],c=[x+spread*s,y+tip]
+    const claw=[x+6*s,y+elbow+5]
+    host.poly([a,b,c,[x+(spread-3)*s,y+tip+2],[x+7*s,y+elbow+2],claw,
+      [x+3*s,y+2],[x+2*s,y+4]],'0d0a21')
+    host.path([a,b,c],'4f5ea2',2)
+    host.path([a,[b[0],b[1]-1],c],'7fe5ff')
+    host.line(...b,...claw,'304173')
+    host.dot(b[0],b[1]-1,'e1fff6')
+    host.line(x+s,y-1,x+3*s,y-5,ink,2)
+    host.dot(x+3*s,y-5,'7fe5ff')
+  }
+  host.oval(x,y,3,4,ink)
+  host.line(x-1,y-3,x+1,y-3,'797fb7')
+  for(const s of [-1,1]) host.dot(x+s*2,y-1,'ffaf66')
+}
+host.save('wingflight')
