@@ -65,12 +65,15 @@ func take_damage(amount: int, method := "") -> bool:
 		return false
 	if guard_up and method != "reflection":
 		if _glint == 0:
-			_audio.play_at(global_position, Sound.BLADE_CLASH, -18)
+			_audio.play_armor_hit(global_position, Sound.Metal.SHIELD)
 			_glint = 0.18
 		return false
 	health = maxi(0, health - amount)
 	_hit_reaction.begin(signf(position.x - _player.position.x))
-	_audio.play_armor_hit(global_position)
+	if realm == 12:
+		_audio.play_at(global_position, Sound.ROOTS, -17, 1.56)
+	else:
+		_audio.play_armor_hit(global_position, Sound.Metal.HEAVY if realm == 13 else Sound.Metal.PLATE)
 	if health == 0:
 		active = false
 		move = Move.FALL

@@ -292,7 +292,7 @@ func _reach_exit(body: Node2D) -> void:
 		# A final hit at the throne can start the ending before the ash animation.
 		if foe.health > 0:
 			foe.set_physics_process(false)
-	CastleAudio.select_theme(CastleAudio.CASTLE_THEME)
+	CastleAudio.select_theme(CastleAudio.MENU_THEME)
 	CastleSave.victory(elapsed)
 	$HUD.show_finish()
 	_analytics.finish_attempt("victory")

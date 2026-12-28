@@ -79,8 +79,12 @@ func take_damage(amount: int, method := "") -> bool:
 		_break_guard(false)
 	else:
 		_stud_flash(false)
-		_audio.play_at(position, Sound.BLADE_CLASH, -14, 0.76 + 0.1 * studs)
+		_audio.play_armor_hit(position, Sound.Metal.SHIELD)
 	return true
+
+
+func _play_hit_sound(_away: float) -> void:
+	_audio.play_armor_hit(global_position, Sound.Metal.HEAVY)
 
 
 func _defeat(method: String) -> void:

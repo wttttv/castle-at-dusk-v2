@@ -238,7 +238,7 @@ func _update_target(delta: float) -> void:
 	if hits >= (2 if goal in ["cores", "mirrors"] else 1):
 		_complete_step()
 	else:
-		_audio.play_at(target_position(), Sound.ARMOR_HITS[0], -12)
+		_audio.play_armor_hit(target_position(), Sound.Metal.SHIELD)
 
 
 func _complete_step() -> void:

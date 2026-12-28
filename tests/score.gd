@@ -17,7 +17,24 @@ func _run() -> void:
 		var sample := load(Sound.AUDIO_DIR + cue) as AudioStreamWAV
 		if not _check(sample and sample.get_length() > 0.3, "Missing cue " + cue):
 			return
+	for bank in Sound.METAL_BANKS.size():
+		var previous := -1
+		for i in 12:
+			audio.play_armor_hit(Vector2.ZERO, bank)
+			var current: int = audio._last_hit[bank]
+			if not _check(current != previous, "Repeated metal contact"):
+				return
+			previous = current
+		for hit in Sound.METAL_BANKS[bank]:
+			var sample := load(Sound.AUDIO_DIR + hit) as AudioStreamWAV
+			if not _check(sample and sample.get_length() > 0.25 and sample.loop_mode == AudioStreamWAV.LOOP_DISABLED, "Metal tail " + hit):
+				return
 	var save := root.get_node("CastleSave")
+	change_scene_to_file(save.MENU)
+	await scene_changed
+	await process_frame
+	if not _check(audio.theme == Sound.MENU_THEME, "No marching pulse over the menu"):
+		return
 	for chapter in [2, 12, 13, 14, 5]:
 		change_scene_to_file(save.level_path(chapter))
 		await scene_changed
@@ -34,7 +51,12 @@ func _run() -> void:
 		await process_frame
 		if not _check(audio.theme == Sound.CASTLE_THEME, "Release after duel"):
 			return
-	print("Score passed: three loops, nine new effects, five encounters and return to exploration.")
+	var last := current_scene
+	last.boss.health = 0
+	last._reach_exit(last.player)
+	if not _check(last.finished and audio.theme == Sound.MENU_THEME, "Quiet coronation"):
+		return
+	print("Score passed: four loops, eight metal contacts, five encounters, menu and coronation.")
 	quit()
 
 

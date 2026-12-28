@@ -58,13 +58,13 @@ func take_damage(amount: int, method := "") -> bool:
 		return false
 	if guard_up and method != "reflection":
 		if _block_flash <= 0:
-			_audio.play_at(global_position, Sound.BLADE_CLASH, -17.0, 0.75)
+			_audio.play_armor_hit(global_position, Sound.Metal.SHIELD)
 			_block_flash = 0.25
 		return false
 	var limit := (3 - phase) * HEALTH_PER_PHASE
 	health = maxi(health - amount, limit)
 	_hit_reaction.begin(-_facing)
-	_audio.play_armor_hit(global_position)
+	_audio.play_armor_hit(global_position, Sound.Metal.HEAVY)
 	if health == 0:
 		_ritual = Ritual.ASH
 		active = false
@@ -220,7 +220,10 @@ func _update_locks(delta: float) -> void:
 		_last_swing = _player.swing_number
 		locks[i] -= 1
 		Flash.burst(self, to_local(lock_at(i)), GOLD)
-		_audio.play_at(lock_at(i), Sound.WARD_BREAK if locks[i] == 0 else Sound.ARMOR_HITS[0], -13, 0.91 + i * 0.12)
+		if locks[i] == 0:
+			_audio.play_at(lock_at(i), Sound.WARD_BREAK, -13, 0.91 + i * 0.12)
+		else:
+			_audio.play_armor_hit(lock_at(i), Sound.Metal.SHIELD)
 		if locks.count(0) == 3:
 			magic.stop()
 			phase += 1

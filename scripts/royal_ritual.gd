@@ -137,7 +137,6 @@ func advance(delta: float) -> bool:
 		_return_time += delta
 		if _return_time < _return_span:
 			return false
-		_sound.play_at(_regent.global_position, Sound.ARMOR_HITS[2], -11, 0.87)
 	if t >= span or returned:
 		stop()
 		return true

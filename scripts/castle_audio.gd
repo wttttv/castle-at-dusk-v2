@@ -1,6 +1,7 @@
 extends Node
 
 const AUDIO_DIR := "res://assets/game/audio/"
+const MENU_THEME := "afterglow.ogg"
 const CASTLE_THEME := "beneath_the_throne.ogg"
 const GUARDIAN_THEME := "sentinels.ogg"
 const REGENT_THEME := "usurper.ogg"
@@ -18,6 +19,13 @@ const LANDING := "landing.wav"
 const CROUCH := "crouch.wav"
 const DASH := "blood_dash.wav"
 const ARMOR_HITS := ["plate_strike_1.wav", "plate_strike_2.wav", "plate_strike_3.wav", "plate_strike_4.wav"]
+const GUARD_HITS := ["buckler_1.wav", "buckler_2.wav"]
+const HEAVY_HITS := ["cuirass_1.wav", "cuirass_2.wav"]
+const RATCHET := "ratchet.wav"
+const BOLT := "bolt.wav"
+enum Metal { PLATE, SHIELD, HEAVY }
+const METAL_BANKS := [ARMOR_HITS, GUARD_HITS, HEAVY_HITS]
+const METAL_LEVELS := [-13.0, -15.0, -13.5]
 const KNIGHT_LANDING := "knight_landing.wav"
 const BLADE_CLASH := "blade_clash.wav"
 const HEAVY_SWING := "swing_heavy.wav"
@@ -33,22 +41,22 @@ const WARD := "ward.wav"
 const WARD_BREAK := "ward_break.wav"
 const STEPS := ["step_1.ogg", "step_2.ogg"]
 const VOICE_COUNT := 12
-const GAINS := {CASTLE_THEME: -14.5, GUARDIAN_THEME: -13.0, REGENT_THEME: -12.5}
+const GAINS := {MENU_THEME: -14.0, CASTLE_THEME: -14.5, GUARDIAN_THEME: -13.0, REGENT_THEME: -12.5}
 
 var effects := true
-var theme := CASTLE_THEME
+var theme := MENU_THEME
 var _tracks: Dictionary[String, AudioStreamPlayer] = {}
 var _mix: Dictionary[String, float] = {}
 var _voices: Array[AudioStreamPlayer2D] = []
 var _clips: Dictionary[String, AudioStream] = {}
 var _next_voice := 0
-var _last_armor_hit := -1
+var _last_hit := [-1, -1, -1]
 var _rng := RandomNumberGenerator.new()
 
 
 func _ready() -> void:
 	get_node("/root/CastleSave").settings_changed.connect(_apply_settings)
-	get_tree().scene_changed.connect(select_theme.bind(CASTLE_THEME))
+	get_tree().scene_changed.connect(_scene_music)
 	set_process(false)
 	_apply_settings()
 	if DisplayServer.get_name() == "headless":
@@ -57,9 +65,9 @@ func _ready() -> void:
 		JUMP, LANDING, CROUCH, DASH, KNIGHT_LANDING, BLADE_CLASH, HEAVY_SWING,
 		VAMPIRE_HIT, HUNTRESS_HURT, HUNTRESS_DEFEAT,
 		MAGE_HURT, KINDLE, FIREBALL, FIRE_HIT, WARD, WARD_BREAK,
-		GARGOYLE, BELL, ROOTS, CRYSTAL, RICOCHET, WATER, FLOCK, APPEAR, CHAINS,
+		GARGOYLE, BELL, ROOTS, CRYSTAL, RICOCHET, WATER, FLOCK, APPEAR, CHAINS, RATCHET, BOLT,
 	]
-	for clip: String in clips + LIGHT_SWINGS + ARMOR_HITS + STEPS:
+	for clip: String in clips + LIGHT_SWINGS + ARMOR_HITS + GUARD_HITS + HEAVY_HITS + STEPS:
 		_clips[clip] = load(AUDIO_DIR + clip) as AudioStream
 	for file: String in GAINS:
 		var stream := AudioStreamPlayer.new()
@@ -77,6 +85,16 @@ func _ready() -> void:
 		_voices.append(voice)
 
 
+func _scene_music() -> void:
+	var scene := get_tree().current_scene
+	if scene and scene.scene_file_path == CastleSave.MENU:
+		for voice in _voices:
+			voice.stop()
+		select_theme(MENU_THEME)
+	else:
+		select_theme(CASTLE_THEME)
+
+
 func _apply_settings() -> void:
 	var settings: Dictionary = get_node("/root/CastleSave").settings
 	effects = settings.effects
@@ -86,8 +104,11 @@ func _apply_settings() -> void:
 	for file in _tracks:
 		var stream := _tracks[file]
 		var audible: bool = settings.music and (theme == file or _mix[file] > 0.0)
-		stream.stream_paused = not audible
-		if audible and not stream.playing:
+		# Setting stream_paused to false twice can restart the Web Audio
+		# sample at zero, even for an unrelated settings change or a fade out.
+		if stream.playing and stream.stream_paused == audible:
+			stream.stream_paused = not audible
+		elif audible and not stream.playing:
 			stream.play()
 
 
@@ -121,12 +142,13 @@ func _process(delta: float) -> void:
 		set_process(false)
 
 
-func play_armor_hit(at: Vector2) -> void:
-	var index := _rng.randi_range(0, ARMOR_HITS.size() - 1)
-	if index == _last_armor_hit:
-		index = (index + _rng.randi_range(1, ARMOR_HITS.size() - 1)) % ARMOR_HITS.size()
-	_last_armor_hit = index
-	play_at(at, ARMOR_HITS[index], -12.0)
+func play_armor_hit(at: Vector2, metal := Metal.PLATE) -> void:
+	var bank: Array = METAL_BANKS[metal]
+	var index := _rng.randi_range(0, bank.size() - 1)
+	if index == _last_hit[metal]:
+		index = (index + _rng.randi_range(1, bank.size() - 1)) % bank.size()
+	_last_hit[metal] = index
+	play_at(at, bank[index], METAL_LEVELS[metal])
 
 
 func play_at(at: Vector2, clip: String, volume_db: float, pitch_scale := 1.0) -> void:
