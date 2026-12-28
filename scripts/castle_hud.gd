@@ -261,6 +261,10 @@ func _health_effect(amount: int) -> void:
 
 
 func _parry_effect() -> void:
+	# Leave the reflected blade's arc unobstructed in the final duel.
+	var regent = get_parent().regent
+	if is_instance_valid(regent) and regent.active:
+		return
 	_float_text("Парирование", Color("8cfcff"))
 
 

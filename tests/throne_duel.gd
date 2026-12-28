@@ -96,6 +96,13 @@ func _duel(reflect: bool) -> bool:
 		if boss.magic.is_blade() and boss.magic.returned:
 			if return_hp < 0:
 				return_hp = boss.health
+				if not _expect(boss.magic.z_index > maxi(boss.z_index, hero.z_index), "Riposte must clear both sprites"):
+					return false
+				if absf(boss.position.x - boss.magic._return_from.x) < 70:
+					var peak := boss.magic._flight(0.5)
+					if not _expect(peak.y < boss.position.y - 113 and absf(peak.x - boss.position.x) > 40,
+							"Point-blank reflection must clear the crown"):
+						return false
 			if not _expect(return_hp == boss.health, "Deflecting cannot hurt the regent before contact"):
 				return false
 			if boss.magic.blade_position().distance_to(boss.magic._return_from) > 20:

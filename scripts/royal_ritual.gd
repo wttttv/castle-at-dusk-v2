@@ -16,6 +16,7 @@ const RIGHT := 2430.0
 const RADIUS := 42.0
 const BLADE_TIME := 2.28
 const GAP := 6.0
+const BEHIND_ACTORS := 3
 
 enum Spell { NONE, FIRE, LOW, HIGH, SPEARS }
 
@@ -41,7 +42,7 @@ func prepare(hero: Player, boss: CharacterBody2D) -> void:
 	_regent = boss
 	_player = hero
 	_sound = get_node("/root/CastleAudio")
-	z_index = 3
+	z_index = BEHIND_ACTORS
 	var first := LEFT - 100
 	for i in ceili((RIGHT - LEFT + 200) / GAP) + 2:
 		var x := first + i * GAP
@@ -57,6 +58,7 @@ func surface(x: float) -> Vector2:
 
 func start(spell: Spell, phase: int, damage: int) -> void:
 	kind = spell
+	z_index = BEHIND_ACTORS
 	elapsed = 0.0
 	returned = false
 	_already_hit = false
@@ -80,6 +82,7 @@ func start(spell: Spell, phase: int, damage: int) -> void:
 
 
 func stop() -> void:
+	z_index = BEHIND_ACTORS
 	kind = Spell.NONE
 	marks.clear()
 	queue_redraw()
@@ -91,8 +94,12 @@ func is_blade() -> bool:
 
 func _flight(t: float) -> Vector2:
 	var target := _regent.global_position + Vector2.UP * 65
-	var arc := 4 * t * (1.0 - t) * 41
-	return _return_from.lerp(target, t) + Vector2.UP * arc
+	# A point-blank reflection needs room to turn. Bow out past the
+	# silhouettes before curving back to the breastplate.
+	var near := 1.0 - smoothstep(44, 165, absf(_return_from.x - target.x))
+	var side := 1 if _return_from.x >= target.x else -1
+	var bend := Vector2(side * 57 * near, -41 - 49 * near)
+	return _return_from.lerp(target, t) + bend * (4 * t * (1.0 - t))
 
 
 func blade_position() -> Vector2:
@@ -150,9 +157,10 @@ func _meet_blade() -> void:
 	_already_hit = true
 	if _player.can_parry(blade.x):
 		_player.parry()
+		z_index = maxi(_player.z_index, _regent.z_index) + 1
 		_return_from = blade
 		_return_time = 0.0
-		_return_span = clampf(blade.distance_to(_regent.global_position) / 860, 0.27, 0.59)
+		_return_span = clampf(blade.distance_to(_regent.global_position) / 860, 0.38, 0.59)
 		returned = true
 		_sound.play_at(blade, Sound.RICOCHET, -11)
 		Flash.burst(_player, Vector2.UP * 30, BLUE)
