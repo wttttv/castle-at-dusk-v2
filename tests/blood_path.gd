@@ -72,6 +72,14 @@ func _run() -> void:
 	var book = dialog._list.get_node("Book")
 	if not _check(book._tabs[0].has_focus() and not book._buy.disabled, "Keyboard starts on the first affordable skill"):
 		return
+	for i in book._tabs.size():
+		book._tabs[i].pressed.emit()
+		await _frames(2)
+		for row in book._rows:
+			var body := row.get_node("Effect") as Label
+			if not _check(body.get_line_count() == 2 and body.get_minimum_size().x <= row.size.x - 24
+					and body.position.y + body.size.y <= row.size.y, "Skill text exceeds card: " + body.text):
+				return
 	book._tabs[Blood.DASH].pressed.emit()
 	book._buy.pressed.emit()
 	if not _check(hero.rank(Blood.DASH) == 1 and book._buy.disabled and hero.dash_form() == "",
