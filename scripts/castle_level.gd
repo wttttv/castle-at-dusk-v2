@@ -12,6 +12,7 @@ const Captain := preload("res://scripts/gate_captain.gd")
 const Regent := preload("res://scripts/throne_regent.gd")
 const FIRST_LEVEL := "res://scenes/levels/01_basement.tscn"
 const Analytics := preload("res://scripts/game_analytics.gd")
+const Choice := preload("res://scripts/path_choice.gd")
 const Player := preload("res://scripts/player.gd")
 const PLAYER_TRIGGER_LAYER := 4
 
@@ -34,6 +35,7 @@ var trial: Trial
 var _saved_point := Book.Point.ENTRANCE
 var _saved_wave := 0
 var _saved_phase := 1
+var _choosing := false
 var _changing_scene := false
 var boss: Node2D
 var _entry_health := 0
@@ -281,9 +283,13 @@ func exit_locked() -> bool:
 
 
 func _reach_exit(body: Node2D) -> void:
-	if body != player or _changing_scene or finished or player.health == 0:
+	if body != player or _changing_scene or _choosing or finished or player.health == 0:
 		return
 	if exit_locked():
+		return
+	if chapter in Book.FORKS:
+		_choosing = true
+		_show_fork.call_deferred()
 		return
 	if not next_level.is_empty():
 		_load_level(next_level, "advance")
@@ -298,6 +304,35 @@ func _reach_exit(body: Node2D) -> void:
 	CastleSave.victory(elapsed)
 	$HUD.show_finish()
 	_analytics.finish_attempt("victory")
+
+
+func _show_fork() -> void:
+	if _changing_scene or player.health <= 0:
+		_choosing = false
+		return
+	if get_tree().paused:
+		# A simultaneous pause must finish before the fork claims focus.
+		await get_tree().physics_frame
+		if not is_inside_tree() or _changing_scene:
+			return
+		if get_tree().paused:
+			_show_fork.call_deferred()
+			return
+	var prompt := Choice.new()
+	prompt.fork = chapter
+	prompt.chosen.connect(_selected_path)
+	get_tree().paused = true
+	add_child(prompt)
+
+
+func _selected_path(id: int) -> void:
+	get_tree().paused = false
+	_choosing = false
+	if id in Book.FORKS[chapter]:
+		_load_level(CastleSave.level_path(id), "advance")
+	else:
+		player.position.x = exit_area.position.x - 70
+		player.velocity.x = 0
 
 
 func _restart_after_defeat() -> void:

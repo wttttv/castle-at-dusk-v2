@@ -16,6 +16,7 @@ var _failed := false
 
 
 func _initialize() -> void:
+	preload("res://tests/support/path_driver.gd").install(self)
 	_run.call_deferred()
 
 

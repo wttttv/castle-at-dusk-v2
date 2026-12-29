@@ -353,7 +353,7 @@ func _guidance() -> String:
 	if level.chapter == 3:
 		var lower := _player.position.y > 440
 		if lower and _player.position.x > level.exit_area.position.x - 170:
-			return "В башню ведут обе двери"
+			return "Путь можно выбрать у любой двери"
 		if (lower and _player.position.x > 1030 and _player.position.x < 1340) or (_player.position.x > 3020 and _player.position.x < 3280):
 			if _touch:
 				return _teach_once("Сдвиньте палец с приседа вбок")

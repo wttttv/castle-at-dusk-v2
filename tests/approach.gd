@@ -5,6 +5,7 @@ const WALK := "res://scenes/levels/04_outer_walk.tscn"
 
 
 func _initialize() -> void:
+	preload("res://tests/support/path_driver.gd").install(self)
 	_run.call_deferred()
 
 

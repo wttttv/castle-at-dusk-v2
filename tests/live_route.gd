@@ -14,6 +14,7 @@ const ACTIONS := [&"attack", &"feed", &"jump", &"move_right", &"move_left", &"cr
 
 var _seal_pilot := preload("res://tests/support/seal_driver.gd").new()
 var _args := OS.get_cmdline_user_args()
+var _branches := 7 if "--towers" in _args else 5 if "--mixed" in _args else 0
 var _swift := "--swift" in _args
 # Perturb the ordinary corridors. Guardians, trials and the switchbacks keep
 # their own control policies so a comparison isolates the approach to each one.
@@ -32,6 +33,7 @@ var _last_known := -1
 
 
 func _initialize() -> void:
+	preload("res://tests/support/path_driver.gd").install(self, _branches)
 	_run.call_deferred()
 
 
@@ -68,7 +70,11 @@ func _run() -> void:
 				_fail("Unexpected pause on entry")
 				return
 		if level.finished:
-			if _visited != Route.ROUTE or not level.get_node("HUD/Finish").visible:
+			var expected := Route.ROUTE.duplicate()
+			for bit in 3:
+				if _branches & (1 << bit):
+					expected[expected.find(12 + bit)] = 15 + bit
+			if _visited != expected or not level.get_node("HUD/Finish").visible:
 				_fail("Incomplete route: " + str(_visited))
 				return
 			print("Throne claimed in %.1f s. Kills %d, parries %d, falls %d, deaths %d, blood %d" % [
