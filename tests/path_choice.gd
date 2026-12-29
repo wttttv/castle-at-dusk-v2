@@ -1,6 +1,7 @@
 extends SceneTree
 
 const Book := preload("res://scripts/castle_save.gd")
+const Pilot := preload("res://tests/playthrough.gd")
 const Blood := preload("res://scripts/blood_path.gd")
 
 
@@ -10,7 +11,6 @@ func _initialize() -> void:
 
 func _run() -> void:
 	var save := root.get_node("CastleSave")
-	var screen := root.get_node("CastleScreen")
 	for junction in Book.FORKS:
 		for id in Book.FORKS[junction]:
 			change_scene_to_file(save.level_path(junction))
@@ -22,42 +22,68 @@ func _run() -> void:
 					current_scene.boss.take_damage(999, "sword")
 			current_scene.player.blood_drinks = 20
 			current_scene.player.buy_skill(Blood.DASH)
-			current_scene._reach_exit(current_scene.player)
-			await _frames(4)
-			var panel := current_scene.get_node_or_null("PathChoice")
-			if not _expect(paused and panel != null, "Pause for a real choice"):
-				return
-			var time: float = current_scene.elapsed
-			for height in [856, 1540, 432]:
-				screen.configure(height)
-				await _frames(2)
-				var bounds := Rect2(0, 0, 768, height)
-				for button in panel._buttons + [panel._back]:
-					if not _expect(bounds.encloses(button.get_global_rect()), "Card off the screen"):
-						return
-			if not _expect(time == current_scene.elapsed, "No time penalty for reading"):
-				return
-			panel._back.pressed.emit()
+			var level := current_scene
+			var hero = level.player
+			var side: bool = id >= 15
+			var target = level.side_exit if side else level.exit_area
+			for enemy in level.get_node("Enemies").get_children():
+				enemy.queue_free()
+			var starts := {2: Vector2(3470,382), 3: Vector2(2905,312), 4: Vector2(2675,368)}
+			hero.position = starts[junction]
 			await _frames(3)
-			if not _expect(not paused and current_scene.chapter == junction, "Cancel"):
-				return
-			current_scene.player.position = current_scene.exit_area.position
-			await _frames(5)
-			panel = current_scene.get_node_or_null("PathChoice")
-			if not _expect(panel and paused, "Can re-enter after backing out"):
-				return
-			if id >= 15:
-				await _key(KEY_RIGHT)
-				if not _expect(panel._buttons[1].has_focus(), "Right selects the second route"):
+			var steps: Array = Pilot.SIDE_JUMPS[junction] if side else []
+			if junction == 4 and not side:
+				steps = Pilot.JUMPS[4].slice(6)
+			# Recover from a missed ledge without dying or using an upgraded dash.
+			var upper_road := (junction == 4 and not side) or (junction != 4 and side)
+			if upper_road:
+				var backtracks := {
+					2: [Vector2(4290,458), 3570, []],
+					3: [Vector2(2905,576), 2440, [2496.0,2684.0]],
+					4: [Vector2(3090,510), 2920, [2960.0]],
+				}
+				var way: Array = backtracks[junction]
+				hero.position = way[0]
+				await _frames(3)
+				Input.action_press("move_left")
+				for tick in 250:
+					await physics_frame
+					if hero.position.x < way[1]:
+						break
+				Input.action_release("move_left")
+				if not _expect(hero.position.x < way[1] and hero._fall_reappear == 0, "Return to the junction"):
 					return
-				await _key(KEY_LEFT)
-				if not _expect(panel._buttons[0].has_focus(), "Left returns to first route"):
+				if junction == 4:
+					steps = steps.slice(1)
+				steps = way[2] + steps
+			var at := 0
+			var release_tick := -1
+			var seen := false
+			Input.action_press("move_right")
+			for tick in 750:
+				await physics_frame
+				if level != current_scene:
+					break
+				if not _expect(not paused and hero._fall_reappear == 0, "Door must be reachable by walking and jumping"):
 					return
-				await _key(KEY_RIGHT)
-				_key(KEY_ENTER)
-			else:
-				panel.get_node("Panel/Route%d" % id).pressed.emit()
-			await scene_changed
+				if tick == release_tick:
+					Input.action_release("jump")
+				if at < steps.size() and hero.is_on_floor() and hero.position.x >= steps[at]:
+					Input.action_press("jump")
+					release_tick = tick + (33 if hero.in_updraft else 20)
+					at += 1
+				if level.destination_nearby() == id and hero.position.distance_to(target.position) < 198:
+					seen = true
+			Input.action_release("move_right")
+			Input.action_release("jump")
+			if level == current_scene:
+				printerr("FAIL: stuck en route to ",id," at ",hero.position, " jump ", at)
+				quit(1)
+				return
+			while not current_scene:
+				await process_frame
+			if not _expect(seen and at == steps.size(), "Used selected door " + str(id)):
+				return
 			if not _expect(not paused and current_scene.chapter == id and save.run.chapter == id
 					and current_scene.player.rank(Blood.DASH) == 1 and current_scene.crown_count() == junction - 2,
 					"Travel with equipment and previous shards"):
@@ -83,17 +109,8 @@ func _run() -> void:
 			if not _expect(current_scene.chapter == 6 + (junction - 2) * 2
 					and current_scene.crown_count() == junction - 1, "Branches rejoin at the right level"):
 				return
-	print("Path choices passed: six doors, three window sizes, cancellation, resume at duel and exit, preserved loadout.")
+	print("Path choices passed: six physical doors by movement, return paths, no menu, resume at duel and exit, preserved loadout.")
 	quit(0)
-
-
-func _key(code: Key) -> void:
-	for down in [true, false]:
-		var key := InputEventKey.new()
-		key.keycode = code
-		key.pressed = down
-		Input.parse_input_event(key)
-		await _frames(2)
 
 
 func _frames(count: int) -> void:

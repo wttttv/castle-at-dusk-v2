@@ -5,6 +5,7 @@ const RELIEFS := preload("res://assets/game/dusk/reliefs.png")
 const TILES := preload("res://assets/game/castle/old_castle_tiles.png")
 const WALL_LANTERN := preload("res://scenes/props/wall_lantern.tscn")
 const CELL := preload("res://assets/game/dusk/cell.png")
+const PORTALS := preload("res://assets/game/dusk/thresholds.png")
 const GATES := preload("res://assets/game/dusk/gates.png")
 const HALO := preload("res://assets/game/dusk/halo.png")
 const DOOR := 2
@@ -27,6 +28,7 @@ const EMBROIDERY := [
 @export var accent := Color("#623039")
 
 
+var destination := 0
 var _exit_level: Node2D
 var _lift_time := 0.0
 var _gate_step := 0
@@ -42,7 +44,8 @@ func _ready() -> void:
 		_set_decor_light(CastleClock.night)
 
 
-func watch_exit(level: Node2D) -> void:
+func watch_exit(level: Node2D, id := 0) -> void:
+	destination = id
 	_exit_level = level
 	set_process(true)
 	queue_redraw()
@@ -51,7 +54,8 @@ func watch_exit(level: Node2D) -> void:
 func _process(delta: float) -> void:
 	if not _exit_level or _exit_level.exit_locked():
 		return
-	if global_position.x - _exit_level.player.global_position.x > 348:
+	var gap: Vector2 = (global_position - _exit_level.player.global_position).abs()
+	if gap.x > 348 or (destination > 0 and gap.y > 156):
 		return
 	_lift_time += delta
 	var motion: bool = get_node("/root/CastleSave").settings.motion
@@ -68,6 +72,13 @@ func _draw() -> void:
 		1:
 			draw_texture_rect_region(RELIEFS, Rect2(-56, -126, 112, 126), Rect2(0, 0, 128, 144))
 		DOOR:
+			if destination > 0:
+				var tint: Color = preload("res://scripts/waypost.gd").COLORS[destination - 12]
+				draw_texture_rect(HALO, Rect2(-127, -210, 254, 294), false,
+						Color(tint, 0.21 + _gate_step * 0.058))
+				draw_texture_rect_region(PORTALS, Rect2(-56, -148, 112, 148),
+						Rect2(112 * _gate_step, 148 * (destination - 12), 112, 148), Color(1.3, 1.25, 1.2))
+				return
 			var tile := 0
 			if _exit_level:
 				tile = 1 if _gate_step == 8 else 3 + _gate_step

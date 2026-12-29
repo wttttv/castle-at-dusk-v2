@@ -13,7 +13,7 @@ const Regent := preload("res://scripts/throne_regent.gd")
 const FIRST_LEVEL := "res://scenes/levels/01_basement.tscn"
 const Analytics := preload("res://scripts/game_analytics.gd")
 const Special := preload("res://scripts/special_run.gd")
-const Choice := preload("res://scripts/path_choice.gd")
+const CAPTAIN_GATE_X := 3616.0
 const Player := preload("res://scripts/player.gd")
 const PLAYER_TRIGGER_LAYER := 4
 
@@ -38,7 +38,6 @@ var trial: Trial
 var _saved_point := Book.Point.ENTRANCE
 var _saved_wave := 0
 var _saved_phase := 1
-var _choosing := false
 var _changing_scene := false
 var boss: Node2D
 var _entry_health := 0
@@ -52,6 +51,7 @@ var _entry_attempt_source := "initial"
 @onready var regent := get_node_or_null("Enemies/ThroneRegent") as Regent
 @onready var player: Player = $Vampire
 @onready var exit_area: Area2D = $Exit
+@onready var side_exit := get_node_or_null("SideExit") as Area2D
 @onready var _analytics: Analytics = get_node("/root/GameAnalytics")
 
 
@@ -108,12 +108,9 @@ func _ready() -> void:
 		CastleClock.light_changed.connect(_update_daylight)
 		_update_daylight(CastleClock.night)
 	$HUD.update_health(player.health, player.max_health)
-	exit_area.set_collision_mask_value(PLAYER_TRIGGER_LAYER, true)
-	exit_area.body_entered.connect(_reach_exit)
-	# The upper and lower doors in the gallery open the same choice of towers.
-	for prop in $Decor.get_children():
-		if prop is DoorProp and prop.kind == DoorProp.DOOR and is_equal_approx(prop.position.x, exit_area.position.x):
-			prop.watch_exit(self)
+	_connect_door(exit_area, false)
+	if side_exit:
+		_connect_door(side_exit, true)
 	if not session or session.race():
 		_analytics.enter_level(chapter, scene_file_path.get_file().get_basename(),
 			player.rank(player.Blood.DASH) >= 2, _entry_attempt_source)
@@ -180,8 +177,8 @@ func _physics_process(delta: float) -> void:
 		if not captain.active:
 			_clear_court()
 			captain.awaken()
-		player.position.x = clampf(player.position.x, _beacon.global_position.x - 26, exit_area.position.x - 42)
-		captain.position.x = clampf(captain.position.x, _beacon.global_position.x + 30, exit_area.position.x - 97)
+		player.position.x = clampf(player.position.x, _beacon.global_position.x - 26, CAPTAIN_GATE_X - 42)
+		captain.position.x = clampf(captain.position.x, _beacon.global_position.x + 30, CAPTAIN_GATE_X - 97)
 	if session and session.kind == Special.Kind.ENEMY:
 		return
 	if _beacon.lit and chapter in Trial.PATTERNS and trial == null:
@@ -249,7 +246,7 @@ func _clear_court() -> void:
 func _captain_slain() -> void:
 	_save_point(Book.Point.CLEARED)
 	player.refill_health()
-	$HUD.notify("Капитан повержен   ·   выберите путь за воротами", 3)
+	$HUD.notify("Капитан повержен   ·   путь свободен", 3)
 	if exit_area.overlaps_body(player):
 		_reach_exit(player)
 
@@ -346,8 +343,8 @@ func exit_locked() -> bool:
 	return chapter in Trial.PATTERNS and (_saved_wave < Trial.PATTERNS[chapter].size() or is_instance_valid(trial))
 
 
-func _reach_exit(body: Node2D) -> void:
-	if body != player or _changing_scene or _choosing or finished or player.health == 0:
+func _reach_exit(body: Node2D, alternate := false) -> void:
+	if body != player or _changing_scene or finished or player.health == 0:
 		return
 	if exit_locked():
 		return
@@ -356,8 +353,8 @@ func _reach_exit(body: Node2D) -> void:
 			_finish_special()
 		return
 	if chapter in Book.FORKS:
-		_choosing = true
-		_show_fork.call_deferred()
+		var destination: int = Book.FORKS[chapter][int(alternate)]
+		_load_level(CastleSave.level_path(destination), "advance")
 		return
 	if not next_level.is_empty():
 		_load_level(next_level, "advance")
@@ -374,33 +371,23 @@ func _reach_exit(body: Node2D) -> void:
 	_analytics.finish_attempt("victory")
 
 
-func _show_fork() -> void:
-	if _changing_scene or player.health <= 0:
-		_choosing = false
-		return
-	if get_tree().paused:
-		# A simultaneous pause must finish before the fork claims focus.
-		await get_tree().physics_frame
-		if not is_inside_tree() or _changing_scene:
-			return
-		if get_tree().paused:
-			_show_fork.call_deferred()
-			return
-	var prompt := Choice.new()
-	prompt.fork = chapter
-	prompt.chosen.connect(_selected_path)
-	get_tree().paused = true
-	add_child(prompt)
+func _connect_door(area: Area2D, alternate: bool) -> void:
+	area.set_collision_mask_value(PLAYER_TRIGGER_LAYER, true)
+	area.body_entered.connect(_reach_exit.bind(alternate))
+	for prop in $Decor.get_children():
+		if prop is DoorProp and prop.kind == DoorProp.DOOR and prop.position.distance_to(area.position) < 70.0:
+			var id: int = Book.FORKS[chapter][int(alternate)] if chapter in Book.FORKS else 0
+			prop.watch_exit(self, id)
 
 
-func _selected_path(id: int) -> void:
-	get_tree().paused = false
-	_choosing = false
-	if id in Book.FORKS[chapter]:
-		_load_level(CastleSave.level_path(id), "advance")
-	else:
-		player.position.x = exit_area.position.x - 70
-		player.velocity.x = 0
+func destination_nearby() -> int:
+	if not side_exit or exit_locked():
+		return 0
+	for door in [exit_area, side_exit]:
+		var delta_pos: Vector2 = player.position - door.position
+		if absf(delta_pos.x) < 235 and absf(delta_pos.y) < 112:
+			return Book.FORKS[chapter][int(door == side_exit)]
+	return 0
 
 
 func _restart_after_defeat() -> void:

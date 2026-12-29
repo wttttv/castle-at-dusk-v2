@@ -13,6 +13,8 @@
 [ext_resource type="PackedScene" path="res://scenes/enemies/huntress.tscn" id="9_huntress"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/terrible_knight.tscn" id="10_knight"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/mage.tscn" id="11_mage"]
+[ext_resource type="Script" path="res://scripts/waypost.gd" id="sign"]
+[ext_resource type="Script" path="res://scripts/fork_scenery.gd" id="fork_art"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_4vjne"]
 shader = ExtResource("2_47pgc")
@@ -140,8 +142,23 @@ size = Vector2(284, 52)
 [sub_resource type="RectangleShape2D" id="Ground_140_40"]
 size = Vector2(140, 40)
 
-[sub_resource type="RectangleShape2D" id="Ground_1720_78"]
-size = Vector2(1720, 78)
+[sub_resource type="RectangleShape2D" id="Ground_ChoirConsole"]
+size = Vector2(201, 18)
+
+[sub_resource type="RectangleShape2D" id="Ground_NorthShelf"]
+size = Vector2(126, 18)
+
+[sub_resource type="RectangleShape2D" id="Ground_TowerAntechamber"]
+size = Vector2(418, 50)
+
+[sub_resource type="RectangleShape2D" id="Ground_ReadingDesk"]
+size = Vector2(220, 36)
+
+[sub_resource type="RectangleShape2D" id="Ground_Chronicler"]
+size = Vector2(182, 32)
+
+[sub_resource type="RectangleShape2D" id="Ground_LibrariansWalk"]
+size = Vector2(474, 38)
 
 [sub_resource type="RectangleShape2D" id="ExitShape"]
 size = Vector2(54, 76)
@@ -149,7 +166,8 @@ size = Vector2(54, 76)
 [node name="GrandGallery" type="Node2D" unique_id=1475130132]
 script = ExtResource("1_level")
 chapter = 3
-obstacles = Array[Vector2]([Vector2(1330, 576), Vector2(1980, 576), Vector2(2760, 576), Vector2(3200, 576), Vector2(3570, 576), Vector2(3950, 576), Vector2(4190, 576), Vector2(3280, 312), Vector2(3780, 312), Vector2(4020, 312)])
+obstacles = Array[Vector2]([Vector2(1330, 576), Vector2(1980, 576), Vector2(2968, 576), Vector2(3200, 576), Vector2(3570, 576), Vector2(3950, 576), Vector2(4190, 576), Vector2(3054, 312), Vector2(3760, 233)])
+currents = Array[Vector2]([Vector2(2498, 576), Vector2(2688, 453)])
 level_title = "Парадная галерея"
 world_size = Vector2i(4550, 720)
 next_level = "res://scenes/levels/13_star_clock.tscn"
@@ -195,15 +213,6 @@ view_kind = 1
 view_shift = 0.41
 light_offset = Vector2(0, 48)
 light_size = Vector2(257.25, 236)
-
-[node name="Window4" type="Node2D" parent="Windows" unique_id=1527312573]
-position = Vector2(1135, 327)
-script = ExtResource("5_window")
-opening = Vector2(117, 205)
-view_kind = 1
-view_shift = 0.51
-light_offset = Vector2(0, 48)
-light_size = Vector2(286.65, 236)
 
 [node name="Window5" type="Node2D" parent="Windows" unique_id=1210306517]
 position = Vector2(1452, 325)
@@ -281,16 +290,6 @@ light_offset = Vector2(0, 48)
 light_size = Vector2(252, 236)
 bars = false
 
-[node name="Window13" type="Node2D" parent="Windows" unique_id=1813221987]
-position = Vector2(2340, 516)
-script = ExtResource("5_window")
-opening = Vector2(104, 131)
-view_kind = 1
-view_shift = 0.57
-light_offset = Vector2(0, 48)
-light_size = Vector2(255, 236)
-bars = false
-
 [node name="Window14" type="Node2D" parent="Windows" unique_id=1245863197]
 position = Vector2(2910, 530)
 script = ExtResource("5_window")
@@ -301,52 +300,12 @@ light_offset = Vector2(0, 48)
 light_size = Vector2(265, 236)
 bars = false
 
-[node name="PendulumWindow0_0" type="Node2D" parent="Windows"]
-position = Vector2(3098, 258)
-script = ExtResource("5_window")
-opening = Vector2(146, 206)
-view_kind = 3
-view_shift = 0.0
-light_offset = Vector2(0, 41)
-light_size = Vector2(284, 242)
-bars = false
-
 [node name="PendulumWindow0_1" type="Node2D" parent="Windows"]
 position = Vector2(3098, 538)
 script = ExtResource("5_window")
 opening = Vector2(120, 134)
 view_kind = 1
 view_shift = 0.0
-light_offset = Vector2(0, 41)
-light_size = Vector2(284, 242)
-bars = false
-
-[node name="PendulumWindow1_0" type="Node2D" parent="Windows"]
-position = Vector2(3464, 258)
-script = ExtResource("5_window")
-opening = Vector2(146, 206)
-view_kind = 3
-view_shift = 0.17
-light_offset = Vector2(0, 41)
-light_size = Vector2(284, 242)
-bars = false
-
-[node name="PendulumWindow1_1" type="Node2D" parent="Windows"]
-position = Vector2(3464, 538)
-script = ExtResource("5_window")
-opening = Vector2(120, 134)
-view_kind = 1
-view_shift = 0.17
-light_offset = Vector2(0, 41)
-light_size = Vector2(284, 242)
-bars = false
-
-[node name="PendulumWindow2_0" type="Node2D" parent="Windows"]
-position = Vector2(3830, 258)
-script = ExtResource("5_window")
-opening = Vector2(146, 206)
-view_kind = 3
-view_shift = 0.34
 light_offset = Vector2(0, 41)
 light_size = Vector2(284, 242)
 bars = false
@@ -361,28 +320,11 @@ light_offset = Vector2(0, 41)
 light_size = Vector2(284, 242)
 bars = false
 
-[node name="PendulumWindow3_0" type="Node2D" parent="Windows"]
-position = Vector2(4196, 258)
-script = ExtResource("5_window")
-opening = Vector2(146, 206)
-view_kind = 3
-view_shift = 0.51
-light_offset = Vector2(0, 41)
-light_size = Vector2(284, 242)
-bars = false
-
-[node name="PendulumWindow3_1" type="Node2D" parent="Windows"]
-position = Vector2(4196, 538)
-script = ExtResource("5_window")
-opening = Vector2(120, 134)
-view_kind = 1
-view_shift = 0.51
-light_offset = Vector2(0, 41)
-light_size = Vector2(284, 242)
-bars = false
-
 [node name="Decor" type="Node2D" parent="." unique_id=855732923]
 z_index = -1
+
+[node name="Arcade" type="Node2D" parent="Decor"]
+script = ExtResource("fork_art")
 
 [node name="Entrance" type="Node2D" parent="Decor" unique_id=1032583471]
 material = SubResource("ShaderMaterial_xyqa1")
@@ -418,23 +360,11 @@ position = Vector2(820, 576)
 script = ExtResource("4_prop")
 kind = 1
 
-[node name="CentralBanner" type="Node2D" parent="Decor" unique_id=1671658293]
-material = SubResource("ShaderMaterial_eo63r")
-position = Vector2(1026, 202)
-script = ExtResource("4_prop")
-kind = 5
-
 [node name="SecondChandelier" type="Node2D" parent="Decor" unique_id=1443011882]
 material = SubResource("ShaderMaterial_t4f40")
 position = Vector2(1248, 103)
 script = ExtResource("4_prop")
 kind = 4
-
-[node name="SecondGargoyle" type="Node2D" parent="Decor" unique_id=1493280778]
-material = SubResource("ShaderMaterial_okcb0")
-position = Vector2(1256, 394)
-script = ExtResource("4_prop")
-kind = 3
 
 [node name="ColumnB" type="Node2D" parent="Decor" unique_id=1257504866]
 material = SubResource("ShaderMaterial_uvqqh")
@@ -456,7 +386,7 @@ kind = 1
 
 [node name="TowerDoor" type="Node2D" parent="Decor" unique_id=984090100]
 material = SubResource("ShaderMaterial_muvlf")
-position = Vector2(4469, 312)
+position = Vector2(4228, 272)
 script = ExtResource("4_prop")
 kind = 2
 
@@ -466,8 +396,8 @@ script = ExtResource("4_prop")
 kind = 2
 
 [node name="LowerTowerDoorLantern" parent="Decor" instance=ExtResource("8_lantern")]
-position = Vector2(4398, 481)
-support = -91.0
+position = Vector2(4388, 486)
+support = -486.0
 
 [node name="EastBalconyLantern" parent="Decor" unique_id=1268396021 instance=ExtResource("8_lantern")]
 position = Vector2(2027, 324)
@@ -483,31 +413,15 @@ position = Vector2(2693, 92)
 script = ExtResource("4_prop")
 kind = 5
 
-[node name="LowerChoirColumn" type="Node2D" parent="Decor" unique_id=686223212]
-material = SubResource("ShaderMaterial_gmr5g")
-position = Vector2(2472, 576)
-script = ExtResource("4_prop")
-kind = 1
-
 [node name="WestBridgeGargoyle" type="Node2D" parent="Decor" unique_id=837653447]
 material = SubResource("ShaderMaterial_l8oij")
 position = Vector2(2700, 320)
 script = ExtResource("4_prop")
 kind = 3
 
-[node name="LowerBridgeColumn" type="Node2D" parent="Decor" unique_id=397152629]
-material = SubResource("ShaderMaterial_jvlph")
-position = Vector2(2660, 576)
-script = ExtResource("4_prop")
-kind = 1
-
-[node name="LowerBridgeLantern" parent="Decor" unique_id=1448089355 instance=ExtResource("8_lantern")]
-position = Vector2(2656, 427)
-support = -67.0
-
 [node name="TowerDoorLantern" parent="Decor" unique_id=1411654192 instance=ExtResource("8_lantern")]
-position = Vector2(2892, 249)
-support = -249.0
+position = Vector2(2892, 217)
+support = -217.0
 
 [node name="EastGalleryLantern" parent="Decor" unique_id=841706425 instance=ExtResource("8_lantern")]
 position = Vector2(1537, 342)
@@ -519,31 +433,19 @@ position = Vector2(607, 412)
 script = ExtResource("4_prop")
 kind = 1
 
-[node name="MidGalleryColumn" type="Node2D" parent="Decor" unique_id=1970800600]
-material = SubResource("ShaderMaterial_22jlr")
-position = Vector2(1323, 576)
-script = ExtResource("4_prop")
-kind = 1
-
 [node name="ChoirFloorColumn" type="Node2D" parent="Decor" unique_id=801214188]
 material = SubResource("ShaderMaterial_j77f3")
 position = Vector2(2185, 576)
 script = ExtResource("4_prop")
 kind = 1
 
-[node name="EastGalleryColumn" type="Node2D" parent="Decor" unique_id=354046706]
-material = SubResource("ShaderMaterial_ypifp")
-position = Vector2(2748, 576)
-script = ExtResource("4_prop")
-kind = 1
-
 [node name="PendulumLantern0_0" parent="Decor" instance=ExtResource("8_lantern")]
-position = Vector2(3348, 155)
-support = -155.0
+position = Vector2(3265, 145)
+support = -145.0
 
 [node name="PendulumLantern0_1" parent="Decor" instance=ExtResource("8_lantern")]
-position = Vector2(3316, 450)
-support = -60.0
+position = Vector2(3316, 455)
+support = -152.0
 
 [node name="ChoirPillar0" type="Node2D" parent="Decor"]
 position = Vector2(3243, 576)
@@ -551,34 +453,28 @@ script = ExtResource("4_prop")
 kind = 1
 
 [node name="PendulumLantern1_0" parent="Decor" instance=ExtResource("8_lantern")]
-position = Vector2(3664, 179)
-support = -179.0
+position = Vector2(3616, 128)
+support = -128.0
 
 [node name="PendulumLantern1_1" parent="Decor" instance=ExtResource("8_lantern")]
-position = Vector2(3664, 450)
-support = -60.0
-
-[node name="ChoirPillar1" type="Node2D" parent="Decor"]
-position = Vector2(3609, 576)
-script = ExtResource("4_prop")
-kind = 1
+position = Vector2(3664, 425)
+support = -160.0
 
 [node name="PendulumLantern2_0" parent="Decor" instance=ExtResource("8_lantern")]
-position = Vector2(3948, 155)
-support = -155.0
+position = Vector2(4106, 170)
+support = -170.0
 
 [node name="PendulumLantern2_1" parent="Decor" instance=ExtResource("8_lantern")]
 position = Vector2(4048, 450)
-support = -60.0
+support = -140.0
 
-[node name="ChoirPillar2" type="Node2D" parent="Decor"]
-position = Vector2(3975, 576)
-script = ExtResource("4_prop")
-kind = 1
+[node name="Direction" type="Node2D" parent="Decor"]
+position = Vector2(520, 456)
+script = ExtResource("sign")
 
-[node name="PendulumLantern3_0" parent="Decor" instance=ExtResource("8_lantern")]
-position = Vector2(4376, 179)
-support = -179.0
+[node name="WestSigns" type="Node2D" parent="Decor"]
+position = Vector2(2401, 576)
+script = ExtResource("sign")
 
 [node name="Terrain" type="Node2D" parent="." unique_id=1862325079]
 z_index = 1
@@ -672,16 +568,73 @@ gothic = true
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Terrain/WestBridge" unique_id=319439042]
 position = Vector2(70, 20)
 shape = SubResource("Ground_140_40")
+one_way_collision = true
 
-[node name="TowerAntechamber" type="StaticBody2D" parent="Terrain" unique_id=570688372]
-position = Vector2(2830, 312)
+[node name="ChoirConsole" type="StaticBody2D" parent="Terrain"]
+position = Vector2(2555, 453)
 script = ExtResource("3_stone")
-size = Vector2(1720, 78)
+size = Vector2(201, 18)
 gothic = true
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Terrain/TowerAntechamber" unique_id=1500476828]
-position = Vector2(860, 39)
-shape = SubResource("Ground_1720_78")
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Terrain/ChoirConsole"]
+position = Vector2(100.5, 9)
+shape = SubResource("Ground_ChoirConsole")
+one_way_collision = true
+
+[node name="NorthShelf" type="StaticBody2D" parent="Terrain"]
+position = Vector2(2803, 389)
+script = ExtResource("3_stone")
+size = Vector2(126, 18)
+gothic = true
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Terrain/NorthShelf"]
+position = Vector2(63, 9)
+shape = SubResource("Ground_NorthShelf")
+one_way_collision = true
+
+[node name="TowerAntechamber" type="StaticBody2D" parent="Terrain"]
+position = Vector2(2830, 312)
+script = ExtResource("3_stone")
+size = Vector2(418, 50)
+gothic = true
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Terrain/TowerAntechamber"]
+position = Vector2(209, 25)
+shape = SubResource("Ground_TowerAntechamber")
+one_way_collision = true
+
+[node name="ReadingDesk" type="StaticBody2D" parent="Terrain"]
+position = Vector2(3312, 267)
+script = ExtResource("3_stone")
+size = Vector2(220, 36)
+gothic = true
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Terrain/ReadingDesk"]
+position = Vector2(110, 18)
+shape = SubResource("Ground_ReadingDesk")
+one_way_collision = true
+
+[node name="Chronicler" type="StaticBody2D" parent="Terrain"]
+position = Vector2(3608, 233)
+script = ExtResource("3_stone")
+size = Vector2(182, 32)
+gothic = true
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Terrain/Chronicler"]
+position = Vector2(91, 16)
+shape = SubResource("Ground_Chronicler")
+one_way_collision = true
+
+[node name="LibrariansWalk" type="StaticBody2D" parent="Terrain"]
+position = Vector2(3860, 272)
+script = ExtResource("3_stone")
+size = Vector2(474, 38)
+gothic = true
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Terrain/LibrariansWalk"]
+position = Vector2(237, 19)
+shape = SubResource("Ground_LibrariansWalk")
+one_way_collision = true
 
 [node name="Vampire" parent="." unique_id=1361378097 instance=ExtResource("6_player")]
 position = Vector2(105, 576)
@@ -738,27 +691,25 @@ patrol_radius = 35.0
 position = Vector2(2916, 312)
 patrol_radius = 46.0
 
-[node name="Exit" type="Area2D" parent="." unique_id=173512586]
-position = Vector2(4469, 274)
+[node name="SideExit" type="Area2D" parent="." unique_id=173512586]
+position = Vector2(4228, 234)
 collision_layer = 0
 collision_mask = 2
 monitorable = false
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Exit" unique_id=161881786]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="SideExit" unique_id=161881786]
 shape = SubResource("ExitShape")
 
-[node name="LowerExit" type="Area2D" parent="."]
+[node name="Exit" type="Area2D" parent="."]
 position = Vector2(4469, 538)
 collision_layer = 0
 collision_mask = 10
 monitorable = false
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="LowerExit"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Exit"]
 shape = SubResource("ExitShape")
 
 [node name="Chalice" parent="." instance=ExtResource("chalice")]
-position = Vector2(3500, 312)
+position = Vector2(3468, 267)
 
 [node name="HUD" parent="." unique_id=61905119 instance=ExtResource("7_hud")]
-
-[connection signal="body_entered" from="LowerExit" to="." method="_reach_exit"]

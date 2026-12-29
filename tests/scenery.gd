@@ -20,13 +20,37 @@ func _run() -> void:
 		await process_frame
 		var room := current_scene
 		if chapter == 3:
-			for center: Vector2 in room.get_node("Paintings").CENTERS:
+			var gallery = room.get_node("Paintings")
+			if not _check(gallery.CENTERS.size() == 18 and gallery.PAINT.get_height() == 18 * 94,
+					"Each gallery frame has its own painting"):
+				return
+			for center: Vector2 in gallery.CENTERS:
 				var picture := Rect2(center - Vector2(38, 63), Vector2(76, 110))
+				for other: Vector2 in gallery.CENTERS:
+					if other != center and not _check(not picture.has_point(other) and
+							not picture.intersects(Rect2(other - Vector2(38,63), Vector2(76,110))), "Overlapping frames " + str(center)):
+						return
+				for item in room.get_node("Decor").get_children():
+					if item.get_script() == preload("res://scripts/waypost.gd") and not _check(
+							not picture.intersects(Rect2(item.position - Vector2(90, 150), Vector2(186, 150))), "Sign across painting"):
+						return
+					if item.has_node("Light") and item.support < 0:
+						var hanging := Rect2(item.position + Vector2(-4, item.support), Vector2(8, -item.support + 14))
+						if not _check(not picture.intersects(hanging), "Chain across painting " + str(center)):
+							return
 				for frame in room.get_node("Backdrop")._bays:
-					if not _check(not picture.intersects(frame), "Painting on window"):
+					if not _check(not picture.intersects(frame), "Painting on window " + str(center)):
 						return
 				for floor_node in room.get_node("Terrain").get_children():
-					if floor_node.rise == 0 and not _check(not picture.intersects(Rect2(floor_node.position, floor_node.size)), "Painting through stone"):
+					var left := maxf(picture.position.x, floor_node.position.x)
+					var right := minf(picture.end.x, floor_node.position.x + floor_node.size.x)
+					if right <= left:
+						continue
+					var edge := right if floor_node.rise > 0 else left
+					var y: float = floor_node.position.y
+					var top: float = y - floor_node.rise * (edge - floor_node.position.x) / floor_node.size.x
+					var base: float = y + floor_node.size.y + maxf(-floor_node.rise, 0)
+					if not _check(picture.end.y <= top or picture.position.y >= base, "Painting through stone " + str(center)):
 						return
 		var glass := room.get_node_or_null("Windows")
 		var openings: Array = glass.get_children() if glass else []

@@ -13,6 +13,9 @@
 [ext_resource type="PackedScene" path="res://scenes/enemies/terrible_knight.tscn" id="10_knight"]
 
 [ext_resource type="PackedScene" path="res://scenes/enemies/gate_captain.tscn" id="officer"]
+[ext_resource type="Script" path="res://scripts/wing_ornament.gd" id="chime"]
+[ext_resource type="Script" path="res://scripts/waypost.gd" id="sign"]
+[ext_resource type="Script" path="res://scripts/fork_scenery.gd" id="fork_art"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_fpk3u"]
 shader = ExtResource("2_jr066")
@@ -109,6 +112,24 @@ size = Vector2(154, 196)
 [sub_resource type="RectangleShape2D" id="Ground_1032_258"]
 size = Vector2(1032, 258)
 
+[sub_resource type="RectangleShape2D" id="Ground_RoseWalk"]
+size = Vector2(214, 144)
+
+[sub_resource type="RectangleShape2D" id="Ground_GardenCourt"]
+size = Vector2(660, 182)
+
+[sub_resource type="RectangleShape2D" id="Ground_Minstrels0"]
+size = Vector2(148, 26)
+
+[sub_resource type="RectangleShape2D" id="Ground_Minstrels1"]
+size = Vector2(154, 26)
+
+[sub_resource type="RectangleShape2D" id="Ground_Minstrels2"]
+size = Vector2(145, 26)
+
+[sub_resource type="RectangleShape2D" id="Ground_Minstrels3"]
+size = Vector2(320, 26)
+
 [sub_resource type="RectangleShape2D" id="ExitShape"]
 size = Vector2(54, 76)
 
@@ -116,7 +137,7 @@ size = Vector2(54, 76)
 script = ExtResource("1_level")
 chapter = 2
 level_title = "Караульное крыло"
-world_size = Vector2i(3700, 640)
+world_size = Vector2i(4930, 640)
 next_level = "res://scenes/levels/12_thorn_garden.tscn"
 has_windows = true
 
@@ -127,7 +148,7 @@ color = Color(0.72, 0.76, 0.84, 1)
 z_index = -3
 material = SubResource("ShaderMaterial_fpk3u")
 script = ExtResource("2_backdrop")
-room_size = Vector2(3700, 640)
+room_size = Vector2(4930, 640)
 wall_color = Color(0.066, 0.103, 0.112, 1)
 masonry_patches = Array[Rect2]([Rect2(95, 375, 219, 65), Rect2(445, 365, 283, 95), Rect2(843, 461, 247, 93), Rect2(1190, 414, 249, 75), Rect2(1571, 336, 240, 77), Rect2(1929, 396, 199, 65), Rect2(2401, 382, 157, 73), Rect2(2678, 328, 209, 63)])
 
@@ -252,6 +273,9 @@ bars = false
 [node name="Decor" type="Node2D" parent="." unique_id=266895763]
 z_index = -1
 
+[node name="Arcade" type="Node2D" parent="Decor"]
+script = ExtResource("fork_art")
+
 [node name="Entrance" type="Node2D" parent="Decor" unique_id=1083336754]
 material = SubResource("ShaderMaterial_06xtn")
 position = Vector2(42, 440)
@@ -300,7 +324,7 @@ support = -322.0
 
 [node name="GalleryDoor" type="Node2D" parent="Decor" unique_id=1881486969]
 material = SubResource("ShaderMaterial_rcfgs")
-position = Vector2(3616, 382)
+position = Vector2(4820, 458)
 script = ExtResource("4_prop")
 kind = 2
 
@@ -354,12 +378,57 @@ script = ExtResource("4_prop")
 kind = 5
 
 [node name="LampEast" parent="Decor" instance=ExtResource("8_lantern")]
-position = Vector2(3566, 299)
-support = -299.0
+position = Vector2(3718, 212)
+support = -212.0
 
 [node name="LampWest" parent="Decor" instance=ExtResource("8_lantern")]
 position = Vector2(2850, 213)
 support = -213.0
+
+[node name="Direction" type="Node2D" parent="Decor"]
+position = Vector2(3632, 382)
+script = ExtResource("sign")
+
+[node name="BelfryDoor" type="Node2D" parent="Decor"]
+position = Vector2(4590, 216)
+script = ExtResource("4_prop")
+kind = 2
+
+[node name="Chime0" type="Node2D" parent="Decor"]
+position = Vector2(3805, 177)
+script = ExtResource("chime")
+kind = 1
+
+[node name="Chime1" type="Node2D" parent="Decor"]
+position = Vector2(4019, 129)
+script = ExtResource("chime")
+kind = 1
+
+[node name="Chime2" type="Node2D" parent="Decor"]
+position = Vector2(4241, 74)
+script = ExtResource("chime")
+kind = 1
+
+[node name="Chime3" type="Node2D" parent="Decor"]
+position = Vector2(4496, 59)
+script = ExtResource("chime")
+kind = 1
+
+[node name="RoseLamp" parent="Decor" instance=ExtResource("8_lantern")]
+position = Vector2(4018, 403)
+support = -91.0
+
+[node name="GardenLamp" parent="Decor" instance=ExtResource("8_lantern")]
+position = Vector2(4490, 357)
+support = -115.0
+
+[node name="ChoirLamp" parent="Decor" instance=ExtResource("8_lantern")]
+position = Vector2(4398, 110)
+support = -110.0
+
+[node name="CloisterLamp" parent="Decor" instance=ExtResource("8_lantern")]
+position = Vector2(3868, 215)
+support = -215.0
 
 [node name="Terrain" type="Node2D" parent="." unique_id=1533019719]
 z_index = 1
@@ -490,6 +559,88 @@ size = Vector2(1032, 258)
 position = Vector2(516, 129)
 shape = SubResource("Ground_1032_258")
 
+[node name="CloisterSteps" type="StaticBody2D" parent="Terrain"]
+position = Vector2(3700, 382)
+script = ExtResource("3_stone")
+size = Vector2(240, 144)
+rise = -114.0
+
+[node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="Terrain/CloisterSteps"]
+polygon = PackedVector2Array(0, 0, 240, 114, 240, 258, 0, 258)
+
+[node name="RoseWalk" type="StaticBody2D" parent="Terrain"]
+position = Vector2(3940, 496)
+script = ExtResource("3_stone")
+size = Vector2(214, 144)
+gothic = true
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Terrain/RoseWalk"]
+position = Vector2(107, 72)
+shape = SubResource("Ground_RoseWalk")
+
+[node name="GardenRise" type="StaticBody2D" parent="Terrain"]
+position = Vector2(4154, 496)
+script = ExtResource("3_stone")
+size = Vector2(116, 144)
+rise = 38.0
+
+[node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="Terrain/GardenRise"]
+polygon = PackedVector2Array(0, 0, 116, -38, 116, 144, 0, 144)
+
+[node name="GardenCourt" type="StaticBody2D" parent="Terrain"]
+position = Vector2(4270, 458)
+script = ExtResource("3_stone")
+size = Vector2(660, 182)
+gothic = true
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Terrain/GardenCourt"]
+position = Vector2(330, 91)
+shape = SubResource("Ground_GardenCourt")
+
+[node name="Minstrels0" type="StaticBody2D" parent="Terrain"]
+position = Vector2(3748, 335)
+script = ExtResource("3_stone")
+size = Vector2(148, 26)
+gothic = true
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Terrain/Minstrels0"]
+position = Vector2(74, 13)
+shape = SubResource("Ground_Minstrels0")
+one_way_collision = true
+
+[node name="Minstrels1" type="StaticBody2D" parent="Terrain"]
+position = Vector2(3960, 286)
+script = ExtResource("3_stone")
+size = Vector2(154, 26)
+gothic = true
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Terrain/Minstrels1"]
+position = Vector2(77, 13)
+shape = SubResource("Ground_Minstrels1")
+one_way_collision = true
+
+[node name="Minstrels2" type="StaticBody2D" parent="Terrain"]
+position = Vector2(4173, 231)
+script = ExtResource("3_stone")
+size = Vector2(145, 26)
+gothic = true
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Terrain/Minstrels2"]
+position = Vector2(72.5, 13)
+shape = SubResource("Ground_Minstrels2")
+one_way_collision = true
+
+[node name="Minstrels3" type="StaticBody2D" parent="Terrain"]
+position = Vector2(4380, 216)
+script = ExtResource("3_stone")
+size = Vector2(320, 26)
+gothic = true
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Terrain/Minstrels3"]
+position = Vector2(160, 13)
+shape = SubResource("Ground_Minstrels3")
+one_way_collision = true
+
 [node name="Vampire" parent="." unique_id=840566551 instance=ExtResource("6_player")]
 position = Vector2(105, 440)
 
@@ -530,12 +681,21 @@ position = Vector2(3170, 382)
 position = Vector2(2782, 382)
 
 [node name="Exit" type="Area2D" parent="." unique_id=160283812]
-position = Vector2(3616, 344)
+position = Vector2(4820, 420)
 collision_layer = 0
 collision_mask = 2
 monitorable = false
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Exit" unique_id=561954276]
+shape = SubResource("ExitShape")
+
+[node name="SideExit" type="Area2D" parent="."]
+position = Vector2(4590, 178)
+collision_layer = 0
+collision_mask = 10
+monitorable = false
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="SideExit"]
 shape = SubResource("ExitShape")
 
 [node name="HUD" parent="." unique_id=1479029005 instance=ExtResource("7_hud")]

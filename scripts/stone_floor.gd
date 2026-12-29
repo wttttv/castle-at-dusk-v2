@@ -8,6 +8,7 @@ const CORBEL := preload("res://assets/game/dusk/corbel.png")
 @export var rise := 0.0
 @export var gothic := false
 @export var carpet := false
+@export var built_in_support := false
 
 
 func _ready() -> void:
@@ -45,12 +46,12 @@ func _draw() -> void:
 		_stone(bounds, course)
 	# In the cellars and shafts there is no walkable route below these piers.
 	# Keep the vertical stone behind the lip and leave every actual gap open.
-	if level and level.get("chapter") in [1, 2, 7, 11] and size.x >= 60:
+	if level and level.get("chapter") in [1, 2, 7, 11] and size.x >= 60 and not gothic:
 		var depth: float = level.world_size.y - position.y - bottom
 		if depth > 4:
 			_bearings(bottom, depth)
 	# Narrow balconies need a visible bearing even when the approach is a gap.
-	if bottom <= 52 and size.x >= 78 and steps == 1:
+	if bottom <= 52 and size.x >= 78 and steps == 1 and not built_in_support:
 		var fixtures := maxi(1, roundi(size.x / 174.0))
 		for i in fixtures + 1:
 			var x := roundf(18 + (size.x - 36) * i / fixtures)

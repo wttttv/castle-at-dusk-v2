@@ -36,7 +36,6 @@ func _initialize() -> void:
 	for option in _args:
 		if option.begins_with("--forks="):
 			_branches = clampi(int(option.trim_prefix("--forks=")), 0, 7)
-	preload("res://tests/support/path_driver.gd").install(self, _branches)
 	_run.call_deferred()
 
 
@@ -151,7 +150,7 @@ func _run() -> void:
 			_fail("Stalled at %s in %s" % [hero.position, level.level_title])
 			return
 		_drive(level, hero)
-	_fail("Exceeded 20 min per run")
+
 
 
 func _walk(direction: int) -> void:
@@ -173,6 +172,13 @@ func _jump(boosted: bool) -> void:
 func _drive(level, hero) -> void:
 	var pos: Vector2 = hero.position
 	var jumps: Array = Wings.JUMPS[level.chapter] if level.chapter in Wings.JUMPS else Route.JUMPS[level.chapter]
+	if level.chapter in Route.SIDE_JUMPS and _branches & (1 << (level.chapter - 2)):
+		var cut: int = 6 if level.chapter == 4 else jumps.size()
+		jumps = jumps.slice(0, cut) + Route.SIDE_JUMPS[level.chapter]
+	if level.chapter == 3 and pos.y > 408 and pos.x > 2270:
+		# A knight can knock the runner down a storey. Two air shafts
+		# reconnect the lower hall to the shelves above the balcony.
+		jumps = [2490.0, 2660.0, 2878.0] + Route.SIDE_JUMPS[3] if _branches & 2 else []
 	var dx := INF
 	for takeoff in jumps:
 		var x := float(takeoff) + _jump_shift

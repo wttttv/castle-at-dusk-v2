@@ -56,7 +56,7 @@ func _pause_if_playing() -> void:
 
 
 func _tests() -> void:
-	if _level._changing_scene or _level._choosing or (_level._between and not _level.finished) or has_node("Dialog"):
+	if _level._changing_scene or (_level._between and not _level.finished) or has_node("Dialog"):
 		return
 	if _level.session and _level.session.race():
 		return

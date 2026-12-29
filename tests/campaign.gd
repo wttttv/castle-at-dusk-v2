@@ -6,7 +6,6 @@ const Wings := preload("res://tests/wing_routes.gd")
 
 
 func _initialize() -> void:
-	preload("res://tests/support/path_driver.gd").install(self)
 	_run.call_deferred()
 
 
@@ -34,16 +33,16 @@ func _run() -> void:
 	var lower := current_scene.get_node("Decor/LowerTowerDoor")
 	current_scene.player.position = Vector2(4240, 576)
 	await _frames(8)
-	if not _expect(upper._gate_step > 0 and upper._gate_step < 8 and upper._gate_step == lower._gate_step,
-			"Both gallery gates lift together"):
+	if not _expect(lower._gate_step > 0 and lower._gate_step < 8 and upper._gate_step == 0,
+			"Only the gate on the approached floor opens"):
 		return
 	await _frames(30)
 	if not _expect(lower._gate_step == 8 and current_scene.get_node("Decor/Entrance")._gate_step == 0,
 			"The entrance stays closed and the exit is lit"):
 		return
-	current_scene.player.position = current_scene.get_node("LowerExit").position
+	current_scene.player.position = current_scene.get_node("Exit").position
 	await scene_changed
-	if not _expect(current_scene.chapter == 13, "Lower gallery door also leads to the clock tower"):
+	if not _expect(current_scene.chapter == 13, "Lower gallery door leads to the clock tower"):
 		return
 
 	for chapter in Wings.AREAS:

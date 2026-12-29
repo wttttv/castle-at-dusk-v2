@@ -369,7 +369,10 @@ func _guidance() -> String:
 	if _notice_time > 0:
 		return _notice
 	var level := get_parent()
-	if _player.position.x > level.exit_area.position.x - 175 and absf(_player.position.y - level.exit_area.position.y) < 125:
+	var road: int = level.destination_nearby()
+	if road > 0:
+		return "Вход   ·   " + preload("res://scripts/wing_paths.gd").NAMES[road]
+	if not level.side_exit and _player.position.x > level.exit_area.position.x - 175 and absf(_player.position.y - level.exit_area.position.y) < 125:
 		return "Подойдите к трону" if level.next_level.is_empty() else "Идите к двери справа"
 	if not CastleSave.settings.hints:
 		return ""
@@ -381,8 +384,6 @@ func _guidance() -> String:
 					return tip
 	if level.chapter == 3:
 		var lower := _player.position.y > 440
-		if lower and _player.position.x > level.exit_area.position.x - 170:
-			return "Путь можно выбрать у любой двери"
 		if (lower and _player.position.x > 1030 and _player.position.x < 1340) or (_player.position.x > 3020 and _player.position.x < 3280):
 			if _touch:
 				return _teach_once("Сдвиньте палец с приседа вбок")

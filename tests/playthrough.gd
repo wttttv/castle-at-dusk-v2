@@ -12,11 +12,17 @@ const JUMPS := {
 	5: [],
 }
 
+# Separate takeoffs are necessary for the upper galleries and the ice road.
+const SIDE_JUMPS := {
+	2: [3669.0, 3869.0, 4090.0, 4294.0],
+	3: [3217.0, 3502.0, 3764.0],
+	4: [3084.0, 3334.0, 3534.0, 3790.0],
+}
+
 var _failed := false
 
 
 func _initialize() -> void:
-	preload("res://tests/support/path_driver.gd").install(self)
 	_run.call_deferred()
 
 
