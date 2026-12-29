@@ -6,6 +6,7 @@ signal awakened
 signal phase_reached(index: int)
 signal slain
 
+const Duel := preload("res://scripts/guardian_attack.gd")
 const Magic := preload("res://scripts/royal_ritual.gd")
 const HALO := preload("res://assets/game/dusk/halo.png")
 const CRESTS := preload("res://assets/game/dusk/relics.png")
@@ -23,7 +24,7 @@ const PATTERNS := [
 const GOLD := Color("ffcd74")
 const TINT := [Color.WHITE, Color("ffd8b4"), Color("ffb7bd")]
 
-enum Ritual { EXPOSED, CAST, SHIFT, BONDS, ASH }
+enum Ritual { EXPOSED, CAST, SHIFT, BONDS, ASH, THRUST }
 
 var active := false
 var phase := 1
@@ -39,12 +40,34 @@ var _block_flash := 0.0
 var _last_swing := -1
 var _echo := false
 var _in_seals := 0.0
+var sceptre := Duel.new()
+var _answered := false
+var _unsheathed := false
+@onready var _steel := Node2D.new()
 @onready var wave := Surge.new()
 
 
 func _ready() -> void:
 	boss_target = true
 	add_child(wave)
+	add_child(_steel)
+	_steel.material = CanvasItemMaterial.new()
+	_steel.material.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
+	_steel.draw.connect(_draw_sceptre)
+
+
+func _draw_sceptre() -> void:
+	if _ritual != Ritual.THRUST:
+		return
+	var wind := wind_up_time()
+	if _elapsed < wind:
+		sceptre.paint(_steel, _player, true, _elapsed, wind, GOLD)
+	else:
+		sceptre.paint(_steel, _player, false, _elapsed - wind, sceptre.duration, GOLD)
+
+
+func wind_up_time() -> float:
+	return 0.86 - 0.085 * phase
 
 
 func can_receive_ward() -> bool:
@@ -93,6 +116,8 @@ func title() -> String:
 
 
 func hint() -> String:
+	if _ritual == Ritual.THRUST:
+		return "Парируйте скипетр, чтобы сбить щит" if _player.rank(Player.Blood.PARRY) >= 1 else Duel.ADVICE[Duel.Kind.SCEPTRE]
 	if wave.visible:
 		return "Перепрыгните волну огня"
 	if _ritual == Ritual.BONDS:
@@ -103,6 +128,7 @@ func hint() -> String:
 func _physics_process(delta: float) -> void:
 	if _latched:
 		return
+	_tick_stun(delta)
 	_animation_time += delta
 	_block_flash = maxf(0.0, _block_flash - delta)
 	if health > 0:
@@ -110,7 +136,7 @@ func _physics_process(delta: float) -> void:
 		move_and_slide()
 		if _player_available():
 			var dx := _player.global_position.x - global_position.x
-			if absf(dx) > 1:
+			if absf(dx) > 1 and _ritual != Ritual.THRUST:
 				_facing = signf(dx)
 			if not active and _player.global_position.x >= 1650.0:
 				magic = Magic.new()
@@ -127,6 +153,7 @@ func _physics_process(delta: float) -> void:
 			queue_free()
 			return
 	_update_pose(delta)
+	_steel.queue_redraw()
 	queue_redraw()
 
 
@@ -136,9 +163,22 @@ func _update_ritual(delta: float) -> void:
 	match _ritual:
 		Ritual.EXPOSED:
 			if _elapsed >= OPEN_TIMES[phase - 1]:
-				var attacks: Array = PATTERNS[phase - 1]
-				_cast(attacks[_turn % attacks.size()])
-				_turn += 1
+				# At close range the Regent checks an attacker with the sceptre.
+				# It cannot loop: the reply always leads back to the spell order.
+				var close := absf(_player.position.x - position.x) <= Duel.REACH
+				if close and not _answered and (_turn % 2 == 0 or phase == 3):
+					_raise_sceptre()
+				else:
+					_next_spell()
+		Ritual.THRUST:
+			var age := _elapsed - wind_up_time()
+			if age >= 0:
+				if not _unsheathed:
+					_unsheathed = true
+					_audio.play_at(position, Sound.HEAVY_SWING, -12, 0.84)
+				sceptre.advance(self, _player, age, _power())
+				if _ritual == Ritual.THRUST and age >= sceptre.duration:
+					_next_spell()
 		Ritual.CAST:
 			if magic.advance(delta):
 				if magic.returned:
@@ -155,6 +195,34 @@ func _update_ritual(delta: float) -> void:
 				_materialize()
 		Ritual.BONDS:
 			_update_locks(delta)
+
+
+func _raise_sceptre() -> void:
+	_elapsed = 0
+	_ritual = Ritual.THRUST
+	guard_up = true
+	_unsheathed = false
+	sceptre.plan(5, _turn, position.x, _player.position.x, Magic.LEFT, Magic.RIGHT)
+	_facing = sceptre.facing
+	_audio.play_at(position, Sound.BLADE_CLASH, -16, 0.85)
+
+
+func interrupt_strike(direction: int) -> void:
+	if _ritual != Ritual.THRUST:
+		return
+	stagger()
+	_hit_reaction.begin(direction)
+	_ritual = Ritual.EXPOSED
+	guard_up = false
+	_answered = true
+	_elapsed = OPEN_TIMES[phase - 1] - 1.16
+	_audio.play_at(position, Sound.WARD_BREAK, -16, 1.16)
+
+
+func _next_spell() -> void:
+	var attacks: Array = PATTERNS[phase - 1]
+	_cast(attacks[_turn % attacks.size()])
+	_turn += 1
 
 
 func _cast(kind: Magic.Spell, echo := false) -> void:
@@ -186,6 +254,7 @@ func _materialize() -> void:
 	if absf(PERCHES[_destination].x - _player.position.x) < 52:
 		# A player anticipating the teleport can deny a landing, but cannot be crushed.
 		_destination = _perch if absf(PERCHES[_perch].x - _player.position.x) >= 52 else (2 if _perch == 0 else 0)
+	_answered = false
 	_perch = _destination
 	global_position = PERCHES[_perch]
 	set_collision_layer_value(3, true)
@@ -258,6 +327,9 @@ func _update_pose(delta: float) -> void:
 	var pose := floori(_animation_time * 7) % 8
 	var opacity := 1.0
 	match _ritual:
+		Ritual.THRUST:
+			var t := _elapsed / wind_up_time()
+			pose = 40 + floori(4 * t) if t < 1 else 44 + mini(3, floori(4 * (_elapsed - wind_up_time()) / sceptre.duration))
 		Ritual.CAST:
 			var age := magic.elapsed - magic.warning
 			pose = 8 + mini(7, floori(9 * magic.elapsed / magic.warning)) if age < 0 else 16 + mini(7, floori(age * 14))
@@ -299,6 +371,8 @@ func _draw() -> void:
 			draw_rect(Rect2(at.round(), Vector2(3, 4)), GOLD)
 		return
 	Flash.shadow(self, 22)
+	if _stun > 0:
+		_draw_stars(-130)
 	if guard_up:
 		var center := Vector2(0, -55)
 		var shield := Color("92eafa").lerp(Color.WHITE, _block_flash * 4.0)

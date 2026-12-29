@@ -366,7 +366,7 @@ func _draw() -> void:
 	if _stun > 0:
 		_draw_stars(top - 10)
 	var casting := _state == State.ATTACK and _elapsed < _strike_time
-	if health < max_health or casting or _jump_hit_pending:
+	if not boss_target and (health < max_health or casting or _jump_hit_pending):
 		draw_rect(Rect2(-18, top, 36, 5), Color("140f22"))
 		draw_rect(Rect2(-16, top + 1, 32, 3), Color("413046"))
 		var width := roundf(32.0 * health / max_health)

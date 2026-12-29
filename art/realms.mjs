@@ -154,8 +154,10 @@ plume.save('feathers')
 // Three fragments of a broken crown — thorn, brass and feather.
 // Row groups match REST, AIM, RELEASE and MIGRATE in CrownGuardian.
 // Each cel is drawn from joints and separate petals, gears and wing bones.
-const keepers=new Pixels(8*144,12*144)
-for(let pose=0;pose<4;pose++)for(let realm=0;realm<3;realm++)for(let i=0;i<8;i++){
+const keepers=new Pixels(8*144,13*144)
+for(let pose=0;pose<5;pose++)for(let realm=0;realm<3;realm++)for(let i=0;i<8;i++){
+  // The queen alone has a fifth, travelling side-on pose.
+  if(pose===4 && realm!==2)continue
   const p=new Pixels(144,144)
   const t=i*PI/4, u=i/7, bend=sin(u*PI)
   const ready=pose===1?u*u*(3-2*u):0
@@ -215,6 +217,21 @@ for(let pose=0;pose<4;pose++)for(let realm=0;realm<3;realm++)for(let i=0;i<8;i++
       p.path([v(.9,-.24),v(.87),v(.93,.18)],bloom>.5?gold:ruby[5])
       p.line(...v(.41,-.09),...v(.70,-.06),ruby[1],2)
     }
+    // A whirl of anthers frames the restless eye; leaves keep the root
+    // clusters tied to the ground during the budding animation.
+    for(let n=0;n<11;n++){
+      const a=n*PI*2/11+sin(t)*.12, tip=rad(72,y,17+2*(n%2)+5*bloom,a)
+      p.line(...rad(72,y,11,a-.29),...tip,wood,3)
+      p.line(...rad(72,y,12,a-.29),...tip,amber)
+      kite(p,...tip,1,2,gold)
+    }
+    for(let s of [-1,1])for(let n=0;n<3;n++){
+      let x=72+s*(29+12*n),v=130-5*n+round(2*sin(t+n))
+      p.poly([[x-s*12,v+12],[x-s*12,v],[x+s*4,v-8],[x,v+6]],teal[1])
+      p.poly([[x-s*10,v+9],[x-s*9,v],[x+s*2,v-5],[x-s*2,v+5]],teal[4])
+      p.line(x-s*11,v+11,x+s*2,v-5,teal[5])
+      if(n===1)flower(p,x-s*4,v+5,petals,.9)
+    }
     eye(72,y,12,ruby)
     top=max(28,min(130,y-42+round(8*ready-5*bloom)))
   } else if(realm===1) {
@@ -222,6 +239,15 @@ for(let pose=0;pose<4;pose++)for(let realm=0;realm<3;realm++)for(let i=0;i<8;i++
     const y=83+swing-round(7*ready)
     const spin=i*PI/96+.48*ready+1.6*travel
     gear(p,72,y,51,24,spin,metal,true)
+    // Enamel hour cartouches and a small turning zodiac dial.
+    for(let n=0;n<12;n++){
+      const a=n*PI/6,b=rad(72,y,40,a),q=rad(72,y,30,a)
+      p.line(...b,...q,moon[1],6)
+      p.line(...b,...q,n%3?amber:'84cffd',n%3?2:3)
+      p.dot(...q,white)
+      if(n%3===0)kite(p,...b,3,4,gold)
+      kite(p,...rad(72,y,25,a+.21*sin(t)),1,2,n%2?white:moon[4])
+    }
     for(const s of [-1,1]){
       const lift=pose===2?.62+.30*sin(t*s):ready+.32*travel
       const x=72+s*47,v=y-1
@@ -249,10 +275,19 @@ for(let pose=0;pose<4;pose++)for(let realm=0;realm<3;realm++)for(let i=0;i<8;i++
   } else {
     // Broad flight, a high brace, folded wings on the dive, flared landing.
     const dive=pose===2?[0,.25,.58,.9,1,1,.4,0][i]:0
+    const skimming=pose===4
     const spread=pose===3?sin(2*t):sin(t)
-    const y=82+swing+round(10*dive-4*ready)
-    const fold=1-.59*dive
-    const bow=round(14*spread-21*ready-18*dive)
+    const y=skimming?69+round(4*cos(t)):82+swing+round(10*dive-4*ready)
+    const fold=skimming?.96+.025*spread:1-.59*dive
+    const bow=round((skimming?23:14)*spread-21*ready-18*dive)
+    // Layered tail and light catching the trailing edges of the primaries.
+    for(let n=-2;n<=2;n++){
+      const foot=round(72+n*9+4*sin(t)),f=min(142,y+56-abs(n)*7+round(2*cos(t+n)))
+      p.poly([[70+n*5,y+15],[foot-7,f-11],[foot,f],[foot+6,f-16],[77+n*5,y+14]],coal)
+      p.poly([[71+n*5,y+19],[foot-4,f-10],[foot,f-3],[foot+4,f-16]],moon[2])
+      p.line(74+n*5,y+28,foot,f-6,moon[4])
+      kite(p,foot,f-8,2,4,n?moon[3]:amber)
+    }
     for(const s of [-1,1]){
       const q=(x,v)=>[72+s*x,y+v]
       const wing=(x,v)=>q(x*fold,v)
@@ -264,13 +299,22 @@ for(let pose=0;pose<4;pose++)for(let realm=0;realm<3;realm++)for(let i=0;i<8;i++
         p.poly([root,wing(11,28),tip,elbow],coal)
         p.poly([root,wing(15,24),[tip[0]-s*3,tip[1]-3],elbow],moon[j%2?1:2])
         p.line(...barb,...tip,moon[3],2)
+        p.line(...elbow,...barb,moon[3],2)
+        p.line(...barb,tip[0]-s,tip[1]-1,j%3===0?moon[5]:moon[4])
+        if(j%3===0)kite(p,barb[0],barb[1]-3,2,4,amber)
         p.line(...elbow,...wing(35+j*2,-19+bow),moon[5])
         p.path([wing(23+j*2,-12+bow),barb,[tip[0]-s*2,tip[1]-3]],moon[3])
       }
       p.path([q(6,0),wing(26,-29+bow),wing(50,-28+bow),wing(66,-17+bow)],moon[1],10)
       p.path([q(6,-3),wing(26,-32+bow),wing(50,-32+bow),wing(65,-21+bow)],moon[4],2)
       for(let j=0;j<5;j++)p.line(...wing(29+j*5,-28+bow),...wing(27+j*6,-20+bow),moon[3],2)
+      for(let j=0;j<5;j++){
+        const w=30+j*5
+        p.path([wing(w,-25+bow),wing(w+4,-13+bow),wing(w+8,-21+bow)],moon[1],5)
+        p.path([wing(w,-24+bow),wing(w+4,-13+bow),wing(w+8,-21+bow)],j===0?amber:moon[4],2)
+      }
       p.poly([q(4,4),q(25,41),q(8,33),q(9,53),q(0,29)],moon[1])
+      if(skimming)continue
       for(let j=0;j<3;j++){
         const x=8+j*4+10*dive,v=41-9*ready
         const talon=[q(8+j*3,30),q(x,v),q(x-3,v+9),q(x-6,v+11)]
@@ -280,10 +324,25 @@ for(let pose=0;pose<4;pose++)for(let realm=0;realm<3;realm++)for(let i=0;i<8;i++
     p.oval(72,y+8,23,29,coal)
     p.oval(72,y,19,25,moon[2])
     for(let j=0;j<4;j++)p.path([[53+j*2,y+7+j*5],[72,y+17+j*5],[91-j*2,y+7+j*5]],moon[3],3)
+    for(let s of [-1,1]){
+      p.path([[72+s*25,y+1],[72+s*16,y+14],[72,y+21]],coal,5)
+      p.path([[72+s*25,y+1],[72+s*16,y+14],[72,y+21]],gold,2)
+      kite(p,72+s*16,y+14,3,4,amber)
+    }
+    kite(p,72,y+23,7,10,coal);kite(p,72,y+23,6,9,amber)
+    kite(p,72,y+23,4,7,'72244d');kite(p,72,y+22,3,4,red);p.dot(71,y+20,white)
     const m=y+round(7*dive)
     p.poly([[50,m-21],[72,m-34],[94,m-21],[86,m+1],[72,m+14],[58,m+1]],moon[5])
     p.poly([[72,m-33],[94,m-21],[86,m+1],[72,m+14]],moon[4])
     for(let s of [-1,1]){
+      const brow=[[72,m-14],[72+s*9,m-26],[72+s*23,m-27],[72+s*18,m-15],[72+s*4,m-8]]
+      p.poly(brow,moon[2])
+      p.path([[72+s*4,m-11],[72+s*12,m-19],[72+s*23,m-21],[72+s*29,m-31]],coal,5)
+      p.path([[72+s*4,m-11],[72+s*12,m-19],[72+s*23,m-21],[72+s*29,m-31]],moon[5],2)
+      for(let k=0;k<3;k++){
+        p.line(72+s*(9+k*3),m+1-k*3,72+s*(12+k*4),m+10-3*k,moon[1],3)
+        p.line(72+s*(9+k*3),m+1-k*3,72+s*(12+k*4),m+9-3*k,moon[4])
+      }
       p.line(72+s*6,m-9,72+s*18,m-16,coal,8)
       p.line(72+s*7,m-9,72+s*14,m-13,red,3+round(2*ready))
       p.dot(72+s*9,m-11,gold)
@@ -291,12 +350,30 @@ for(let pose=0;pose<4;pose++)for(let realm=0;realm<3;realm++)for(let i=0;i<8;i++
     p.poly([[64,m-4],[72,m-12],[80,m-4],[72,m+15]],coal)
     p.poly([[66,m-4],[72,m-10],[78,m-4],[72,m+12]],bronze)
     p.line(72,m-9,72,m+10,amber,2)
-    top=m-34
+    kite(p,72,m-21,4,6,coal);kite(p,72,m-21,3,5,gold)
+    top=m-32
   }
   const crown=[[52,top-16],[65,top-9],[72,top-24],[79,top-9],[92,top-16],[87,top+2],[57,top+2]]
   p.poly(crown,wood);p.path(crown,coal,5);p.path(crown,amber,3);p.path(crown,gold)
   p.rect(56,top-4,33,5,bronze);p.rect(56,top-3,33,1,gold)
   kite(p,72,top-6,5,8,amber);kite(p,72,top-6,3,5,red);p.dot(71,top-7,white)
-  keepers.blit(p,i*144,(realm+pose*3)*144)
+  if(realm===0) {
+    for(let s of [-1,1])flower(p,72+15*s,top-5,petals,.8)
+  } else if(realm===1) {
+    for(let s of [-1,1]){
+      kite(p,72+s*10,top-7,4,6,metal[3])
+      kite(p,72+s*10,top-7,2,4,'a3efff')
+    }
+    kite(p,72,top-16,2,4,white)
+  } else {
+    for(let s of [-1,1]){
+      const fan=[[72+s*12,top-3],[72+s*23,top-18],[72+s*33,top-19],[72+s*22,top-5]]
+      p.poly(fan,coal)
+      p.path([fan[0],fan[1],fan[2]],gold,2)
+      p.line(72+s*16,top-4,72+s*29,top-16,moon[4],3)
+      kite(p,72+s*17,top-4,3,5,moon[5])
+    }
+  }
+  keepers.blit(p,i*144,(pose===4?12:realm+pose*3)*144)
 }
 keepers.save('wardens')

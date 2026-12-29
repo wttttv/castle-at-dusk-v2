@@ -12,7 +12,7 @@ func _initialize() -> void:
 
 func _run() -> void:
 	var book := root.get_node("CastleSave")
-	for chapter in [12, 14, 15, 16, 17]:
+	for chapter in [12, 13, 14, 15, 16, 17]:
 		for trained in [false, true]:
 			change_scene_to_file(book.level_path(chapter))
 			await scene_changed
@@ -48,7 +48,7 @@ func _run() -> void:
 				_expect(hero.health == life and hero._riposte and keeper._stun > 0.4
 					and not keeper.guard_up and keeper.move == Keeper.Move.REST, "Interrupt the strike and expose the boss")
 	if not failed:
-		print("Guardian melee passed: vine, claws, hammer, ice sword and reflected paper with and without training.")
+		print("Guardian melee passed: vine, clock hand, claws, hammer, ice sword and reflected paper with and without training.")
 	quit(1 if failed else 0)
 
 

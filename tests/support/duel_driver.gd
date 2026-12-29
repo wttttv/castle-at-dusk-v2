@@ -55,6 +55,10 @@ func drive(boss: Boss, hero: Player) -> void:
 				_swing = hero.position.y - target.y < 77 and not hero.is_on_floor()
 			else:
 				_swing = true
+	if boss._ritual == Boss.Ritual.THRUST and hero.is_on_floor():
+		var until := boss.wind_up_time() - boss._elapsed
+		if until <= 0.20 and until > 0:
+			_jump()
 	var wave := boss.wave
 	if wave.visible and wave.time > -0.13 and wave.time < wave.TRAVEL[wave.kind] and hero.is_on_floor():
 		var gap := absf(wave.global_position.x - hero.global_position.x) - wave._front()

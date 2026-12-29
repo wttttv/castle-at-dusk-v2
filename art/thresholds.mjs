@@ -168,7 +168,27 @@ function arch(id,t){
   b.blit(emblem(id),40,1)
   return b
 }
-const thresholds=new Pixels(112*9,148*6), seals=new Pixels(32*6,32)
+// The captain and the Regent have no fork, but their crests bookend
+// the same set of medals on the combat HUD.
+function royal(id) {
+  const b=new Pixels(32,32)
+  for(const [r,c] of [[15,ink],[14,brass],[13,ink],[12,'441735']])b.oval(16,16,r,r,c)
+  if(id===6){
+    const shield=[[7,10],[16,7],[25,10],[23,19],[16,26],[9,19],[7,10]]
+    b.poly(shield,'71253e');b.path(shield,glint,2)
+    b.poly([[16,9],[22,11],[21,18],[16,23]],'c44149')
+    b.path([[10,13],[16,16],[22,13]],'fff5bb',2)
+    b.line(16,10,16,21,'ffc674',2)
+  }else{
+    const spikes=[[6,12],[12,16],[11,10],[15,13],[16,6],[18,13],[22,10],[21,16],[26,12],[23,21],[9,21],[6,12]]
+    b.poly(spikes,'dd543f');b.path(spikes,glint)
+    b.rect(9,19,15,3,'ee9e56');b.line(9,21,23,21,glint)
+    b.poly([[16,15],[19,19],[16,23],[13,19]],'ff4647');b.dot(15,18,'fff5ca')
+  }
+  return b
+}
+const thresholds=new Pixels(112*9,148*6), seals=new Pixels(32*8,32)
+for(let id of [6,7])seals.blit(royal(id),32*id,0)
 for(let id=0;id<6;id++){
   seals.blit(emblem(id),32*id,0)
   for(let t=0;t<=8;t++)thresholds.blit(arch(id,t),112*t,148*id)

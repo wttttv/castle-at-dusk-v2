@@ -27,5 +27,5 @@ shape = SubResource("RegentBody")
 position = Vector2(0, -64)
 texture = ExtResource("2")
 hframes = 8
-vframes = 5
+vframes = 6
 flip_h = true

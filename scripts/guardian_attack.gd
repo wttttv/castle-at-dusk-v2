@@ -2,6 +2,7 @@ extends RefCounted
 
 ## A move commits to a direction and target before its wind-up. The same
 ## distances drive the drawings and contacts, including a lance in flight.
+const Arms := preload("res://scripts/royal_arms.gd")
 const Art := preload("res://scripts/attack_art.gd")
 const Sound := preload("res://scripts/castle_audio.gd")
 const Player := preload("res://scripts/player.gd")
@@ -15,13 +16,25 @@ const PULSE_SPEED := 334.0
 const PAGE_SPEED := 421.0
 const CHARGE_SPEED := 652.0
 const REACH := 126.0
+const GLIDE_SPEED := 514.0
+const TALON_REACH := 46.0
+const THORN_STEP := 85.0
+const BLOOM_GAP := 0.21
+const BLOOM_TIME := 0.18
+const THORN_RADIUS := 47.0
 
-enum Kind { NONE, VINE, CLAW, HAMMER, SWEEP, PEAL, PAGES, QUILLS, LANCE }
+enum Kind { NONE, VINE, CLAW, HAMMER, SWEEP, PEAL, PAGES, QUILLS, LANCE,
+		HOUR, MINUTE, FLIGHT, BRIARS, SCEPTRE }
 const CUES := ["", Sound.ROOTS, Sound.CUTLASS, Sound.KNIGHT_LANDING, Sound.HEAVY_SWING,
-		Sound.BELL, Sound.FLOCK, Sound.CRYSTAL, Sound.BLADE_CLASH]
+		Sound.BELL, Sound.FLOCK, Sound.CRYSTAL, Sound.BLADE_CLASH,
+		Sound.HEAVY_SWING, Sound.CUTLASS, Sound.FLOCK, Sound.ROOTS, Sound.HEAVY_SWING]
 const ADVICE := ["", "Перепрыгните лозу", "Присядьте под когтями", "Прыгните над молотом",
 		"Перепрыгните клинок", "Перепрыгните звуковую волну", "Присядьте под страницами",
-		"Отойдите от пера", "Перепрыгните копьё"]
+		"Отойдите от пера", "Перепрыгните копьё",
+		"Перепрыгните часовую стрелку", "Присядьте под минутной стрелкой",
+		"Присядьте под летящей королевой", "Прыгните навстречу волне шипов", "Перепрыгните скипетр"]
+const BLADES := {Kind.VINE: Arms.Row.VINE, Kind.CLAW: Arms.Row.CLAW, Kind.HOUR: Arms.Row.HOUR,
+		Kind.MINUTE: Arms.Row.MINUTE, Kind.SCEPTRE: Arms.Row.SCEPTRE}
 var kind := Kind.NONE
 var facing := 1
 var start := 0.0
@@ -45,12 +58,31 @@ func plan(realm: int, turn: int, x: float, aim: float, low: float, high: float) 
 	var far := maxf(x - left, right - x)
 	duration = 0.49
 	match realm:
+		5:
+			kind = Kind.SCEPTRE
+			duration = 0.44
 		12:
 			if close:
 				kind = Kind.VINE
+			elif turn > 1 and turn % 4 != 1:
+				kind = Kind.BRIARS
+				var reach := (right - x) if facing > 0 else (x - left)
+				# Advance outwards from the bud. The opposite side stays safe.
+				var count := maxi(1, ceili((reach - 8) / THORN_STEP))
+				for i in count:
+					targets.append(x + facing * minf(reach, 47 + i * THORN_STEP))
+				duration = (count - 1) * BLOOM_GAP + 0.48
+		13:
+			if close:
+				kind = Kind.HOUR
+				duration = 0.31
 		14:
 			if close:
 				kind = Kind.CLAW
+			elif turn % 4 in [2,3]:
+				kind = Kind.FLIGHT
+				finish = right if facing > 0 else left
+				duration = absf(finish - start) / GLIDE_SPEED + 0.20
 		15:
 			kind = Kind.HAMMER if close else Kind.PEAL
 			if not close:
@@ -73,15 +105,16 @@ func plan(realm: int, turn: int, x: float, aim: float, low: float, high: float) 
 
 
 func melee() -> bool:
-	return kind in [Kind.VINE, Kind.CLAW, Kind.HAMMER, Kind.SWEEP, Kind.LANCE]
+	return kind in BLADES or kind in [Kind.HAMMER, Kind.SWEEP, Kind.LANCE, Kind.FLIGHT]
 
 
 func low() -> bool:
-	return kind not in [Kind.CLAW, Kind.PAGES]
+	return kind not in [Kind.CLAW, Kind.PAGES, Kind.MINUTE, Kind.FLIGHT]
 
 
 func travel(time: float) -> float:
-	return minf(absf(finish - start), time * CHARGE_SPEED) * facing
+	var speed := GLIDE_SPEED if kind == Kind.FLIGHT else CHARGE_SPEED
+	return minf(absf(finish - start), time * speed) * facing
 
 
 func front(time: float) -> float:
@@ -90,8 +123,8 @@ func front(time: float) -> float:
 
 # The tip hits before the body reaches a target. A successful melee guard
 # interrupts the entire move. Deflecting paper sends the damage back only.
-func advance(boss: Node2D, hero: Player, time: float) -> void:
-	if kind == Kind.LANCE:
+func advance(boss: Node2D, hero: Player, time: float, power := 0) -> void:
+	if kind in [Kind.LANCE, Kind.FLIGHT]:
 		boss.position.x = start + travel(time)
 	if spent:
 		return
@@ -103,6 +136,13 @@ func advance(boss: Node2D, hero: Player, time: float) -> void:
 	if not low() and (hero.crouching or elevation > 54):
 		return
 	match kind:
+		Kind.FLIGHT:
+			hit = time < duration - 0.19 and diff * facing >= -6 and diff * facing <= TALON_REACH
+		Kind.BRIARS:
+			for i in targets.size():
+				var age := time - i * BLOOM_GAP
+				if age >= 0 and age < BLOOM_TIME and absf(hero.position.x - targets[i]) < THORN_RADIUS:
+					hit = true
 		Kind.LANCE:
 			hit = time < duration - 0.23 and diff * facing >= -14 and diff * facing <= 86
 		Kind.PEAL, Kind.PAGES:
@@ -124,15 +164,25 @@ func advance(boss: Node2D, hero: Player, time: float) -> void:
 		Flash.burst(boss, Vector2.UP * 43, GREEN)
 		boss.take_damage(24, "reflection")
 	else:
-		hero.receive_hit(boss.attack_damage, signf(diff) if diff else float(facing))
+		hero.receive_hit(power if power > 0 else boss.attack_damage, signf(diff) if diff else float(facing))
 
 
 func paint(layer: Node2D, hero: Player, warning: bool, time: float, length: float, tint: Color) -> void:
 	var t := minf(1, time / length)
+	if kind == Kind.BRIARS:
+		_grow(layer, time - length if warning else time)
+		return
+	if kind == Kind.FLIGHT:
+		_fly(layer, hero, warning, time, length)
+		return
 	if melee():
+		if kind in BLADES:
+			Arms.swing(layer, BLADES[kind], facing, warning, t)
 		if warning:
 			var width := REACH if kind != Kind.LANCE else absf(finish - start) + 86
-			Art.mark(layer, Vector2(facing * width * 0.5, 0), width * 0.5, tint, t)
+			# The Regent's stairs are not flat, and the high cuts are duckable.
+			if low() and kind != Kind.SCEPTRE:
+				Art.mark(layer, Vector2(facing * width * 0.5, 0), width * 0.5, tint, t)
 			var until := length - time
 			var learned := hero.rank(Player.Blood.PARRY) >= 1
 			var ready := learned and until <= Player.PARRY_WINDOW
@@ -144,17 +194,11 @@ func paint(layer: Node2D, hero: Player, warning: bool, time: float, length: floa
 					var end := tip + Vector2(-facing * 6, 5 * s)
 					layer.draw_line(tip, end, INK, 5)
 					layer.draw_line(tip, end, line, 2)
-			if learned and until < 0.32:
-				var point := Vector2(facing * 48, -56)
-				var size := maxf(6, until * 61)
-				layer.draw_arc(point, size + 1, 0, TAU, 4, INK, 5)
-				layer.draw_arc(point, size, 0, TAU, 4, line, 2)
-				if ready:
-					layer.draw_line(point + Vector2.LEFT * 9, point + Vector2.RIGHT * 9, line, 2)
-					layer.draw_line(point + Vector2.UP * 9, point + Vector2.DOWN * 9, line, 2)
+			if learned:
+				Arms.parry_mark(layer, Vector2(facing * 56, -94), until, Player.PARRY_WINDOW)
 		elif kind == Kind.LANCE:
 			_lance(layer, time)
-		else:
+		elif kind not in BLADES:
 			_slash(layer, t, tint)
 		return
 	if kind == Kind.QUILLS:
@@ -195,6 +239,36 @@ func paint(layer: Node2D, hero: Player, warning: bool, time: float, length: floa
 					layer.draw_arc(root, radius, angle, angle + PI * 0.5, 9, GOLD if i else PAPER, 3)
 
 
+func _grow(layer: Node2D, time: float) -> void:
+	for i in targets.size():
+		var age := time - i * BLOOM_GAP
+		if age < -0.63 or age > 0.48:
+			continue
+		var point := Vector2(targets[i] - start, 0)
+		if age < 0:
+			Art.mark(layer, point, THORN_RADIUS, Color("f55365"), 1.0 + age / 0.63)
+			Arms.stamp(layer, Arms.Row.SHOOT, roundi(6 * (1 + age / 0.63)), point,
+				facing, 0, 1 - smoothstep(-0.15, 0, age), 0.64)
+		var rise := smoothstep(-0.1, 0, age) * (1 - smoothstep(BLOOM_TIME, 0.39, age))
+		Art.spikes(layer, point, 2, rise, 1 - smoothstep(0.35, 0.48, age))
+
+
+func _fly(layer: Node2D, hero: Player, warning: bool, time: float, length: float) -> void:
+	var age := time - length if warning else time
+	var here := start + travel(maxf(0, age))
+	var until := ((hero.position.x - start) * facing - TALON_REACH) / GLIDE_SPEED - age
+	if warning:
+		var distance := absf(finish - start)
+		layer.draw_dashed_line(Vector2(0,-46), Vector2(finish - start, -46), Color("b4d2ff90"), 2, 8)
+		for j in range(0, ceili(distance), 78):
+			var x := fposmod(j + time * 120, maxf(1, distance))
+			Arms.stamp(layer, Arms.Row.PLUME, j, Vector2(facing * x, -46), facing, 0.34)
+	else:
+		Arms.glide(layer, facing, age, layer.get_node("/root/CastleSave").settings.motion)
+	if not spent and hero.rank(Player.Blood.PARRY) >= 1 and (hero.position.x - here) * facing > 0:
+		Arms.parry_mark(layer, Vector2(facing * 56, -94), until, Player.PARRY_WINDOW)
+
+
 func _lance(layer: Node2D, time: float) -> void:
 	var tip := Vector2(facing * 86, -26)
 	layer.draw_line(Vector2(0, -57), tip, INK, 9)
@@ -210,16 +284,14 @@ func _lance(layer: Node2D, time: float) -> void:
 func _slash(layer: Node2D, t: float, tint: Color) -> void:
 	var radius := REACH + 28 * minf(t * 3, 1)
 	var alpha := 1 - smoothstep(0.24, 0.78, t)
-	var at := Vector2((REACH - radius) * facing, -48 if not low() else -25)
-	for i in (3 if kind == Kind.CLAW else 1):
-		var center := at + Vector2(0, i * 8)
-		var arc := 0.0 if facing > 0 else PI
-		var a := arc - 0.44 + t * 0.2
-		var b := arc + 0.14 + t * 0.2
-		layer.draw_arc(center, radius, a, b, 18, Color(INK, alpha), 8)
-		layer.draw_arc(center, radius, a, b, 18, Color(tint, alpha), 5)
-		layer.draw_arc(center, radius, a, b, 18, Color(PAPER, alpha), 2)
-	if kind in [Kind.VINE, Kind.HAMMER]:
+	var at := Vector2((REACH - radius) * facing, -25)
+	var arc := 0.0 if facing > 0 else PI
+	var a := arc - 0.44 + t * 0.2
+	var b := arc + 0.14 + t * 0.2
+	layer.draw_arc(at, radius, a, b, 18, Color(INK, alpha), 8)
+	layer.draw_arc(at, radius, a, b, 18, Color(tint, alpha), 5)
+	layer.draw_arc(at, radius, a, b, 18, Color(PAPER, alpha), 2)
+	if kind == Kind.HAMMER:
 		for i in 7:
 			var point := Vector2(facing * (24 + i * 15), -5)
 			var height := (18 + i % 3 * 5) * alpha

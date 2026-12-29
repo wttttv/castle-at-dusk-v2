@@ -4,9 +4,16 @@ extends "res://scripts/melee_enemy.gd"
 ## parry. Players who prefer continuous attacks can chip away its three studs.
 signal slain
 const STUDS := 3
+const Art := preload("res://scripts/attack_art.gd")
+const LUNGE_WARNING := 0.68
+const LUNGE_START := 0.41
 const Surge := preload("res://scripts/approach_attack.gd")
 @onready var wave := Surge.new()
 var _bash := false
+var _rush := false
+var _rush_ready := true
+var _origin := 0.0
+var _target := 0.0
 var _brace := 0.0
 var active := false
 var guard_up := true
@@ -38,6 +45,8 @@ func title() -> String:
 func hint() -> String:
 	if not guard_up:
 		return "Щит выбит   ·   бейте мечом"
+	if _rush and _state == State.ATTACK:
+		return "Парируйте выпад в конце рывка" if _player.rank(Player.Blood.PARRY) >= 1 else "Перепрыгните выпад капитана"
 	if wave.visible:
 		return "Перепрыгните волну или отразите её" if _player.rank(Player.Blood.PARRY) >= 2 else "Перепрыгните волну от щита"
 	if _player.rank(Player.Blood.PARRY) == 0:
@@ -52,7 +61,21 @@ func _guard(delta: float) -> void:
 		return
 	var dx := _player.position.x - position.x
 	_facing = -1 if dx < 0 else 1
-	if _cooldown <= 0 and _brace <= 0 and absf(dx) >= 70 and _can_hit_player(178):
+	_strike_time = wind_up
+	_rush = false
+	if _cooldown <= 0 and _rush_ready and health * 2 <= max_health and _can_hit_player(176):
+		# Commit to the spot where the player stood. No homing after a dodge.
+		_state = State.ATTACK
+		_bash = false
+		_rush = true
+		_rush_ready = false
+		_origin = position.x
+		_target = _origin + _facing * maxf(absf(dx) - 33.0, 0)
+		_elapsed = 0
+		_strike_time = LUNGE_WARNING
+		_attack_duration = LUNGE_WARNING + 0.44
+		_audio.play_at(position, Sound.CHAINS, -15.0, 1.15)
+	elif _cooldown <= 0 and _brace <= 0 and absf(dx) >= 70 and _can_hit_player(178):
 		_state = State.ATTACK
 		_elapsed = 0
 		_bash = true
@@ -70,7 +93,16 @@ func _guard(delta: float) -> void:
 
 
 func _wind_up(delta: float) -> void:
-	if not _bash:
+	if _rush:
+		var step_back := _origin - 45 * _facing
+		var goal := lerpf(_origin, step_back, smoothstep(0, 0.24, _elapsed))
+		if _elapsed > LUNGE_START:
+			goal = lerpf(step_back, _target, smoothstep(LUNGE_START, LUNGE_WARNING, _elapsed))
+			if _elapsed - delta <= LUNGE_START:
+				_audio.play_at(position, Sound.DASH, -17.0, 0.79)
+				Flash.burst(self, Vector2.UP * 5, Color("fdb769"), true)
+		velocity.x = clampf((goal - position.x) / delta, -1140, 1140)
+	elif not _bash:
 		super(delta)
 
 
@@ -90,6 +122,8 @@ func _break_guard(riposte: bool) -> void:
 	guard_up = false
 	wave.stop()
 	_bash = false
+	_rush = false
+	_rush_ready = true
 	_stud_flash(true)
 	_state = State.HURT
 	_elapsed = 0
@@ -157,10 +191,16 @@ func _physics_process(delta: float) -> void:
 	queue_redraw()
 
 
+func _health_bar_y() -> int:
+	return -95
+
+
 func _draw() -> void:
 	super()
 	if not active:
 		return
+	if _rush and _state == State.ATTACK:
+		_draw_lunge()
 	if guard_up:
 		for i in STUDS:
 			var x := 10 * (i - 1)
@@ -173,3 +213,21 @@ func _draw() -> void:
 			var a := _animation_time * 6 + TAU * i / 3
 			var dot := Vector2(17 * cos(a), -96 + 5 * sin(a)).round()
 			draw_rect(Rect2(dot, Vector2(3, 5)), Color("ffdb83"))
+
+
+func _draw_lunge() -> void:
+	var age := _elapsed - LUNGE_WARNING
+	if age < 0:
+		var reach := absf(_target - position.x) + strike_reach
+		Art.mark(self, Vector2(_facing * reach * 0.5, 0), reach * 0.5, Color("ffa463"), _elapsed / LUNGE_WARNING)
+	for j in 6:
+		var span := 13 + 36 * smoothstep(0.18, LUNGE_START, _elapsed)
+		var tip := Vector2(-_facing * (9 + fposmod(_elapsed * 92 + j * 13, span)), -12 - j * 8)
+		var tint := Color("ffac56") if j % 2 else Art.GLINT
+		draw_line(tip, tip + Vector2(_facing * span * 0.7, 0), Color(tint, 1 - smoothstep(0, 0.18, age)), 2)
+	if age >= 0 and age < 0.18:
+		var a := 0.0 if _facing > 0 else PI
+		var c := Vector2(0, -26)
+		for j in 3:
+			draw_arc(c, strike_reach - j * 3, a - 0.61, a + 0.42, 18,
+				Color(Art.GLINT if j == 0 else Color("f78037"), 1 - age / 0.18), 3)

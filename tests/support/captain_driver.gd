@@ -10,9 +10,9 @@ static func drive(captain: Node, hero: Node) -> void:
 		_walk(-int(signf(distance)))
 	else:
 		_walk(int(signf(distance)) if absf(distance) > 40 or hero._facing * distance < -4 else 0)
-	var counter: bool = captain._telegraph and captain._elapsed >= captain.wind_up - 0.075
+	var counter: bool = captain._telegraph and captain._elapsed >= captain._strike_time - 0.075
 	var can_counter: bool = hero.rank(Blood.PARRY) >= 1
-	var leap: bool = captain._telegraph and captain._elapsed >= captain.wind_up - 0.23
+	var leap: bool = captain._telegraph and captain._elapsed >= captain._strike_time - 0.23
 	if leap and (not can_counter or captain._bash) and hero.is_on_floor():
 		Input.action_press(&"jump")
 	elif not leap:

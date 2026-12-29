@@ -159,6 +159,14 @@ func _avoid(keeper: Keeper, hero: Hero, dx: float) -> void:
 	_walk = 0
 	if not duel.low():
 		_low = true
+	elif duel.kind == Duel.Kind.BRIARS:
+		# Run through the wave instead of racing it towards the wall.
+		var first := (hero.position.x - duel.start) * duel.facing - duel.THORN_RADIUS
+		var distance := first - maxf(0, -remaining) * duel.THORN_STEP / duel.BLOOM_GAP
+		if hero.is_on_floor() and first > -duel.THORN_RADIUS and distance < 98 and remaining <= 0.19:
+			_jump()
+		if _hold >= 0 or first < 0:
+			_walk = -duel.facing if first > -96 else 0
 	elif duel.kind == Duel.Kind.QUILLS:
 		var side := 1 if keeper._aim_x < (keeper._right + keeper._left) * 0.5 else -1
 		_walk = _steer(keeper._aim_x + 78 * side - hero.position.x, hero)

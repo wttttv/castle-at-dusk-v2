@@ -79,7 +79,9 @@ func _run() -> void:
 			if stage != current_scene or not is_instance_valid(guard) or not guard.active:
 				break
 			var cell: Vector2i = guard.get_node("Sprite").frame_coords
-			if not _expect(cell.y == i % 3 + 3 * guard.move and cell.x in range(8), "Wind-up and release match the active stage"):
+			var glide := guard.move == Keeper.Move.RELEASE and guard.duel.kind == Keeper.Duel.Kind.FLIGHT
+			var row := 12 if glide else i % 3 + 3 * guard.move
+			if not _expect(cell.y == row and cell.x in range(8), "Wind-up and release match the active stage"):
 				return
 			moves[guard.move] = true
 			if guard.move == Keeper.Move.AIM and guard._echo:

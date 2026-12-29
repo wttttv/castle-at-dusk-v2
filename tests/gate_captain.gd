@@ -21,7 +21,7 @@ func _run() -> void:
 	if not _check(guard.active and not current_scene._changing_scene, "Door closed until duel is won"):
 		return
 	for i in 55:
-		if guard._telegraph and guard._elapsed >= guard.wind_up - 0.075:
+		if guard._telegraph and guard._elapsed >= guard._strike_time - 0.075:
 			break
 		await physics_frame
 	var initial := hero.health
@@ -99,7 +99,7 @@ func _run() -> void:
 			break
 		if guard.position.x - hero.position.x < 41:
 			Input.action_release("move_right")
-		if not guard.guard_up or (guard._telegraph and guard._elapsed >= guard.wind_up - 0.075):
+		if not guard.guard_up or (guard._telegraph and guard._elapsed >= guard._strike_time - 0.075):
 			if not Input.is_action_pressed("attack"):
 				Input.action_press("attack")
 		else:

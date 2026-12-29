@@ -1,6 +1,7 @@
 extends Node2D
 
 const CREST := preload("res://assets/game/dusk/ui_crest.png")
+const MEDALS := preload("res://assets/game/dusk/waymarks.png")
 const FEATHERS := preload("res://assets/game/dusk/feathers.png")
 const CLOCK := preload("res://assets/game/dusk/ui_clock.png")
 const DARK := Color("100f20d9")
@@ -8,6 +9,7 @@ const HONEY := Color("ffdb93")
 const TRAIL_LENGTH := 0.40
 var _time := 0.0
 var _caption := ""
+var _guarded := false
 var _pulsing := false
 var _gust := 0
 var _trails: Dictionary[ProgressBar, Vector2] = {}
@@ -30,6 +32,12 @@ func _process(delta: float) -> void:
 		if _gust != next:
 			_gust = next
 			_hud.get_node("Time").queue_redraw()
+	if _hud._boss_bar.visible:
+		var foe = _hud.get_parent().boss
+		var guarded: bool = is_instance_valid(foe) and foe.guard_up
+		if _guarded != guarded:
+			_guarded = guarded
+			_hud._boss_bar.queue_redraw()
 	var motion: bool = CastleSave.settings.motion
 	var pulse: bool = motion and is_instance_valid(_hud._player) and _hud._player.health <= 25
 	if pulse or _pulsing or _sparks > 0 or _caption != _hud._chapter.text:
@@ -103,6 +111,26 @@ func _segments() -> void:
 
 func _phases() -> void:
 	var boss: ProgressBar = _hud._boss_bar
+	var chapter: int = _hud.get_parent().chapter
+	var idx := chapter - 12 if chapter >= 12 else 6 if chapter == 2 else 7
+	# Cancel vertical compression for the crest and the defence indicator.
+	var k := boss.scale.x / boss.scale.y
+	boss.draw_set_transform(Vector2(0, 12), 0, Vector2(1, k))
+	boss.draw_texture_rect_region(MEDALS, Rect2(-34, -14, 28, 28), Rect2(32 * idx, 0, 32, 32))
+	var x0 := roundf(boss.size.x + 19)
+	boss.draw_circle(Vector2(x0, 0), 12, Color("120e20"))
+	boss.draw_arc(Vector2(x0, 0), 11, 0, TAU, 16, Color("c48c59"), 1)
+	if _guarded:
+		var shape := PackedVector2Array([Vector2(x0-7,-4),Vector2(x0,-7),Vector2(x0+7,-4),
+				Vector2(x0+5,3),Vector2(x0,8),Vector2(x0-5,3),Vector2(x0-7,-4)])
+		boss.draw_colored_polygon(shape, Color("38619c"))
+		boss.draw_polyline(shape, Color("bcefff"), 2)
+		boss.draw_line(Vector2(x0, -6), Vector2(x0, 6), Color("95cafa"), 2)
+	else:
+		boss.draw_line(Vector2(x0-5,5),Vector2(x0+4,-4), HONEY, 3)
+		boss.draw_line(Vector2(x0-2,2),Vector2(x0+5,-5),Color("fff3d8"),2)
+		boss.draw_line(Vector2(x0-6,-1),Vector2(x0+1,6),Color("f79945"),2)
+	boss.draw_set_transform(Vector2.ZERO)
 	for y in [-3, boss.size.y]:
 		boss.draw_rect(Rect2(0, y, boss.size.x, 3), Color("b67651"))
 	for x in [0, boss.size.x]:

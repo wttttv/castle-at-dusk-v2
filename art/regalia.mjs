@@ -26,14 +26,14 @@ const eyes=(p,x,y,shade,size)=>{
 function sovereign(row,f) {
   const p=new Pixels(160,128)
   const wave=f*PI/4, wind=sin(wave)
-  const charge=row===1, cast=row===2, broken=row===3, ash=row===4
+  const charge=row===1, cast=row===2, broken=row===3, ash=row===4, thrust=row===5
   const raised=charge ? [0,2,5,11,15,20,20,21][f] : cast ? [21,18,8,-2,-5,-5,-3,0][f] : 0
   const slump=ash ? [0,3,7,9,15,22,29,39][f] : broken ? 4 : 0
-  const lean=cast ? [-3,-3,0,9,10,7,3,1][f] : charge ? -round(raised/6) : ash ? -round(slump/5) : 0
+  const lean=thrust ? [0,-2,-4,-7,4,9,5,0][f] : cast ? [-3,-3,0,9,10,7,3,1][f] : charge ? -round(raised/6) : ash ? -round(slump/5) : 0
   const x=79+lean, y=68+slump+round(1.6*wind+lean*0.47)
-  const hand=[x+28+max(0,6*Number(cast)-abs(f-4)*2),y+11-raised+round(2*cos(wave))]
+  const hand=thrust ? [106, 88] : [x+28+max(0,6*Number(cast)-abs(f-4)*2),y+11-raised+round(2*cos(wave))]
   const sx=hand[0], sy=hand[1]
-  const drape=cast||charge?10:4
+  const drape=cast||charge||thrust?10:4
   // Several panels with independent trailing edges, gold lining, animated hem.
   for(let fold=0;fold<5;fold++){
     const flap=round(sin(wave+fold*0.56)*drape)
@@ -127,6 +127,11 @@ function sovereign(row,f) {
   p.rect(x-12,head,25,5,ink);p.rect(x-11,head,23,3,gilt[2]);p.rect(x-11,head,23,1,gilt[4])
   eyes(p,x+2,head-2,gems[0],3)
   for(const s of [-1,1])kite(p,x+2+s*8,head,1,3,gilt[4])
+  // For the lunge the shaft pivots on the same wrist in royal_arms.gd.
+  if(thrust) {
+    for(let n=0;n<3;n++)p.line(sx-3,sy-3+3*n,sx+3,sy-3+3*n,steel[4],2)
+    return p
+  }
   // A forked staff. The orb and the gauntlet share the grip track.
   const tilt=0.09+0.07*wind+(cast?.28:0)
   const shaft=d=>[sx+d*tilt,sy-d]
@@ -152,8 +157,8 @@ function sovereign(row,f) {
   }
   return p
 }
-const sheet=new Pixels(8*160,128*5)
-for(let i=0;i<8;i++)for(let row=0;row<5;row++)sheet.blit(sovereign(row,i),160*i,128*row)
+const sheet=new Pixels(8*160,128*6)
+for(let i=0;i<8;i++)for(let row=0;row<6;row++)sheet.blit(sovereign(row,i),160*i,128*row)
 sheet.save('sovereign')
 
 // From left to right — rose window, astrolabe, raven. Also used at the shrine and in the HUD.
