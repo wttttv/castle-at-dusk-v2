@@ -12,6 +12,11 @@ var _last_hazard_hit: Dictionary = {}
 
 
 func _ready() -> void:
+	if chapter == 3:
+		var art := preload("res://scripts/gallery_art.gd").new()
+		art.name = "Paintings"
+		art.z_index = -1
+		add_child(art)
 	var scenery := Scenery.new()
 	scenery.z_index = 0 if chapter in [3, 4] else -4
 	add_child(scenery)

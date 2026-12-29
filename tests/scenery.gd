@@ -19,6 +19,15 @@ func _run() -> void:
 		await scene_changed
 		await process_frame
 		var room := current_scene
+		if chapter == 3:
+			for center: Vector2 in room.get_node("Paintings").CENTERS:
+				var picture := Rect2(center - Vector2(38, 63), Vector2(76, 110))
+				for frame in room.get_node("Backdrop")._bays:
+					if not _check(not picture.intersects(frame), "Painting on window"):
+						return
+				for floor_node in room.get_node("Terrain").get_children():
+					if floor_node.rise == 0 and not _check(not picture.intersects(Rect2(floor_node.position, floor_node.size)), "Painting through stone"):
+						return
 		var glass := room.get_node_or_null("Windows")
 		var openings: Array = glass.get_children() if glass else []
 		if not _check(room.has_windows == (openings.size() > 0), "Exposure and windows agree"):
