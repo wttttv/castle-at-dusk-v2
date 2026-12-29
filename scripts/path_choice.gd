@@ -62,9 +62,16 @@ func _card(id: int) -> void:
 	frame.size = Vector2(88, 88)
 	button.add_child(frame)
 	_faces.append(frame)
-	UI.label(button, Vector2(0, 13), 276, 18, UI.IVORY).text = Paths.NAMES[id]
-	UI.label(button, Vector2(0, 127), 276, 15).text = Guardian.NAMES[id - 12]
-	UI.label(button, Vector2(0, 150), 276, 12, Color("dbd1e4")).text = DETAILS[id - 12]
+	_caption(button, 13, 18, UI.IVORY, Paths.NAMES[id])
+	_caption(button, 127, 15, UI.GOLD, Guardian.NAMES[id - 12])
+	_caption(button, 150, 12, Color("dbd1e4"), DETAILS[id - 12])
+
+
+func _caption(card: Button, y: int, pixels: int, tint: Color, text: String) -> void:
+	var line := UI.label(card, Vector2(0, y), 276, pixels, tint)
+	line.oversampling_with_scale = Control.OVERSAMPLING_WITH_SCALE_ENABLED
+	line.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	line.text = text
 
 
 func _layout() -> void:
@@ -81,7 +88,16 @@ func _layout() -> void:
 	for i in 2:
 		var button := _buttons[i]
 		button.size = Vector2(276, 181)
+		# The back button is closer geometrically than the other large card.
+		# Keep directional focus within the row until the player presses down.
+		button.focus_neighbor_left = button.get_path_to(_buttons.front())
+		button.focus_neighbor_right = button.get_path_to(_buttons.back())
+		button.focus_neighbor_top = button.get_path_to(_buttons.front() if tall else button)
+		button.focus_neighbor_bottom = button.get_path_to(_buttons.back() if tall and i == 0 else _back)
 		button.position = Vector2(23, 80 + 191 * i) if tall else Vector2(24 + 292 * i, 80)
+	_back.focus_neighbor_top = _back.get_path_to(_buttons.back() if tall else _buttons.front())
+	_back.focus_neighbor_left = _back.get_path_to(_buttons.front())
+	_back.focus_neighbor_right = _back.get_path_to(_buttons.back())
 	_back.size = Vector2(152, 40)
 	_back.position = Vector2((_panel.size.x - 152) * 0.5, _panel.size.y - 62)
 
@@ -98,7 +114,10 @@ func _process(delta: float) -> void:
 func _input(event: InputEvent) -> void:
 	if _closed:
 		return
-	if event.is_action_pressed(&"ui_cancel") or event.is_action_pressed(&"pause"):
+	if event.is_action_pressed(&"move_left") or event.is_action_pressed(&"move_right"):
+		get_viewport().set_input_as_handled()
+		_buttons[1 if event.is_action_pressed(&"move_right") else 0].grab_focus()
+	elif event.is_action_pressed(&"ui_cancel") or event.is_action_pressed(&"pause"):
 		get_viewport().set_input_as_handled()
 		_select(0)
 

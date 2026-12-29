@@ -1,6 +1,7 @@
 extends CanvasLayer
 
 const UI := preload("res://scripts/castle_ui.gd")
+const Testing := preload("res://scripts/testing_panel.gd")
 const Dialog := preload("res://scripts/castle_dialog.gd")
 
 @onready var pause_copy: VBoxContainer = $Shade/Center/Card/Copy
@@ -29,7 +30,16 @@ func _ready() -> void:
 	pause_copy.add_child(row)
 	_blood_button = UI.action(row, "Blood", "Сила крови", _open_blood)
 	_options_button = UI.action(row, "Options", "Настройки", _options)
+	if not _level.session or not _level.session.race():
+		var tests := UI.action(row, "Tests", "Тесты", _tests)
+		tests.tooltip_text = "Панель тестирования  ·  F2"
 	UI.action(row, "Menu", "В меню", _home)
+	for button in row.get_children():
+		button.add_theme_font_size_override("font_size", 13)
+		for state in ["normal", "hover", "pressed", "hover_pressed"]:
+			var skin: StyleBox = button.get_theme_stylebox(state)
+			skin.content_margin_left = 9
+			skin.content_margin_right = 9
 	_point = UI.label(pause_copy, Vector2.ZERO, 350, 12, Color("c4b8cc"))
 
 
@@ -45,7 +55,21 @@ func _pause_if_playing() -> void:
 		_open()
 
 
+func _tests() -> void:
+	if _level._changing_scene or _level._choosing or (_level._between and not _level.finished) or has_node("Dialog"):
+		return
+	if _level.session and _level.session.race():
+		return
+	Testing.open(_level, _level)
+
+
 func _input(event: InputEvent) -> void:
+	if _level.has_node("TestingPanel"):
+		return
+	if Testing.shortcut(event):
+		get_viewport().set_input_as_handled()
+		_tests()
+		return
 	if event.is_action_pressed(&"blood_path") and not _level.finished:
 		get_viewport().set_input_as_handled()
 		if not visible:
@@ -84,6 +108,12 @@ func _open() -> void:
 	elif _level._checkpoint_blood >= 0:
 		point = "у алтаря"
 	_point.text = ("Сохранено" if CastleSave.persistent else "В этой сессии") + "   ·   " + point
+	if _level.session:
+		var run = _level.session
+		pause_copy.get_node("Shards").visible = false
+		_info.text = "%s   ·   %s" % [_level.level_title, UI.duration(_level.elapsed)]
+		_retry_button.text = "Повторить бой   +5 с" if run.race() else "Повторить тест"
+		_point.text = ("Гонка   ·   бой %d из %d" % [run.index + 1, run.ORDER.size()]) if run.race() else "Тест   ·   поход не изменится"
 	_resume_button.grab_focus()
 
 
@@ -119,6 +149,10 @@ func _options() -> void:
 
 
 func ask_retry() -> void:
+	if _level.session:
+		if not _level._between:
+			_retry()
+		return
 	if _level._checkpoint_blood < 0:
 		_retry()
 		return

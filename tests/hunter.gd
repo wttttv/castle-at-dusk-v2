@@ -151,6 +151,16 @@ func _run() -> void:
 	await _frames(132)
 	if not _check(hunter.pursuing and hunter.velocity.x > Player.SPEED, "A second retreat triggers pursuit in reverse"):
 		return
+	await _start(40)
+	await _frames(4)
+	hunter.take_damage(58, "sword")
+	await _frames(15)
+	hero.blood_drinks = 4
+	if not _check(hero._try_start_feed(), "Bite the hunter"):
+		return
+	await _frames(40)
+	if not _check(hero.blood_drinks == 6 and hero.skills.points(6) == 1, "Exactly two drops for a successful bite"):
+		return
 	print("Hunter passed: pursuit, anti-spam guard, counters, aim, flight, crouch, jump, cover, both parries, bite, cutlass and interruption.")
 	quit()
 

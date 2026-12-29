@@ -31,6 +31,7 @@ var settings := DEFAULTS.duplicate()
 var run := {}
 var lessons: Array[int] = []
 var best_seconds := 0
+var rush_best := 0
 var persistent := false
 var _path := ""
 var _web_slot: JavaScriptObject
@@ -59,6 +60,7 @@ func restore() -> void:
 	run.clear()
 	settings = DEFAULTS.duplicate()
 	best_seconds = 0
+	rush_best = 0
 	# A fresh browser slot can still have an older user:// save to migrate.
 	var serialized := ""
 	if _web_slot != null:
@@ -89,12 +91,16 @@ func restore() -> void:
 	var record = data.get("best")
 	if _in_range(record, LIMITS.elapsed) and floorf(record) == record:
 		best_seconds = int(record)
+	var sprint = data.get("rush")
+	if best_seconds and _in_range(sprint, LIMITS.elapsed) and floorf(sprint) == sprint:
+		rush_best = int(sprint)
 	if _valid(data.get("run")):
 		run = data.run
 		if run.get("lessons") is Array:
 			for key in run.lessons.slice(0, 48):
 				if _in_range(key, 4294967295) and key == floorf(key):
 					lessons.append(int(key))
+			run.lessons = lessons
 		for field in LIMITS:
 			if field != "elapsed":
 				run[field] = int(run[field])
@@ -147,7 +153,7 @@ func teach(message: String) -> void:
 
 
 func checkpoint(level: Node) -> void:
-	if level.finished or level.scene_file_path != level_path(level.chapter):
+	if level.get("session") != null or level.finished or level.scene_file_path != level_path(level.chapter):
 		return
 	if level._entry_attempt_source in ["new_game", "initial"] and level.chapter == 1 and level.elapsed == 0:
 		lessons.clear()
@@ -170,6 +176,13 @@ func victory(seconds: float) -> void:
 		best_seconds = total
 	run.clear()
 	_store()
+
+
+func finish_rush(seconds: float) -> void:
+	var total := maxi(1, roundi(seconds))
+	if best_seconds > 0 and (rush_best == 0 or total < rush_best):
+		rush_best = total
+		_store()
 
 
 func resume_run() -> Error:
@@ -203,7 +216,7 @@ func resume_run() -> Error:
 func _store() -> void:
 	if _path.is_empty():
 		return
-	var serialized := JSON.stringify({"version": VERSION, "run": run, "settings": settings, "best": best_seconds})
+	var serialized := JSON.stringify({"version": VERSION, "run": run, "settings": settings, "best": best_seconds, "rush": rush_best})
 	if _web_slot != null:
 		persistent = _web_slot.write(serialized)
 		return

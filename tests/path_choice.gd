@@ -46,7 +46,17 @@ func _run() -> void:
 			panel = current_scene.get_node_or_null("PathChoice")
 			if not _expect(panel and paused, "Can re-enter after backing out"):
 				return
-			panel.get_node("Panel/Route%d" % id).pressed.emit()
+			if id >= 15:
+				await _key(KEY_RIGHT)
+				if not _expect(panel._buttons[1].has_focus(), "Right selects the second route"):
+					return
+				await _key(KEY_LEFT)
+				if not _expect(panel._buttons[0].has_focus(), "Left returns to first route"):
+					return
+				await _key(KEY_RIGHT)
+				_key(KEY_ENTER)
+			else:
+				panel.get_node("Panel/Route%d" % id).pressed.emit()
 			await scene_changed
 			if not _expect(not paused and current_scene.chapter == id and save.run.chapter == id
 					and current_scene.player.rank(Blood.DASH) == 1 and current_scene.crown_count() == junction - 2,
@@ -75,6 +85,15 @@ func _run() -> void:
 				return
 	print("Path choices passed: six doors, three window sizes, cancellation, resume at duel and exit, preserved loadout.")
 	quit(0)
+
+
+func _key(code: Key) -> void:
+	for down in [true, false]:
+		var key := InputEventKey.new()
+		key.keycode = code
+		key.pressed = down
+		Input.parse_input_event(key)
+		await _frames(2)
 
 
 func _frames(count: int) -> void:

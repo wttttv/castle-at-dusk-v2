@@ -12,6 +12,7 @@ const Captain := preload("res://scripts/gate_captain.gd")
 const Regent := preload("res://scripts/throne_regent.gd")
 const FIRST_LEVEL := "res://scenes/levels/01_basement.tscn"
 const Analytics := preload("res://scripts/game_analytics.gd")
+const Special := preload("res://scripts/special_run.gd")
 const Choice := preload("res://scripts/path_choice.gd")
 const Player := preload("res://scripts/player.gd")
 const PLAYER_TRIGGER_LAYER := 4
@@ -24,6 +25,8 @@ const PLAYER_TRIGGER_LAYER := 4
 @export var open_air := false
 @export_range(1, Player.MAX_HEALTH, 1) var starting_health := Player.MAX_HEALTH
 
+var session: Special
+var _between := false
 var finished := false
 var elapsed := 0.0
 var deaths := 0
@@ -85,7 +88,16 @@ func _ready() -> void:
 	$HUD.configure(exposed_to_daylight)
 	$HUD.track_player(player)
 	$HUD.set_chapter(Book.ordinal(chapter), ROUTE.size(), level_title)
-	if _checkpoint_blood >= 0:
+	if session:
+		if session.duel():
+			_clear_court()
+			boss.slain.connect(_end_duel)
+		elif session.kind == Special.Kind.SEAL:
+			for actor in $Enemies.get_children():
+				actor.free()
+		if not session.race():
+			$HUD.notify("Тестовый бой   ·   F2", 1.6)
+	elif _checkpoint_blood >= 0:
 		$HUD.notify("Путь свободен   ·   идите направо" if _saved_point == Book.Point.CLEARED else "Возвращение к алтарю")
 	player.health_changed.connect(_on_player_health_changed)
 	player.defeated.connect(_restart_after_defeat)
@@ -102,8 +114,9 @@ func _ready() -> void:
 	for prop in $Decor.get_children():
 		if prop is DoorProp and prop.kind == DoorProp.DOOR and is_equal_approx(prop.position.x, exit_area.position.x):
 			prop.watch_exit(self)
-	_analytics.enter_level(chapter, scene_file_path.get_file().get_basename(),
-		player.rank(player.Blood.DASH) >= 2, _entry_attempt_source)
+	if not session or session.race():
+		_analytics.enter_level(chapter, scene_file_path.get_file().get_basename(),
+			player.rank(player.Blood.DASH) >= 2, _entry_attempt_source)
 	CastleSave.checkpoint(self)
 
 
@@ -120,6 +133,8 @@ func crown_count() -> int:
 
 func _record_kill(_method: String) -> void:
 	kills += 1
+	if session and session.kind == Special.Kind.ENEMY:
+		$HUD.notify("Противник побеждён   ·   R для повтора", 5.0)
 
 
 func _on_player_health_changed(current: int, maximum: int) -> void:
@@ -137,6 +152,8 @@ func _update_daylight(night: float) -> void:
 func _process(_delta: float) -> void:
 	if _changing_scene or finished:
 		return
+	if session and session.kind == Special.Kind.ENEMY:
+		player.position.x = minf(player.position.x, 612)
 	player.position.x = clampf(player.position.x, 15.0, world_size.x - 15.0)
 	if is_instance_valid(boss) and boss.active:
 		CastleAudio.select_theme(CastleAudio.REGENT_THEME if chapter == 5 else CastleAudio.GUARDIAN_THEME)
@@ -145,7 +162,7 @@ func _process(_delta: float) -> void:
 
 
 func _physics_process(delta: float) -> void:
-	if _changing_scene or finished:
+	if _changing_scene or finished or _between:
 		return
 	elapsed += delta
 	CastleClock.sync(elapsed)
@@ -165,6 +182,8 @@ func _physics_process(delta: float) -> void:
 			captain.awaken()
 		player.position.x = clampf(player.position.x, _beacon.global_position.x - 26, exit_area.position.x - 42)
 		captain.position.x = clampf(captain.position.x, _beacon.global_position.x + 30, exit_area.position.x - 97)
+	if session and session.kind == Special.Kind.ENEMY:
+		return
 	if _beacon.lit and chapter in Trial.PATTERNS and trial == null:
 		if _saved_wave < Trial.PATTERNS[chapter].size():
 			_start_trial()
@@ -248,11 +267,56 @@ func _regent_slain() -> void:
 		_reach_exit(player)
 
 
+func _end_duel() -> void:
+	if _between or _changing_scene or finished:
+		return
+	_between = true
+	$HUD.notify("Победа   ·   +3 капли", 1.15)
+	if session.race() and session.index + 1 < Special.ORDER.size():
+		await get_tree().create_timer(1.05, false).timeout
+		if not is_inside_tree() or _changing_scene:
+			return
+		session.index += 1
+		_special_transition(false)
+	else:
+		_finish_special()
+
+
+func _finish_special() -> void:
+	finished = true
+	player.stop_at_exit(exit_area.position.x if regent else player.position.x)
+	CastleAudio.select_theme(CastleAudio.MENU_THEME)
+	if session.race():
+		CastleSave.finish_rush(elapsed)
+		_analytics.finish_attempt("rush_victory")
+	$HUD.show_finish()
+
+
+func _special_transition(retry: bool) -> void:
+	if not _changing_scene:
+		_changing_scene = true
+		_change_special.call_deferred(retry)
+
+
+func _change_special(retry: bool) -> void:
+	var result := session.again(get_tree()) if finished else session.enter(get_tree(), self, retry)
+	if result != OK:
+		_changing_scene = false
+		push_error("Cannot load special session (%d)" % result)
+
+
 func restart() -> void:
+	if session:
+		if not _between:
+			_special_transition(true)
+		return
 	_load_level(scene_file_path, "level_restart")
 
 
 func new_game() -> void:
+	if session:
+		_special_transition(false)
+		return
 	_load_level(FIRST_LEVEL, "new_game")
 
 
@@ -273,7 +337,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed(&"restart") and not finished:
 		$HUD/Pause.ask_retry()
 	elif event.is_action_pressed(&"ui_accept") and finished:
-		_load_level(FIRST_LEVEL, "new_game")
+		new_game()
 
 
 func exit_locked() -> bool:
@@ -286,6 +350,10 @@ func _reach_exit(body: Node2D) -> void:
 	if body != player or _changing_scene or _choosing or finished or player.health == 0:
 		return
 	if exit_locked():
+		return
+	if session:
+		if not session.duel():
+			_finish_special()
 		return
 	if chapter in Book.FORKS:
 		_choosing = true
@@ -336,9 +404,12 @@ func _selected_path(id: int) -> void:
 
 
 func _restart_after_defeat() -> void:
-	if not finished:
+	if not finished and not _between:
 		deaths += 1
 		player.set_physics_process(false)
+		if session:
+			_special_transition(true)
+			return
 		_load_level(scene_file_path, "auto_retry")
 
 

@@ -117,25 +117,7 @@ func _run() -> void:
 			var captain = level.captain
 			last_progress = tick
 			furthest = hero.position.x
-			var distance: float = captain.position.x - hero.position.x
-			# Leave room to land beside the captain after vaulting his shield.
-			if not hero.is_on_floor() and absf(distance) < 33:
-				_walk(-int(signf(distance)))
-			else:
-				_walk(int(signf(distance)) if absf(distance) > 40 or hero._facing * distance < -4 else 0)
-			var counter: bool = captain._telegraph and captain._elapsed >= captain.wind_up - 0.075
-			var can_counter: bool = hero.rank(Blood.PARRY) >= 1
-			var leap: bool = captain._telegraph and captain._elapsed >= captain.wind_up - 0.23
-			if leap and (not can_counter or captain._bash) and hero.is_on_floor():
-				Input.action_press(&"jump")
-			elif not leap:
-				Input.action_release(&"jump")
-			var swing: bool = absf(distance) < 52 and (not can_counter or not captain.guard_up or counter)
-			if swing != Input.is_action_pressed(&"attack"):
-				if swing:
-					Input.action_press(&"attack")
-				else:
-					Input.action_release(&"attack")
+			preload("res://tests/support/captain_driver.gd").drive(captain, hero)
 			continue
 		if is_instance_valid(level.regent) and level.regent.active and hero.health > 0:
 			last_progress = tick

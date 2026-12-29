@@ -234,12 +234,24 @@ func show_finish() -> void:
 	list.move_child(crown, 0)
 	var summary := UI.label(list, Vector2.ZERO, 330, 15)
 	summary.name = "Summary"
-	summary.text = "Время   %s      ·      Рекорд   %s" % [UI.duration(level.elapsed), UI.duration(CastleSave.best_seconds)]
+	var result_time := UI.duration(level.elapsed)
+	if level.session and level.session.race():
+		list.get_node("Title").text = "Гонка завершена"
+		list.get_node("Restart").text = "Ещё одна гонка"
+		summary.text = "Время   %s      ·      Рекорд   %s" % [result_time, UI.duration(CastleSave.rush_best)]
+	elif level.session:
+		list.get_node("Title").text = "Тест завершён"
+		list.get_node("Restart").text = "Повторить"
+		summary.text = "Время   %s     ·     Без записи в поход" % result_time
+	else:
+		summary.text = "Время   %s      ·      Рекорд   %s" % [result_time, UI.duration(CastleSave.best_seconds)]
 	list.move_child(summary, 2)
 	var detail := UI.label(list, Vector2.ZERO, 330, 13, Color("dfd5e0"))
 	detail.text = "Побеждено   %d     ·     Парирований   %d
 Капель   %d     ·     Смертей   %d" % [level.kills, level.parries, _player.blood_drinks, level.deaths]
 	list.move_child(detail, 3)
+	if level.session and not level.session.race():
+		UI.action(list, "Tests", "Выбрать тест", $Pause._tests)
 	UI.action(list, "Menu", "В главное меню", level.main_menu)
 	for control in [_chapter, _boss_bar, _hint, _progress, _trim, _skill, _skills, $Top, $Time, $Abilities, $PauseButton]:
 		control.hide()
@@ -319,24 +331,41 @@ func _teach_once(message: String) -> String:
 	if message != _lesson:
 		_lesson = message
 		_lesson_time = 0.0
-		if message.hash() not in CastleSave.lessons:
+		var run = get_parent().session
+		if run and message.hash() not in run.lessons:
+			run.lessons.append(message.hash())
+			_lesson_time = 2.45
+		elif not run and message.hash() not in CastleSave.lessons:
 			CastleSave.teach(message)
 			_lesson_time = 2.45
 	return message if _lesson_time > 0 else ""
 
 
+func _mode_title(text: String) -> String:
+	var level := get_parent()
+	var run = level.session
+	if not run:
+		return text
+	if run.race():
+		text = text.replace("Капитан караула", "Капитан").replace("Багровый регент", "Регент")
+		text = text.replace("Воронья королева", "Королева").replace("Ледяной маршал", "Маршал")
+		text = text.replace("   ·   ", " · ").replace("    Щит", "  Щит")
+		return "%d/%d  ·  %s  ·  %s" % [run.index + 1, run.ORDER.size(), text, UI.duration(level.elapsed)]
+	return "Тест   ·   " + text
+
+
 func _guidance() -> String:
 	var trial = get_parent().trial
 	if is_instance_valid(trial):
-		_chapter.text = trial.title()
+		_chapter.text = _mode_title(trial.title())
 		return _teach_once(trial.hint())
 	var boss = get_parent().boss
 	_boss_bar.visible = is_instance_valid(boss) and boss.active
 	if _boss_bar.visible:
 		_trim.set_health(_boss_bar, boss.health, boss.max_health)
-		_chapter.text = boss.title()
+		_chapter.text = _mode_title(boss.title())
 		return _teach_once(boss.hint())
-	_chapter.text = _location
+	_chapter.text = _mode_title(_location if not get_parent().session else get_parent().level_title)
 	if _notice_time > 0:
 		return _notice
 	var level := get_parent()

@@ -96,6 +96,7 @@ var health := MAX_HEALTH
 var max_health := MAX_HEALTH
 var feed_cooldown_remaining := 0.0
 var blood_drinks := 0
+var training_guard := false
 var skills := Blood.new()
 var talent_cooldowns := {Blood.WEAPON: 0.0, Blood.PARRY: 0.0, Blood.ARMOR: 0.0}
 var _daylight := false
@@ -672,6 +673,28 @@ func set_daylight(exposed: bool) -> void:
 	health_changed.emit(health, max_health)
 
 
+func apply_training(run: RefCounted) -> void:
+	if run != get_parent().session or run.race():
+		return
+	_end_dash()
+	_clear_repeat()
+	_end_feed()
+	_attack_time = -1
+	_guard_time = 0.0
+	_riposte = false
+	_empowered_swing = false
+	feed_cooldown_remaining = 0.0
+	dash_cooldown_remaining = 0.0
+	for branch in talent_cooldowns:
+		talent_cooldowns[branch] = 0.0
+	blood_drinks = run.drops
+	skills.restore(run.loadout, blood_drinks)
+	preferred_form = run.form
+	training_guard = run.invulnerable
+	set_daylight(_daylight)
+	refill_health()
+
+
 func rank(branch: int) -> int:
 	return skills.levels[branch]
 
@@ -725,7 +748,7 @@ func receive_hit(amount: int, direction: float) -> void:
 
 
 func take_damage(amount: int, direction := 0.0) -> void:
-	if is_finite(_throne_x) or _fall_invulnerability > 0.0:
+	if training_guard or is_finite(_throne_x) or _fall_invulnerability > 0.0:
 		return
 	var remaining := maxi(0, health - maxi(0, amount))
 	if remaining != health:

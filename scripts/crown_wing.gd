@@ -31,7 +31,7 @@ func _ready() -> void:
 			obstacles.append(at + Vector2(roundf(extent.z * 0.35), 0))
 		if i in Paths.LIFTS.get(chapter, []):
 			currents.append(at + Vector2(extent.z - 46, 0))
-		var hook := at + Vector2(70 if i > 0 else 212, -116)
+		var hook := at + Vector2(70 if i > 0 else 264 if chapter == 15 else 212, -116)
 		if chapter in Paths.TOWERS and i in Paths.DANGERS[chapter]:
 			hook.x = at.x + extent.z - 46
 		if chapter == 15 and i in [0, 4, 10, 14, 19]:
