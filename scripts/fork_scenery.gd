@@ -14,7 +14,7 @@ const INK := Color("0d0e23")
 const COLD := Color("76aecb")
 const BRASS := Color("ac734c")
 var _time := 0.0
-var _air := Node2D.new()
+@onready var _air := Node2D.new()
 @onready var _level := get_parent().get_parent()
 
 

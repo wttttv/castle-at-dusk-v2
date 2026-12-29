@@ -35,7 +35,7 @@ func _run() -> void:
 			if junction == 4 and not side:
 				steps = Pilot.JUMPS[4].slice(6)
 			# Recover from a missed ledge without dying or using an upgraded dash.
-			var upper_road := (junction == 4 and not side) or (junction != 4 and side)
+			var upper_road: bool = (junction == 4 and not side) or (junction != 4 and side)
 			if upper_road:
 				var backtracks := {
 					2: [Vector2(4290,458), 3570, []],

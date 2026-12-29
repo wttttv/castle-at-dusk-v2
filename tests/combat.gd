@@ -1,7 +1,7 @@
 extends SceneTree
 
 const LEVELS := ["01_basement", "02_guard_wing", "03_grand_gallery", "04_outer_walk", "05_throne_room"]
-const COUNTS := [6, 8, 13, 7, 7]
+const COUNTS := [6, 8, 13, 8, 7]
 const Player := preload("res://scripts/player.gd")
 const Enemy := preload("res://scripts/melee_enemy.gd")
 
