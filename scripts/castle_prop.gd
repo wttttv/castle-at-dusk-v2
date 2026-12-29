@@ -2,7 +2,8 @@
 extends Node2D
 
 const RELIEFS := preload("res://assets/game/dusk/reliefs.png")
-const TILES := preload("res://assets/game/castle/old_castle_tiles.png")
+const REGALIA := preload("res://assets/game/dusk/regalia.png")
+const EMBLEMS := {2: 0, 5: 1, 7: 2, 9: 3, 11: 4}
 const WALL_LANTERN := preload("res://scenes/props/wall_lantern.tscn")
 const CELL := preload("res://assets/game/dusk/cell.png")
 const PORTALS := preload("res://assets/game/dusk/thresholds.png")
@@ -149,7 +150,12 @@ func _banner() -> void:
 		draw_rect(Rect2(x, y, 4, 2), Color(0.59, 0.33, 0.33, 0.19))
 		draw_rect(Rect2(-x - 4, y + 2, 4, 2), Color(0.08, 0.03, 0.04, 0.23))
 
-	_bat_emblem(Vector2(-17, 43), brass, old_gold)
+	var chapter := int(get_parent().get_parent().get("chapter"))
+	if chapter in EMBLEMS:
+		draw_texture_rect_region(REGALIA, Rect2(-24, 27, 48, 48),
+				Rect2(48 * EMBLEMS[chapter], 547, 48, 48), Color("c2b9ba"))
+	else:
+		_bat_emblem(Vector2(-17, 43), brass, old_gold)
 
 	draw_rect(Rect2(-34, 1, 68, 5), Color("#382d27"))
 	draw_rect(Rect2(-32, 1, 64, 2), brass)
@@ -171,6 +177,8 @@ func _bat_emblem(origin: Vector2, bright: Color, muted: Color) -> void:
 
 
 func _throne() -> void:
+	draw_texture_rect_region(REGALIA, Rect2(-150, -310, 300, 310),
+			Rect2(0, 0, 300, 310), Color("d9baca"))
 	var frame := Color("#32262a")
 	var bronze := Color("#66503a")
 	var brass := Color("#987a4a")
@@ -208,9 +216,13 @@ func _throne() -> void:
 		draw_rect(Rect2(x + 3, -44, 2, 26), brass)
 		draw_rect(Rect2(x - 2, -49, 15, 5), brass)
 		draw_rect(Rect2(x, -50, 11, 2), brass_edge)
-	draw_rect(Rect2(-49, -10, 98, 10), Color("#172220"))
-	draw_texture_rect_region(TILES, Rect2(-46, -9, 92, 9), Rect2(320, 176, 32, 12), Color(1.19, 1.17, 1.12))
-	draw_rect(Rect2(-47, -10, 94, 2), Color("#55543c"))
+	draw_rect(Rect2(-49, -11, 98, 11), Color("201124"))
+	draw_rect(Rect2(-46, -9, 92, 9), Color("52203d"))
+	draw_rect(Rect2(-47, -10, 94, 2), brass)
+	draw_rect(Rect2(-60, -5, 120, 5), frame)
+	draw_rect(Rect2(-58, -4, 116, 2), bronze)
+	for x in [-42, -34, 32, 40]:
+		draw_rect(Rect2(x, -8, 2, 8), brass_edge)
 
 
 func _throne_arch(half_span: int, top: int, bottom: int, tint: Color) -> void:

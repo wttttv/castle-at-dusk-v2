@@ -103,7 +103,14 @@ func _ready() -> void:
 		if not session.race():
 			$HUD.notify("Тестовый бой   ·   F2", 1.6)
 	elif _checkpoint_blood >= 0:
-		$HUD.notify("Путь свободен   ·   идите направо" if _saved_point == Book.Point.CLEARED else "Возвращение к алтарю")
+		if _saved_point != Book.Point.CLEARED:
+			$HUD.notify("Возвращение к алтарю")
+		elif chapter == 5:
+			$HUD.notify("Подойдите к трону")
+		elif side_exit:
+			$HUD.notify("Оба прохода открыты")
+		else:
+			$HUD.notify("Путь свободен   ·   идите направо")
 	player.health_changed.connect(_on_player_health_changed)
 	player.defeated.connect(_restart_after_defeat)
 	player.dash_ability_unlocked.connect(_analytics.dash_unlocked)
@@ -251,7 +258,7 @@ func _clear_court() -> void:
 func _captain_slain() -> void:
 	_save_point(Book.Point.CLEARED)
 	player.refill_health()
-	$HUD.notify("Капитан повержен   ·   путь свободен", 3)
+	$HUD.notify("Капитан повержен   ·   оба прохода открыты", 3)
 	if exit_area.overlaps_body(player):
 		_reach_exit(player)
 

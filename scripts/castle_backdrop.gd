@@ -2,6 +2,7 @@
 extends Node2D
 
 const WALL := preload("res://assets/game/dusk/courses.png")
+const REGALIA := preload("res://assets/game/dusk/regalia.png")
 const REVEAL := preload("res://assets/game/dusk/embrasure.png")
 const SILL := preload("res://assets/game/dusk/sill.png")
 const VAULT := preload("res://assets/game/dusk/arcade.png")
@@ -90,6 +91,20 @@ func _draw() -> void:
 		_draw_piers(apron, tint)
 	for bay in _bays:
 		draw_texture_rect(REVEAL, bay, false, tint)
+	if _chapter == 2:
+		# A single rail for the four high lancets of the guard hall.
+		draw_texture_rect_region(REGALIA, Rect2(2900, 77, 576, 112),
+				Rect2(0, 320, 576, 112), Color("bea49e"))
+	elif _chapter == 11:
+		# Only groups of three have room above the opening for a valance.
+		for i in range(1, _bays.size() - 1):
+			var a := _bays[i - 1]
+			var b := _bays[i]
+			var c := _bays[i + 1]
+			if a.end.y == b.end.y and b.end.y == c.end.y:
+				var pos := Vector2(a.position.x - 12, b.position.y - 52)
+				var bounds := Rect2(pos, Vector2(c.end.x - a.position.x + 24, 112))
+				draw_texture_rect_region(REGALIA, bounds, Rect2(0, 432, 560, 112), Color("c49fa5"))
 	# A structural lintel above the chains, visible in the upper galleries.
 	draw_rect(Rect2(0, 0, room_size.x, 8), Color("171427"))
 	draw_rect(Rect2(0, 5, room_size.x, 2), Color("463e55"))
