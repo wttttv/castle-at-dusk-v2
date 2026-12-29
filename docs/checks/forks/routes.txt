@@ -1,0 +1,44 @@
+Godot 4.7.2 / dev / 9d259e1
+godot --headless --fixed-fps 60 --quit-after 75000 --script res://tests/live_route.gd -- --forks=N
+A separate run for each N. Reported time is in-game time at 60 physics ticks/s.
+Bits 1, 2 and 4 select Copper Belfry, Lunar Archive and Ice Spire, respectively.
+
+--forks=0    Терновый сад / Звёздные часы / Воронье гнездо
+Throne claimed in 706.8 s. Kills 79, parries 15, falls 0, deaths 0, blood 83
+Objects 2188, orphan nodes 0, static bytes 94518646
+Live route passed: all fourteen chapters and coronation.
+
+--forks=1    Медная звонница / Звёздные часы / Воронье гнездо
+Throne claimed in 703.6 s. Kills 80, parries 15, falls 0, deaths 0, blood 84
+Objects 2188, orphan nodes 0, static bytes 94517182
+Live route passed: all fourteen chapters and coronation.
+
+--forks=2    Терновый сад / Лунный архив / Воронье гнездо
+Throne claimed in 700.3 s. Kills 78, parries 15, falls 0, deaths 0, blood 83
+Objects 2188, orphan nodes 0, static bytes 94518602
+Live route passed: all fourteen chapters and coronation.
+
+--forks=3    Медная звонница / Лунный архив / Воронье гнездо
+Throne claimed in 697.1 s. Kills 79, parries 15, falls 0, deaths 0, blood 84
+Objects 2188, orphan nodes 0, static bytes 94517278
+Live route passed: all fourteen chapters and coronation.
+
+--forks=4    Терновый сад / Звёздные часы / Ледяной шпиль
+Throne claimed in 712.3 s. Kills 85, parries 15, falls 0, deaths 0, blood 86
+Objects 2188, orphan nodes 0, static bytes 94517542
+Live route passed: all fourteen chapters and coronation.
+
+--forks=5    Медная звонница / Звёздные часы / Ледяной шпиль
+Throne claimed in 709.1 s. Kills 86, parries 15, falls 0, deaths 0, blood 87
+Objects 2188, orphan nodes 0, static bytes 94516418
+Live route passed: all fourteen chapters and coronation.
+
+--forks=6    Терновый сад / Лунный архив / Ледяной шпиль
+Throne claimed in 705.8 s. Kills 84, parries 15, falls 0, deaths 0, blood 86
+Objects 2188, orphan nodes 0, static bytes 94517482
+Live route passed: all fourteen chapters and coronation.
+
+--forks=7    Медная звонница / Лунный архив / Ледяной шпиль
+Throne claimed in 702.6 s. Kills 85, parries 15, falls 0, deaths 0, blood 87
+Objects 2188, orphan nodes 0, static bytes 94515966
+Live route passed: all fourteen chapters and coronation.
