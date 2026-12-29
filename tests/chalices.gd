@@ -4,7 +4,7 @@ extends SceneTree
 ## jumps but remove patrolling enemies to measure the pickup in isolation.
 const APPROACHES := {
 	12: [Vector2(2645, 508), [2684, 2836]],
-	3: [Vector2(3380, 312), []],
+	3: [Vector2(2905, 312), [3217]],
 	13: [Vector2(108, 1694), []],
 	9: [Vector2(746, 476), [866, 1048, 1232]],
 	14: [Vector2(4540, 425), [4544, 4640]],
