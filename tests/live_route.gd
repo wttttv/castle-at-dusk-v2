@@ -15,6 +15,8 @@ const ACTIONS := [&"attack", &"feed", &"jump", &"move_right", &"move_left", &"cr
 var _seal_pilot := preload("res://tests/support/seal_driver.gd").new()
 var _args := OS.get_cmdline_user_args()
 var _branches := 7 if "--towers" in _args else 5 if "--mixed" in _args else 0
+var _via_ferry := "--ferry" in _args
+var _crossed := false
 var _swift := "--swift" in _args
 # Perturb the ordinary corridors. Guardians, trials and the switchbacks keep
 # their own control policies so a comparison isolates the approach to each one.
@@ -72,6 +74,9 @@ func _run() -> void:
 				_fail("Unexpected pause on entry")
 				return
 		if level.finished:
+			if _via_ferry and not _crossed:
+				_fail("The rider missed the cable car")
+				return
 			var expected := Route.ROUTE.duplicate()
 			for bit in 3:
 				if _branches & (1 << bit):
@@ -91,6 +96,7 @@ func _run() -> void:
 			for action in ACTIONS:
 				Input.action_release(action)
 			_visited.clear()
+			_crossed = false
 			_falls = 0
 			_release_jump = -1
 			level.get_node("HUD/Finish/Copy/Restart").pressed.emit()
@@ -171,6 +177,16 @@ func _jump(boosted: bool) -> void:
 
 func _drive(level, hero) -> void:
 	var pos: Vector2 = hero.position
+	if _via_ferry and level.chapter == 10 and not _crossed and pos.x >= 1160:
+		var car = level.get_node("SkyFerry")
+		if car.aboard() and car.state == car.State.DOCKED:
+			_crossed = true
+			print("  Sky ferry crossed with ", hero.health, " HP")
+		else:
+			if hero.is_on_floor() and pos.y > 408 and pos.x < 1260:
+				_jump(false)
+			_walk(1 if pos.x < 1196 else 0)
+			return
 	var jumps: Array = Wings.JUMPS[level.chapter] if level.chapter in Wings.JUMPS else Route.JUMPS[level.chapter]
 	if level.chapter in Route.SIDE_JUMPS and _branches & (1 << (level.chapter - 2)):
 		var cut: int = 6 if level.chapter == 4 else jumps.size()

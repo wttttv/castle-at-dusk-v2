@@ -11,6 +11,7 @@
 [ext_resource type="PackedScene" path="res://scenes/enemies/vampire_hunter.tscn" id="hunter"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/terrible_knight.tscn" id="terrible_knight"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/mage.tscn" id="mage"]
+[ext_resource type="Script" path="res://scripts/sky_ferry.gd" id="ferry"]
 [ext_resource type="Script" path="res://scripts/roof_sky.gd" id="sky"]
 [ext_resource type="Script" path="res://scripts/roof_structure.gd" id="architecture"]
 [ext_resource type="Shader" path="res://shaders/roof_sky.gdshader" id="shader"]
@@ -206,6 +207,10 @@ slit_window = false
 [node name="Windows" type="Node2D" parent="."]
 z_index = -2
 
+[node name="SkyFerry" type="Node2D" parent="."]
+z_index = -1
+script = ExtResource("ferry")
+
 [node name="Decor" type="Node2D" parent="."]
 z_index = -1
 
@@ -236,8 +241,8 @@ kind = 3
 position = Vector2(992, 372)
 support = 70.0
 
-[node name="Lantern1200" parent="Decor" instance=ExtResource("lantern")]
-position = Vector2(1200, 346)
+[node name="StationLantern" parent="Decor" instance=ExtResource("lantern")]
+position = Vector2(1132, 346)
 support = 70.0
 
 [node name="Gargoyle1484" type="Node2D" parent="Decor"]
@@ -246,8 +251,8 @@ script = ExtResource("castle_prop")
 kind = 3
 
 [node name="Lantern1600" parent="Decor" instance=ExtResource("lantern")]
-position = Vector2(1600, 386)
-support = 70.0
+position = Vector2(1600, 408)
+support = 48.0
 
 [node name="Lantern1920" parent="Decor" instance=ExtResource("lantern")]
 position = Vector2(1920, 454)
