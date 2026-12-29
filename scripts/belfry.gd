@@ -11,7 +11,7 @@ static func bell(layer: Node2D, pivot: Vector2, scale: float, angle: float, tint
 	# Leave the beam and its load chain fixed, rotate the casting about the axle.
 	layer.draw_set_transform(pivot, 0, Vector2.ONE * scale)
 	var height := ceili((layer.to_global(pivot).y + 40) / scale)
-	height = clampi(height, 18, 660)
+	height = clampi(height, 18, 2048)
 	layer.draw_rect(Rect2(-2, -height, 4, height), INK * tint)
 	for y in range(-9, -height, -12):
 		layer.draw_rect(Rect2(-3, y - 10, 6, 8), EDGE * tint, false, 2)

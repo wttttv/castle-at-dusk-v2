@@ -270,9 +270,7 @@ func _play_hit_sound(away: float) -> void:
 
 
 func blood_value() -> int:
-	if passive:
-		return 1
-	return 3 if armored or spellcaster else 2
+	return 1
 
 
 func _boss_bite_available() -> bool:
@@ -335,6 +333,10 @@ func finish_drain() -> void:
 
 
 func _defeat(method: String) -> void:
+	if _state == State.DEFEATED:
+		return
+	if boss_target and is_instance_valid(_player):
+		_player.collect_blood(3)
 	_stun = 0
 	_state = State.DEFEATED
 	_elapsed = 0.0

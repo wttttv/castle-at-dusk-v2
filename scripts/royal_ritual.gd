@@ -156,7 +156,7 @@ func _meet_blade() -> void:
 		return
 	_already_hit = true
 	if _player.can_parry(blade.x, true):
-		_player.parry()
+		_player.parry(true)
 		z_index = maxi(_player.z_index, _regent.z_index) + 1
 		_return_from = blade
 		_return_time = 0.0

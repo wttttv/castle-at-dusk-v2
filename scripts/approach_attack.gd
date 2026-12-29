@@ -99,7 +99,7 @@ func advance(delta: float, hero: Player) -> bool:
 		return false
 	_spent = true
 	if kind in [Kind.BASH, Kind.COGS, Kind.FEATHERS] and hero.can_parry(global_position.x, true):
-		hero.parry()
+		hero.parry(true)
 		_audio.play_at(hero.global_position, Sound.RICOCHET, -16.0)
 		stop()
 		return true

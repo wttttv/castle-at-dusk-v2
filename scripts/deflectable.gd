@@ -30,8 +30,9 @@ func _physics_process(delta: float) -> void:
 	var target := hit.get_collider()
 	var player := target as Player
 	if player != null and player.is_physics_processing():
+		_player_contact()
 		if player.can_parry(global_position.x, true):
-			player.parry()
+			player.parry(true)
 			reflected = true
 			_time = 0.0
 			collision_mask = 5
@@ -46,6 +47,10 @@ func _physics_process(delta: float) -> void:
 	_time = 0.0
 	_on_hit()
 	queue_redraw()
+
+
+func _player_contact() -> void:
+	pass
 
 
 func _update_flight() -> void:

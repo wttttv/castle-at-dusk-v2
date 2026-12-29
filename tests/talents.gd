@@ -57,13 +57,14 @@ func _dash_length() -> float:
 
 func _dash() -> void:
 	await _arena(162)
-	var short := await _dash_length()
+	var base := await _dash_length()
+	_expect(hero.dash_interval() == 2.5 and hero.dash_cooldown_remaining > 2.25, "Base dash waits 2.5 seconds")
 	await _arena(162)
 	hero.blood_drinks = 5
 	hero.buy_skill(Blood.DASH)
 	var full := await _dash_length()
-	print("Dash travel in pixels ", short, " / ", full)
-	_expect(short > 55 and short < 66 and absf(full - short * 2) < 0.1, "Base covers half, rank I restores range")
+	print("Dash travel in pixels ", base, " / ", full)
+	_expect(absf(base - 123) < 0.1 and absf(full - base) < 0.1 and hero.dash_interval() == 1.5, "Full reach, rank I cuts one second")
 	for rank in 3:
 		await _arena(48)
 		hero.blood_drinks = 20
@@ -108,6 +109,19 @@ func _combat() -> void:
 		and hero.talent_cooldowns[Blood.PARRY] > 5, "Next sword contact doubled once")
 	hero.parry()
 	_expect(not hero._riposte, "No re-arm during six-second delay")
+	await _frames(370)
+	hero.parry(true)
+	_expect(not hero._riposte, "Returning a projectile grants no charge")
+	hero.parry()
+	target.position.x += 130
+	await _fresh_attack()
+	_expect(not hero._riposte and hero.talent_cooldowns[Blood.PARRY] > 5.9, "Commit a charge even on a miss")
+	await _frames(37)
+	target.position.x -= 130
+	hp = target.health
+	await _fresh_attack()
+	await _frames(36)
+	_expect(target.health == hp - 20, "No banked bonus after an empty swing")
 	for rank in 3:
 		hero.buy_skill(Blood.WEAPON)
 		_expect(hero.sword_damage() == [22, 25, 25][rank], "Weapon damage increases by two then three")

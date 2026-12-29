@@ -36,7 +36,7 @@ const FEED_COOLDOWN := 5.0
 const FEED_HEAL_FRACTION := 0.15
 const REPEAT_WINDOW := 0.72
 const EXTRA_HEAL := 5
-const DASH_COOLDOWN := 1.5
+const DASH_COOLDOWN := 2.5
 const DASH_DURATION := 0.16
 const DASH_SPEED := 738.0
 const DASH_DAMAGE := 10
@@ -101,7 +101,7 @@ var talent_cooldowns := {Blood.WEAPON: 0.0, Blood.PARRY: 0.0, Blood.ARMOR: 0.0}
 var _daylight := false
 var _talent_rng := RandomNumberGenerator.new()
 var _riposte := false
-var _parry_swing := -1
+var _empowered_swing := false
 var _critical_checked := false
 var _special_time := 0.0
 var _special_kind := -1
@@ -311,7 +311,10 @@ func _physics_process(delta: float) -> void:
 			if frame_index >= FIRST_STRIKE_FRAME and frame_index <= LAST_STRIKE_FRAME:
 				if not _swing_played:
 					_swing_played = true
+					if _empowered_swing:
+						_special(Blood.PARRY)
 					_audio.play_at(global_position, Sound.LIGHT_SWINGS.pick_random(), -21.0)
+				get_tree().call_group(&"suspended", &"on_sword", strike.global_position, _facing, swing_number)
 				_hit_targets(strike, sword_damage(), "sword")
 			_attack_time += delta
 			return
@@ -387,6 +390,11 @@ func _update_attack_input(axis: float, delta: float) -> void:
 	_countering = false
 	_return_swing = not _return_swing and _chain_window > 0.0
 	swing_number += 1
+	# Commit the charge on the next swing, even on a miss or a guard.
+	_empowered_swing = _riposte
+	if _empowered_swing:
+		_riposte = false
+		talent_cooldowns[Blood.PARRY] = Blood.COUNTER_DELAY
 	_critical_checked = false
 	_attack_time = 0.0
 	_attack_buffer = 0.0
@@ -432,10 +440,14 @@ func repeat_ready() -> bool:
 	return _repeat_window > 0 and dash_form() == Blood.WING
 
 
+func dash_interval() -> float:
+	return DASH_COOLDOWN - (1.0 if rank(Blood.DASH) >= 1 else 0.0)
+
+
 func dash_readiness() -> float:
 	if repeat_ready():
 		return 1.0
-	return 1.0 - dash_cooldown_remaining / DASH_COOLDOWN
+	return 1.0 - dash_cooldown_remaining / dash_interval()
 
 
 func _try_start_dash(axis: float) -> bool:
@@ -453,7 +465,7 @@ func _try_start_dash(axis: float) -> bool:
 	_dash_form = dash_form()
 	_repeat_window = 0.0
 	_repeat_armed = _dash_form == Blood.WING and not repeat
-	dash_cooldown_remaining = DASH_COOLDOWN
+	dash_cooldown_remaining = dash_interval()
 	_dash_rank = rank(Blood.DASH)
 	if _dash_rank >= 2:
 		_phase_through_enemies()
@@ -483,7 +495,7 @@ func _update_dash(delta: float) -> void:
 	var damage := FANG_DAMAGE if fang else DASH_DAMAGE
 	var hit_count := _hit_targets(_dash_strike, damage, "dash") if _dash_rank >= 2 else 0
 	var start := position
-	velocity = Vector2(_facing * DASH_SPEED * (0.5 if _dash_rank == 0 else 1.0), 0.0)
+	velocity = Vector2(_facing * DASH_SPEED, 0.0)
 	move_and_slide()
 	# Sweep only over the travel allowed by the terrain.
 	var travel := position - start
@@ -671,6 +683,8 @@ func buy_skill(branch: int) -> bool:
 		set_daylight(_daylight)
 	if branch == Blood.BITE and rank(branch) == 1:
 		feed_cooldown_remaining = maxf(0, feed_cooldown_remaining - 1.0)
+	if branch == Blood.DASH and rank(branch) == 1:
+		dash_cooldown_remaining = maxf(0, dash_cooldown_remaining - 1.0)
 	if branch == Blood.DASH and rank(branch) == 2:
 		dash_ability_unlocked.emit()
 	get_node("/root/CastleSave").checkpoint(get_parent())
@@ -684,7 +698,7 @@ func can_parry(source_x: float, ranged := false) -> bool:
 		and (source_x - global_position.x) * _facing > 0)
 
 
-func parry() -> void:
+func parry(ranged := false) -> void:
 	# Change the pose on contact. Keep the same attack clock, hit list and
 	# contact column whether the attacker updates before or after the player.
 	_countering = true
@@ -693,9 +707,8 @@ func parry() -> void:
 	_hit_grace = 0.24
 	Flash.burst(self, Vector2(18 * _facing, -33), Color("8cfcff"))
 	_audio.play_at(global_position, Sound.PARRY, -14.5)
-	if rank(Blood.PARRY) == 3 and talent_cooldowns[Blood.PARRY] <= 0:
+	if not ranged and rank(Blood.PARRY) == 3 and talent_cooldowns[Blood.PARRY] <= 0:
 		_riposte = true
-		_parry_swing = swing_number
 	parried.emit()
 
 
@@ -822,6 +835,17 @@ func _feed_reachable(enemy: Node2D) -> bool:
 	return get_world_2d().direct_space_state.intersect_ray(ray).is_empty()
 
 
+func collect_blood(amount: int) -> void:
+	if amount <= 0:
+		return
+	var before := skills.points(blood_drinks)
+	blood_drinks += amount
+	var earned := skills.points(blood_drinks) > before
+	blood_gained.emit(amount, earned)
+	if earned:
+		_audio.play_at(global_position, Sound.SKILL, -17.0)
+
+
 func _update_feed(delta: float) -> void:
 	if not is_instance_valid(_feed_target) or not _feed_target.is_being_drained() or not _feed_reachable(_feed_target):
 		_end_feed()
@@ -836,13 +860,7 @@ func _update_feed(delta: float) -> void:
 		var reward: int = _feed_target.blood_value() if not boss else 0
 		_feed_target.finish_drain()
 		_end_feed()
-		var previous := skills.points(blood_drinks)
-		blood_drinks += reward
-		var earned := skills.points(blood_drinks) > previous
-		if reward > 0:
-			blood_gained.emit(reward, earned)
-		if earned:
-			_audio.play_at(global_position, Sound.SKILL, -17.0)
+		collect_blood(reward)
 		feed_cooldown_remaining = bite_interval()
 		var daylight_heal := 10 if rank(Blood.ARMOR) >= 2 else DAY_FEED_HEAL
 		var healing := daylight_heal if _daylight else roundi(MAX_HEALTH * FEED_HEAL_FRACTION)
@@ -1002,7 +1020,7 @@ func _hit_targets(hitbox: ShapeCast2D, damage: int, method: String) -> int:
 		if _move_hits.has(id):
 			continue
 		var sword: bool = method == "sword" and target.is_in_group(&"enemies")
-		var reply: bool = sword and _riposte and swing_number > _parry_swing
+		var reply: bool = sword and _empowered_swing
 		var critical: bool = (sword and not reply and not _critical_checked and rank(Blood.WEAPON) == 3
 				and talent_cooldowns[Blood.WEAPON] <= 0 and _talent_rng.randf() < Blood.CRITICAL_CHANCE)
 		var hp: int = target.health if sword else 0
@@ -1010,11 +1028,7 @@ func _hit_targets(hitbox: ShapeCast2D, damage: int, method: String) -> int:
 			_move_hits[id] = true
 			if sword and target.health < hp:
 				_critical_checked = true
-				if reply:
-					_riposte = false
-					talent_cooldowns[Blood.PARRY] = Blood.COUNTER_DELAY
-					_special(Blood.PARRY)
-				elif critical:
+				if critical:
 					talent_cooldowns[Blood.WEAPON] = Blood.CRITICAL_DELAY
 					_special(Blood.WEAPON)
 			elif sword:

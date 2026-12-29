@@ -291,7 +291,7 @@ script = ExtResource("castle_prop")
 kind = 2
 
 [node name="Bell285" type="Node2D" parent="Decor"]
-position = Vector2(285, 982)
+position = Vector2(285, 1024)
 script = ExtResource("wing_ornament")
 kind = 1
 
@@ -310,7 +310,7 @@ position = Vector2(834, 1016)
 support = -1016.0
 
 [node name="Bell1000" type="Node2D" parent="Decor"]
-position = Vector2(1002, 888)
+position = Vector2(1002, 930)
 script = ExtResource("wing_ornament")
 kind = 1
 
@@ -337,7 +337,7 @@ position = Vector2(2096, 838)
 support = -838.0
 
 [node name="Bell2190" type="Node2D" parent="Decor"]
-position = Vector2(2190, 710)
+position = Vector2(2190, 752)
 script = ExtResource("wing_ornament")
 kind = 1
 
@@ -350,7 +350,7 @@ position = Vector2(3134, 672)
 support = -672.0
 
 [node name="Bell3360" type="Node2D" parent="Decor"]
-position = Vector2(3360, 544)
+position = Vector2(3360, 586)
 script = ExtResource("wing_ornament")
 kind = 1
 
@@ -373,12 +373,12 @@ position = Vector2(4406, 514)
 support = -514.0
 
 [node name="Bell4510" type="Node2D" parent="Decor"]
-position = Vector2(4510, 386)
+position = Vector2(4510, 428)
 script = ExtResource("wing_ornament")
 kind = 1
 
 [node name="Bell4880" type="Node2D" parent="Decor"]
-position = Vector2(4868, 292)
+position = Vector2(4868, 334)
 script = ExtResource("wing_ornament")
 kind = 1
 
@@ -391,7 +391,7 @@ position = Vector2(5136, 378)
 support = -378.0
 
 [node name="Bell5304" type="Node2D" parent="Decor"]
-position = Vector2(5304, 250)
+position = Vector2(5304, 292)
 script = ExtResource("wing_ornament")
 kind = 1
 

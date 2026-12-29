@@ -14,11 +14,16 @@ const HALO := preload("res://assets/game/dusk/halo.png")
 @export var support := 0.0
 var _time := 0.0
 var _flicker := 0.0
+var _pendulum := preload("res://scripts/swinging_fixture.gd").new()
+var _rest: Vector2
 
 
 func _ready() -> void:
 	set_process(false)
 	if not Engine.is_editor_hint():
+		_rest = position
+		if support < 0:
+			add_to_group(&"suspended")
 		get_node("/root/CastleSave").settings_changed.connect(_motion)
 		_motion()
 
@@ -27,13 +32,31 @@ func _motion() -> void:
 	set_process(get_node("/root/CastleSave").settings.motion)
 	if not is_processing():
 		_flicker = 0.0
+		_pendulum.reset()
+		if support < 0:
+			rotation = 0
+			position = _rest
 		light.energy = _steady_energy * 0.6
 		light.position = _flame_position
 	queue_redraw()
 
 
+func on_sword(at: Vector2, facing: int, swing: int) -> void:
+	if support >= 0 or not _pendulum.touch(at, global_position, Vector2(12, 19), facing, swing, -support):
+		return
+	var audio = get_node("/root/CastleAudio")
+	audio.play_at(global_position, audio.CHAINS, -22.0, 1.55)
+	if not is_processing():
+		_pendulum.reset()
+
+
 func _process(delta: float) -> void:
 	_time += delta
+	if support < 0 and (_pendulum.speed != 0 or _pendulum.angle != 0):
+		rotation = _pendulum.advance(delta, -support)
+		# Rotate chain, lamp and its light together around the overhead pin.
+		var pin := Vector2(0, support)
+		position = _rest + pin - pin.rotated(rotation)
 	var field: Rect2 = get_node("/root/CastleScreen").field
 	if not field.grow(140).has_point(get_global_transform_with_canvas().origin):
 		return

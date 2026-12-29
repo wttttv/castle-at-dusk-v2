@@ -50,7 +50,7 @@ func _run() -> void:
 	Input.action_release("feed")
 	Input.action_release("attack")
 	await _frames(42)
-	if not _check(hero.blood_drinks == 7 and hero.health == 100, "Queued bite beats repeat attack"):
+	if not _check(hero.blood_drinks == 6 and hero.health == 100, "Queued bite beats repeat attack"):
 		return
 	hero.receive_hit(15, 1)
 	hero.receive_hit(25, 1)

@@ -43,6 +43,11 @@ func _run() -> void:
 				and hero.blood_drinks == 65 and hero.feed_cooldown_remaining > 3.8
 				and hero.feed_cooldown_remaining < 4 and not hero._try_start_feed(), "25 × 1.5, 15 HP, four-second cooldown")
 		print("  ", boss.name, " ", before - boss.health, " damage, ", hero.health - 42, " restored")
+		if chapter != 5:
+			boss.take_damage(999, "sword")
+			boss.take_damage(999, "sword")
+			_expect(hero.blood_drinks == 68 and current_scene._checkpoint_blood == 68,
+					"Exactly three drops credited before the cleared gate is saved")
 	await _prepare(12)
 	hero.blood_drinks = 45
 	hero.skills.restore([Blood.BITE, Blood.BITE, Blood.BITE], 45)

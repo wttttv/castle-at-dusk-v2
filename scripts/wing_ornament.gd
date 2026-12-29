@@ -17,11 +17,14 @@ const HEARTH := preload("res://assets/game/dusk/hearth.png")
 
 var _ticks := 0.0
 var _frame := 0
+var _pendulum := preload("res://scripts/swinging_fixture.gd").new()
 
 
 func _ready() -> void:
 	set_process(false)
 	if not Engine.is_editor_hint():
+		if kind == Kind.BELL:
+			add_to_group(&"suspended")
 		get_node("/root/CastleSave").settings_changed.connect(_motion)
 		_motion()
 	if kind == Kind.KILN:
@@ -37,13 +40,29 @@ func _ready() -> void:
 	_ticks = fposmod(position.x, 79.0)
 
 
+func on_sword(at: Vector2, facing: int, swing: int) -> void:
+	var center := to_global(Vector2(0, 43).rotated(_pendulum.angle))
+	if not _pendulum.touch(at, center, Vector2(31, 33), facing, swing, 55):
+		return
+	var audio = get_node("/root/CastleAudio")
+	audio.play_at(center, audio.BELL, -12, 0.84 + 0.12 * (int(position.x) % 4))
+	if not is_processing():
+		_pendulum.reset()
+
+
 func _motion() -> void:
 	set_process(get_node("/root/CastleSave").settings.motion)
+	if not is_processing():
+		_pendulum.reset()
+		queue_redraw()
 	if kind == Kind.RAIN:
 		visible = is_processing()
 
 
 func _process(delta: float) -> void:
+	if kind == Kind.BELL and (_pendulum.angle != 0 or _pendulum.speed != 0):
+		_pendulum.advance(delta, 55)
+		queue_redraw()
 	_ticks += delta * (24.0 if kind == Kind.RAIN else 12.0)
 	var tick := floori(_ticks)
 	if tick == _frame:
@@ -72,7 +91,7 @@ func _kiln() -> void:
 
 
 func _bell() -> void:
-	Belfry.bell(self, Vector2.ZERO, 1.25, sin(_frame * 0.13) * 0.12, Color("e6d3be"))
+	Belfry.bell(self, Vector2.ZERO, 1.25, _pendulum.angle, Color("e6d3be"))
 
 
 func _sluice() -> void:

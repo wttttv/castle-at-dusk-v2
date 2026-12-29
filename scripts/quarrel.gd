@@ -4,6 +4,11 @@ const SPEED := 412.0
 const SPARKS := [Vector2(-30, -12), Vector2(-9, -17), Vector2(-17, 7), Vector2(6, -16), Vector2(-32, 3)]
 
 
+func _player_contact() -> void:
+	if is_instance_valid(caster):
+		caster.engaged = true
+
+
 func _on_return() -> void:
 	$Shaft.modulate = Color("99ffff")
 	queue_redraw()

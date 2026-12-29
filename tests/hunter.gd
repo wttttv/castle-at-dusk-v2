@@ -109,7 +109,7 @@ func _run() -> void:
 		if hunter._deflect > 0:
 			break
 	Input.action_release("attack")
-	if not _check(hunter._deflect > 0 and hunter.health == 37 and hunter.blood_value() == 4,
+	if not _check(hunter._deflect > 0 and hunter.health == 37 and hunter.blood_value() == 2,
 			"Two hits land and the hunter deflects the third held swing"):
 		return
 	await _frames(24)
@@ -130,7 +130,28 @@ func _run() -> void:
 		await _frames(52)
 	if not _check(hunter.health == 17 and hunter._guard_delay <= 0, "Deliberately spaced swings are not deflected"):
 		return
-	print("Hunter passed: anti-spam guard, counters, aim, flight, crouch, jump, cover, both parries, bite, cutlass and interruption.")
+	await _start(42)
+	await _frames(5)
+	hunter.take_damage(5, "sword")
+	hero.position.x = hunter.position.x - 435
+	var start := hunter.position.x
+	await _frames(105)
+	if not _check(hunter.engaged and not hunter.pursuing, "Retreat has a grace period"):
+		return
+	await _frames(30)
+	if not _check(hunter.pursuing and hunter.velocity.x < -Player.SPEED, "Pursuit overrides the crossbow beyond sight"):
+		return
+	for i in 150:
+		await physics_frame
+		if not hunter.pursuing:
+			break
+	if not _check(hunter.position.x < start - 300 and not hunter.pursuing and hunter.engaged, "Chase until back within reach"):
+		return
+	hero.position.x = 1140
+	await _frames(132)
+	if not _check(hunter.pursuing and hunter.velocity.x > Player.SPEED, "A second retreat triggers pursuit in reverse"):
+		return
+	print("Hunter passed: pursuit, anti-spam guard, counters, aim, flight, crouch, jump, cover, both parries, bite, cutlass and interruption.")
 	quit()
 
 

@@ -77,6 +77,7 @@ var _transition := 0.0
 var _delay := 0.0
 var _last_swing := -1
 var _rung := [-3.0, -3.0, -3.0]
+var _ring_side := [-1, -1, -1]
 var _platforms: Array[StaticBody2D] = []
 
 @onready var _audio := get_node("/root/CastleAudio") as Sound
@@ -231,6 +232,15 @@ func _update_target(delta: float) -> void:
 		return
 	if _last_swing == _player.swing_number or not _player.is_striking():
 		return
+	if _chapter == 7 and goal == "high":
+		for i in 3:
+			if i == targets[step]:
+				continue
+			var offset := to_global(_socket(i)) - _player.strike.global_position
+			if absf(offset.x) <= 33 and absf(offset.y) <= 24:
+				_last_swing = _player.swing_number
+				_ring(i)
+				return
 	if absf(diff.x - _player.strike.position.x) > 33 or absf(diff.y + 26) > 24:
 		return
 	_last_swing = _player.swing_number
@@ -242,10 +252,15 @@ func _update_target(delta: float) -> void:
 		_audio.play_armor_hit(target_position(), Sound.Metal.SHIELD)
 
 
+func _ring(index: int) -> void:
+	_rung[index] = _time
+	_ring_side[index] = -_player._facing
+	_audio.play_at(to_global(_socket(index)), Sound.BELL, -10, [0.85, 1.0, 1.27][index])
+
+
 func _complete_step() -> void:
 	if _chapter == 7 and goal == "high":
-		_rung[targets[step]] = _time
-		_audio.play_at(target_position(), Sound.BELL, -10, [0.85, 1.0, 1.27][targets[step]])
+		_ring(targets[step])
 	elif goal != "duel":
 		_audio.play_at(target_position(), Sound.WARD_BREAK, -14, 0.9 + step * 0.08)
 	hits = 0
@@ -331,9 +346,9 @@ func _draw() -> void:
 
 func _draw_bell(i: int, at: Vector2, active: bool, fade: float) -> void:
 	var age: float = _time - _rung[i]
-	var kick := exp(-age * 3.2)
+	var kick := exp(-age * 2.2)
 	var motion: bool = get_node("/root/CastleSave").settings.motion
-	var angle := sin(age * 20) * kick * 0.56 + sin(_time * 2 + i) * 0.045 if motion else 0.0
+	var angle := sin(age * 13) * kick * 0.65 * int(_ring_side[i]) if motion else 0.0
 	var tint := Color.WHITE if active or age < 0.5 else Color("aca3dba0")
 	tint.a *= fade
 	Belfry.bell(self, at - Vector2(0, 20), 0.71, angle, tint)
