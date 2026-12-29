@@ -10,18 +10,16 @@ func _initialize() -> void:
 func _run() -> void:
 	var save := root.get_node("CastleSave")
 	var before := int(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT))
-	var path: String = Book.MENU
 	var titles := {}
-	for chapter in [0] + Book.ROUTE:
-		if chapter != 0 and not _check(path == save.level_path(chapter), "Route and Continue lead to the same scene"):
+	for chapter in Book.LEVELS.size():
+		var path: String = Book.MENU if chapter == 0 else save.level_path(chapter)
+		if not _check(not path.is_empty(), "Missing route to chapter %d" % chapter):
 			return
 		var packed := load(path) as PackedScene
 		if not _check(packed != null, "Load " + path):
 			return
 		var room := packed.instantiate()
-		if chapter == 0:
-			path = save.level_path(1)
-		else:
+		if chapter != 0:
 			if not _check(room.chapter == chapter and not room.level_title.is_empty() and not titles.has(room.level_title),
 					"Unique title and chapter for " + path):
 				room.free()
@@ -31,14 +29,24 @@ func _run() -> void:
 					"Checkpoint matches save rules in " + path):
 				room.free()
 				return
-			path = room.next_level
+			# Both choices must rejoin at the same next chapter.
+			var index := Book.ordinal(chapter)
+			var expected: String = save.level_path(Book.ROUTE[index]) if index < Book.ROUTE.size() else ""
+			if not _check(room.next_level == expected, "Wrong exit from " + path):
+				room.free()
+				return
+			if chapter in Book.FORKS:
+				for option in Book.FORKS[chapter]:
+					if not _check(Book.ordinal(option) == index + 1, "Broken fork at " + path):
+						room.free()
+						return
 		# A failed or cancelled scene switch frees the room before _ready.
 		room.free()
 	await process_frame
 	var after := int(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT))
-	if not _check(path.is_empty() and after == before, "No hanging exits or orphaned nodes (%d -> %d)" % [before, after]):
+	if not _check(after == before, "No orphaned nodes (%d -> %d)" % [before, after]):
 		return
-	print("Scene lifetime passed: title, 14 linked rooms, distinct labels, anchors and off-tree cleanup.")
+	print("Scene lifetime passed: title, 17 linked rooms, distinct labels, anchors and off-tree cleanup.")
 	quit(0)
 
 

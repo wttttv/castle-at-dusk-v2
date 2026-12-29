@@ -110,7 +110,7 @@ func _ready() -> void:
 	$HUD.update_health(player.health, player.max_health)
 	exit_area.set_collision_mask_value(PLAYER_TRIGGER_LAYER, true)
 	exit_area.body_entered.connect(_reach_exit)
-	# The two gallery exits share the same tower, one on each storey.
+	# The upper and lower doors in the gallery open the same choice of towers.
 	for prop in $Decor.get_children():
 		if prop is DoorProp and prop.kind == DoorProp.DOOR and is_equal_approx(prop.position.x, exit_area.position.x):
 			prop.watch_exit(self)

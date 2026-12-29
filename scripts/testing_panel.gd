@@ -82,12 +82,11 @@ func _ready() -> void:
 	_panel.name = "Panel"
 	_panel.oversampling_with_scale = Control.OVERSAMPLING_WITH_SCALE_ENABLED
 	_panel.add_theme_stylebox_override("panel", UI.frame())
-	_title = UI.label(_panel, Vector2(INSET, 14), 285, 19, UI.IVORY)
-	_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	_title = UI.label(_panel, Vector2.ZERO, 285, 19, UI.IVORY)
 	_title.text = "Панель тестирования"
-	_note = UI.label(_panel, Vector2(INSET, 41), 300, 12)
+	_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	_note = UI.label(_panel, Vector2.ZERO, 300, 12)
 	_note.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-	_note.text = "Поход и рекорды не изменятся"
 	_back = _button(_panel, "Back", "Закрыть", close)
 	if _level and _level.session and not _level.finished:
 		_apply = _button(_panel, "Apply", "Применить", _apply_to_test, true)
@@ -126,6 +125,8 @@ func _layout() -> void:
 	var zoom := minf(1.75, (CastleScreen.height - 22.0) / _panel.size.y) if _tall else 1.0
 	_panel.scale = Vector2.ONE * zoom
 	_panel.position = (CastleScreen.middle() - _panel.size * zoom * 0.5).round()
+	_title.position = Vector2(INSET, 14)
+	_note.position = Vector2(INSET, 41)
 	_width = int(_panel.size.x) - INSET * 2
 	_back.position = Vector2(_panel.size.x - INSET - 91, 20)
 	_back.size = Vector2(91, 34)
