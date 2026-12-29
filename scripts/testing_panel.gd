@@ -91,9 +91,6 @@ func _ready() -> void:
 	_back = _button(_panel, "Back", "Закрыть", close)
 	if _level and _level.session and not _level.finished:
 		_apply = _button(_panel, "Apply", "Применить", _apply_to_test, true)
-	for label in [_title, _note]:
-		label.oversampling_with_scale = Control.OVERSAMPLING_WITH_SCALE_ENABLED
-		label.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	for i in TABS.size():
 		_tab_buttons.append(_button(_panel, "Tab%d" % i, TABS[i], _choose.bind(i)))
 	_grid.name = "Grid"
@@ -244,7 +241,7 @@ func _loadout() -> void:
 	var label_width := 112 if _tall else 153
 	for branch in Blood.NAMES.size():
 		var y := roundf(stride * branch)
-		var heading := UI.label(_grid, Vector2(0, y + roundf(stride * 0.5) - 13), label_width, 13)
+		var heading := UI.label(_grid, Vector2(0, y + roundf(stride * 0.5) - 10), label_width, 13)
 		heading.text = Blood.NAMES[branch]
 		heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 		var cell_width := (_width + GAP - label_width) / 4.0

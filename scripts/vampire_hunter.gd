@@ -150,6 +150,24 @@ func take_damage(amount: int, method := "") -> bool:
 	return true
 
 
+func _jump_lift() -> float:
+	if pursuing:
+		var air = get_tree().current_scene.get("currents")
+		if air is Array:
+			for origin: Vector2 in air:
+				var gap := global_position - origin
+				if absf(gap.x) <= 78 and absf(gap.y) < 9:
+					return Player.UPDRAFT_SPEED
+	return JUMP_LIFT
+
+
+func _play_takeoff_sound() -> void:
+	if velocity.y < -JUMP_LIFT:
+		_audio.play_at(global_position, Sound.UPDRAFT, -21.0)
+	else:
+		super()
+
+
 func _try_attack_jump(_distance: float, _delta: float) -> bool:
 	# Close with a blade. Keep ordinary jumps across gaps and onto ledges.
 	return false

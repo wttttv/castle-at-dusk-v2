@@ -33,6 +33,9 @@ var _last_known := -1
 
 
 func _initialize() -> void:
+	for option in _args:
+		if option.begins_with("--forks="):
+			_branches = clampi(int(option.trim_prefix("--forks=")), 0, 7)
 	preload("res://tests/support/path_driver.gd").install(self, _branches)
 	_run.call_deferred()
 

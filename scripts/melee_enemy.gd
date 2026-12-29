@@ -553,7 +553,13 @@ func _try_attack_jump(distance: float, delta: float) -> bool:
 	return _plan_jump(target, delta, false, true)
 
 
+func _jump_lift() -> float:
+	return JUMP_LIFT
+
+
 func _plan_jump(target: Vector2, delta: float, uphill: bool, attack_jump := false) -> bool:
+	var lift := _jump_lift()
+	var rise := 138.0 if lift > JUMP_LIFT else JUMP_RISE
 	var direction := signf(target.x - global_position.x)
 	var directions := [direction] if absf(target.x - global_position.x) >= 12.0 else [-1.0, 1.0]
 	var offsets := [0.0] + LANDING_OFFSETS if attack_jump else LANDING_OFFSETS
@@ -572,7 +578,7 @@ func _plan_jump(target: Vector2, delta: float, uphill: bool, attack_jump := fals
 	for side: float in directions:
 		for offset: float in offsets:
 			var ahead := global_position + Vector2(side * offset, 0.0)
-			var landing := _floor_at(ahead, JUMP_RISE, JUMP_DROP)
+			var landing := _floor_at(ahead, rise, JUMP_DROP)
 			if not landing.is_finite() or (uphill and landing.y >= global_position.y - 17.0):
 				continue
 			if attack_jump and (absf(landing.y - _last_seen.y) > LANDING_HEIGHT
@@ -582,11 +588,11 @@ func _plan_jump(target: Vector2, delta: float, uphill: bool, attack_jump := fals
 			if score >= best_score or not _has_footing(landing):
 				continue
 			var height_change := landing.y - global_position.y
-			var flight_time := (JUMP_LIFT + sqrt(JUMP_LIFT * JUMP_LIFT + 2.0 * GRAVITY * height_change)) / GRAVITY
+			var flight_time := (lift + sqrt(lift * lift + 2.0 * GRAVITY * height_change)) / GRAVITY
 			var horizontal_speed := offset / maxf(flight_time - delta, delta)
 			if horizontal_speed > JUMP_MAX_SPEED:
 				continue
-			if not _jump_path_clear(landing, horizontal_speed, flight_time, delta, motion, contact):
+			if not _jump_path_clear(landing, horizontal_speed, flight_time, delta, motion, contact, lift):
 				continue
 			best_score = score
 			solution = landing
@@ -603,7 +609,7 @@ func _plan_jump(target: Vector2, delta: float, uphill: bool, attack_jump := fals
 	_opening_attack_pending = false
 	if not attack_jump:
 		_facing = signf(solution.x - global_position.x)
-	velocity.y = -JUMP_LIFT
+	velocity.y = -lift
 	_steer_jump(delta)
 	_play_takeoff_sound()
 	return true
@@ -626,10 +632,10 @@ func _has_footing(landing: Vector2) -> bool:
 
 
 func _jump_path_clear(landing: Vector2, speed: float, flight_time: float, delta: float,
-		motion: PhysicsTestMotionParameters2D, contact: PhysicsTestMotionResult2D) -> bool:
+		motion: PhysicsTestMotionParameters2D, contact: PhysicsTestMotionResult2D, lift: float) -> bool:
 	# Repeat the physics steps without moving, using the enemy's actual collision shape.
 	var simulated := global_transform
-	var vertical_speed := -JUMP_LIFT
+	var vertical_speed := -lift
 	for _frame in range(ceili((flight_time + 0.10) / delta)):
 		var horizontal := clampf(landing.x - simulated.origin.x, -speed * delta, speed * delta)
 		var step := Vector2(horizontal, vertical_speed * delta)

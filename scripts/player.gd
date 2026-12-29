@@ -17,6 +17,7 @@ const AIR_ACCELERATION := 1200.0
 const AIR_BRAKING := 600.0
 const RUN_LINGER := 0.08
 const JUMP_SPEED := 452.0
+const UPDRAFT_SPEED := 648.0
 const THROW_OFF_SPEED := 290.0
 const THROW_OFF_LIFT := 400.0
 const VAULT_LIFT := 162.0
@@ -277,7 +278,7 @@ func _physics_process(delta: float) -> void:
 		velocity.y = minf(velocity.y + GRAVITY * delta, 900.0)
 	if not crouching and _jump_buffer > 0.0 and maxf(_coyote_time, _vault_time) > 0.0:
 		_vault_time = 0
-		velocity.y = -648.0 if in_updraft else -JUMP_SPEED
+		velocity.y = -UPDRAFT_SPEED if in_updraft else -JUMP_SPEED
 		_jump_buffer = 0.0
 		_coyote_time = 0.0
 		Flash.burst(self, Vector2.ZERO, Color("ffcd82"), true)

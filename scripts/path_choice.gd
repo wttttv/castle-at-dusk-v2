@@ -20,6 +20,7 @@ var _title: Label
 var _subtitle: Label
 var _back: Button
 var _faces: Array[TextureRect] = []
+var _captions: Array[Array] = []
 var _time := 0.0
 var _closed := false
 
@@ -62,16 +63,15 @@ func _card(id: int) -> void:
 	frame.size = Vector2(88, 88)
 	button.add_child(frame)
 	_faces.append(frame)
-	_caption(button, 13, 18, UI.IVORY, Paths.NAMES[id])
-	_caption(button, 127, 15, UI.GOLD, Guardian.NAMES[id - 12])
-	_caption(button, 150, 12, Color("dbd1e4"), DETAILS[id - 12])
-
-
-func _caption(card: Button, y: int, pixels: int, tint: Color, text: String) -> void:
-	var line := UI.label(card, Vector2(0, y), 276, pixels, tint)
-	line.oversampling_with_scale = Control.OVERSAMPLING_WITH_SCALE_ENABLED
-	line.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
-	line.text = text
+	# Keep type on the panel's scale so narrow screens rasterize all
+	# captions at the same density as the heading and navigation.
+	var title := UI.label(_panel, Vector2.ZERO, 276, 18, UI.IVORY)
+	var enemy := UI.label(_panel, Vector2.ZERO, 276, 15)
+	var detail := UI.label(_panel, Vector2.ZERO, 276, 12, Color("dbd1e4"))
+	title.text = Paths.NAMES[id]
+	enemy.text = Guardian.NAMES[id - 12]
+	detail.text = DETAILS[id - 12]
+	_captions.append([title, enemy, detail])
 
 
 func _layout() -> void:
@@ -95,6 +95,8 @@ func _layout() -> void:
 		button.focus_neighbor_top = button.get_path_to(_buttons.front() if tall else button)
 		button.focus_neighbor_bottom = button.get_path_to(_buttons.back() if tall and i == 0 else _back)
 		button.position = Vector2(23, 80 + 191 * i) if tall else Vector2(24 + 292 * i, 80)
+		for j in 3:
+			_captions[i][j].position = button.position + Vector2(0, [13, 127, 150][j])
 	_back.focus_neighbor_top = _back.get_path_to(_buttons.back() if tall else _buttons.front())
 	_back.focus_neighbor_left = _back.get_path_to(_buttons.front())
 	_back.focus_neighbor_right = _back.get_path_to(_buttons.back())
