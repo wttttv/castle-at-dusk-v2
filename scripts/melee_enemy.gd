@@ -324,7 +324,7 @@ func cancel_drain() -> void:
 func finish_drain() -> void:
 	if _latched:
 		_latched = false
-		take_damage(roundi(_player.sword_damage() * 1.5), "blood_drain")
+		take_damage(_player.boss_bite_damage(), "blood_drain")
 		return
 	if is_being_drained():
 		health = 0

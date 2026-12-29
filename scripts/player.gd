@@ -419,6 +419,16 @@ func sword_damage() -> int:
 	return ATTACK_DAMAGE + int([0, 2, 5, 5][rank(Blood.WEAPON)])
 
 
+func boss_bite_damage() -> int:
+	return roundi(sword_damage() * 1.5)
+
+
+func bite_healing(daylight: bool, bite_rank: int, armor_rank: int) -> int:
+	var by_day := 10 if armor_rank >= 2 else DAY_FEED_HEAL
+	var base := by_day if daylight else roundi(MAX_HEALTH * FEED_HEAL_FRACTION)
+	return base + (EXTRA_HEAL if bite_rank >= 2 else 0)
+
+
 func dash_form() -> String:
 	return preferred_form if rank(Blood.DASH) == 3 else ""
 
@@ -886,9 +896,7 @@ func _update_feed(delta: float) -> void:
 		_end_feed()
 		collect_blood(reward)
 		feed_cooldown_remaining = bite_interval()
-		var daylight_heal := 10 if rank(Blood.ARMOR) >= 2 else DAY_FEED_HEAL
-		var healing := daylight_heal if _daylight else roundi(MAX_HEALTH * FEED_HEAL_FRACTION)
-		_restore_health(15 if boss else healing + (EXTRA_HEAL if rank(Blood.BITE) >= 2 else 0))
+		_restore_health(15 if boss else bite_healing(_daylight, rank(Blood.BITE), rank(Blood.ARMOR)))
 	else:
 		var index := mini(7, floori(8.0 * _feed_time / FEED_DURATION))
 		_show_frame(FRAMES.feed[index], delta)

@@ -80,8 +80,25 @@ func _run() -> void:
 			if not _check(body.get_line_count() == 2 and body.get_minimum_size().x <= row.size.x - 24
 					and body.position.y + body.size.y <= row.size.y, "Skill text exceeds card: " + body.text):
 				return
+	if not _check("30 урона" in book._effect(Blood.BITE, 2) and "13 ОЗ" in book._effect(Blood.BITE, 1)
+			and "10 ОЗ вместо 8" in book._effect(Blood.ARMOR, 1), "Base sword and daylight preview"):
+		return
+	hero.skills.restore([Blood.WEAPON, Blood.WEAPON, Blood.BITE, Blood.BITE, Blood.ARMOR, Blood.ARMOR], 60)
+	if not _check("38 урона" in book._effect(Blood.BITE, 2) and "15 ОЗ" in book._effect(Blood.BITE, 1)
+			and "15 ОЗ вместо 13" in book._effect(Blood.ARMOR, 1), "Preview follows sword, bite and armor"):
+		return
+	hero.skills.restore([], 5)
 	book._tabs[Blood.DASH].pressed.emit()
 	book._buy.pressed.emit()
+	if not _check("15 капель" in book._buy.text and book._drop_count(21) == "21 капля"
+			and book._drop_count(23) == "23 капли" and book._drop_count(14) == "14 капель",
+			"Missing blood and plural forms"):
+		return
+	hero.blood_drinks = 9
+	book._tabs[Blood.DASH].pressed.emit()
+	if not _check("11 капель" in book._buy.text, "Partial point counts toward purchase"):
+		return
+	hero.blood_drinks = 5
 	if not _check(hero.rank(Blood.DASH) == 1 and book._buy.disabled and hero.dash_form() == "",
 			"First rank spends one point and locks the next purchase"):
 		return

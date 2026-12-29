@@ -141,10 +141,7 @@ func _select(branch: int) -> void:
 		row.add_theme_stylebox_override("panel", UI.plaque(Color("161427"), Color("926247") if i == rank else Color("41334c")))
 		row.get_node("Tier").text = NUMBERS[i] + "    " + Blood.TITLES[branch][i]
 		row.get_node("Cost").text = "Изучено" if i < rank else _price(Blood.COST[i])
-		var description: String = Blood.DETAILS[branch][i]
-		if branch == Blood.BITE and i == 1 and _hero.rank(Blood.ARMOR) >= 2:
-			description = description.replace("13 ОЗ", "15 ОЗ")
-		row.get_node("Effect").text = description
+		row.get_node("Effect").text = _effect(branch, i)
 		for item in ["Tier", "Cost"]:
 			row.get_node(item).add_theme_color_override("font_color", accent)
 	var forms := rank == 3 and branch == Blood.DASH
@@ -156,7 +153,9 @@ func _select(branch: int) -> void:
 	if not cost:
 		_buy.text = "Ветка изучена"
 	elif _buy.disabled:
-		_buy.text = "Нужно ещё %s" % _price(cost - available)
+		var missing := cost - available
+		var deficit := missing * Blood.DROPS - drops % Blood.DROPS
+		_buy.text = "Нужно ещё %s   ·   %s" % [_price(missing), _drop_count(deficit)]
 	else:
 		_buy.text = "Изучить %s   ·   %s" % [NUMBERS[rank], _price(cost)]
 	_tip.text = [
@@ -183,6 +182,29 @@ func _select(branch: int) -> void:
 		button.focus_neighbor_bottom = button.get_path_to(_back)
 	_wing.focus_neighbor_bottom = _wing.get_path_to(_back)
 	queue_redraw()
+
+
+func _effect(branch: int, tier: int) -> String:
+	# Quote the same rounded values the hero will use after learning this rank.
+	var text: String = Blood.DETAILS[branch][tier]
+	if branch == Blood.BITE:
+		if tier == 1:
+			var armor: int = _hero.rank(Blood.ARMOR)
+			return text % [_hero.bite_healing(false, 2, armor), _hero.bite_healing(true, 2, armor)]
+		if tier == 2:
+			return text % _hero.boss_bite_damage()
+	if branch == Blood.ARMOR and tier == 1:
+		var bite: int = _hero.rank(Blood.BITE)
+		return text % [_hero.bite_healing(true, bite, 2), _hero.bite_healing(true, bite, 1)]
+	return text
+
+
+func _drop_count(n: int) -> String:
+	if n % 10 == 1 and n % 100 != 11:
+		return "%d капля" % n
+	if n % 10 in [2, 3, 4] and n % 100 not in [12, 13, 14]:
+		return "%d капли" % n
+	return "%d капель" % n
 
 
 func _price(amount: int) -> String:
