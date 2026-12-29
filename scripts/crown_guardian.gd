@@ -2,21 +2,25 @@ extends "res://scripts/melee_enemy.gd"
 
 signal slain
 
+const Duel := preload("res://scripts/guardian_attack.gd")
 const Projectile := preload("res://scripts/fireball.gd")
 const ORB := preload("res://scenes/enemies/fireball.tscn")
 const Surge := preload("res://scripts/approach_attack.gd")
-const LANDINGS := [Surge.Kind.THORNS, Surge.Kind.COGS, Surge.Kind.FEATHERS]
-const DAMAGE := [19, 21, 24]
-const OPEN := [2.44, 2.34, 2.24]
+const LANDINGS := [Surge.Kind.THORNS, Surge.Kind.COGS, Surge.Kind.FEATHERS,
+		Surge.Kind.FIRE, Surge.Kind.FEATHERS, Surge.Kind.BASH]
+const DAMAGE := [19, 21, 24, 21, 22, 25]
+const OPEN := [2.44, 2.34, 2.24, 2.36, 2.30, 2.16]
 const Art := preload("res://scripts/attack_art.gd")
 const HALO := preload("res://assets/game/dusk/halo.png")
 const COG := preload("res://assets/game/dusk/cogs.png")
 const RELICS := preload("res://assets/game/dusk/relics.png")
 const DIVE_CONTACT := 0.38
-const NAMES := ["Шиповник", "Звездочёт", "Воронья королева"]
-const AURAS := [Color("fc4d6e"), Color("ffae55"), Color("88abf8")]
+const NAMES := ["Шиповник", "Звездочёт", "Воронья королева", "Звонарь", "Архивариус", "Ледяной маршал"]
+const AURAS := [Color("fc4d6e"), Color("ffae55"), Color("88abf8"),
+		Color("ff993f"), Color("64f1c7"), Color("78d3ff")]
 enum Move { REST, AIM, RELEASE, MIGRATE, FALL }
 
+var duel := Duel.new()
 var realm := 12
 var active := false
 var guard_up := true
@@ -47,9 +51,11 @@ func _ready() -> void:
 	add_child(_marks)
 	add_child(wave)
 	attack_damage = DAMAGE[realm - 12]
-	max_health = [340, 380, 420][realm - 12]
+	max_health = [340, 380, 420, 350, 390, 430][realm - 12]
 	health = max_health
-	_sprite.frame_coords = Vector2i(0, realm - 12)
+	if realm >= 15:
+		_sprite.texture = preload("res://assets/game/dusk/tower_wardens.png")
+	_sprite.frame_coords = Vector2i(0, realm % 3)
 
 
 func awaken(entry: Vector2, edge: float) -> void:
@@ -100,9 +106,13 @@ func title() -> String:
 
 
 func hint() -> String:
+	if duel.kind != Duel.Kind.NONE and move in [Move.AIM, Move.RELEASE]:
+		return Duel.ADVICE[duel.kind]
 	if wave.visible:
 		match realm:
 			12: return "Перепрыгните шипы"
+			15: return "Перепрыгните пламя"
+			17: return "Перепрыгните ледяной вал"
 			13: return "Прыгните над нижними шестернями"
 			_: return "Присядьте под перьями"
 	if move == Move.REST:
@@ -121,6 +131,7 @@ func _physics_process(delta: float) -> void:
 	if _latched:
 		return
 	_marks.queue_redraw()
+	_tick_stun(delta)
 	_animation_time += delta
 	_glint = maxf(0, _glint - delta)
 	_elapsed += delta
@@ -143,14 +154,16 @@ func _physics_process(delta: float) -> void:
 			Move.AIM:
 				if _orb_pending and _elapsed >= 0.46:
 					_fire_orb()
-				if realm == 14:
+				if realm == 14 and not duel.melee():
 					position.y = floor_y - smoothstep(0, 0.64, _elapsed) * 114
 				if _elapsed >= _duration:
 					_release()
 			Move.RELEASE:
 				_attack(delta)
-				if _elapsed >= _duration:
-					if realm == 14 and health * 2 <= max_health and not _echo:
+				if not active:
+					return
+				if move == Move.RELEASE and _elapsed >= _duration:
+					if realm == 14 and health * 2 <= max_health and not _echo and not duel.melee():
 						_aim(true)
 					else:
 						_migrate()
@@ -168,10 +181,19 @@ func _physics_process(delta: float) -> void:
 		frame = floori(_elapsed * 12) % 8
 	elif move != Move.REST:
 		frame = clampi(floori(8 * _elapsed / _duration), 0, 7)
-	_sprite.frame_coords = Vector2i(frame, realm - 12 + 3 * move)
+	if realm == 17:
+		_sprite.flip_h = (duel.facing < 0 if move in [Move.AIM, Move.RELEASE] else _player.position.x < position.x)
+	_sprite.frame_coords = Vector2i(frame, realm % 3 + 3 * move)
 	_hit_reaction.draw_pose(_sprite, _sprite_anchor, delta)
 	_sprite.modulate = Color("b0b3e4") if guard_up else Color.WHITE
 	queue_redraw()
+
+
+func interrupt_strike(direction: int) -> void:
+	stagger()
+	_hit_reaction.begin(direction)
+	_rest()
+	_duration += 0.4
 
 
 func _rest() -> void:
@@ -190,8 +212,14 @@ func _aim(echo := false) -> void:
 	_elapsed = 0
 	_duration = 0.95 if health * 2 > max_health else 0.77
 	guard_up = true
-	_aim_x = clampf(_player.position.x, _left + 30, _right - 30)
+	var margin := 16 if realm == 16 else 30
+	_aim_x = clampf(_player.position.x, _left + margin, _right - margin)
 	_sweep = 1 if _turn % 2 else -1
+	duel.plan(realm, _turn, position.x, _aim_x, _left, _right)
+	if echo:
+		duel.kind = Duel.Kind.NONE
+	if duel.melee():
+		_duration = 0.74 if health * 2 > max_health else 0.63
 	_audio.play_at(position, Sound.KINDLE, -15, 0.88)
 	_orb_pending = realm == 13
 	if realm == 14:
@@ -214,6 +242,10 @@ func _release() -> void:
 	_struck = false
 	_elapsed = 0
 	_from = position
+	if duel.kind != Duel.Kind.NONE:
+		_duration = duel.duration
+		_audio.play_at(position, Duel.CUES[duel.kind], -11, 0.78 if realm == 15 else 1.0)
+		return
 	_duration = [0.57, 1.76, 0.50][realm - 12]
 	var cue: String = [Sound.ROOTS, Sound.CRYSTAL, Sound.FLOCK][realm - 12]
 	_audio.play_at(Vector2(_aim_x, floor_y), cue, -13, 1.24 if _echo else 1.0)
@@ -235,6 +267,9 @@ func _roots() -> Array[float]:
 
 
 func _attack(delta: float) -> void:
+	if duel.kind != Duel.Kind.NONE:
+		duel.advance(self, _player, _elapsed)
+		return
 	var p := _player.position
 	var hit := false
 	match realm:
@@ -264,6 +299,13 @@ func _migrate() -> void:
 	_duration = 0.67
 	var fraction: float = [0.22, 0.79, 0.47, 0.84][(_turn - 1) % 4]
 	_to = Vector2(lerpf(_left, _right, fraction), floor_y)
+	if realm == 15:
+		_to.x = clampf(_player.position.x + (157 if _turn % 2 else -157), _left + 45, _right - 45)
+	elif realm == 16:
+		_to.x = lerpf(_left, _right, 0.75 if _player.position.x < (_left + _right) * 0.5 else 0.25)
+	elif realm == 17:
+		_to.x = clampf(position.x, _left + 68, _right - 68)
+		_duration = 0.55
 	wave.start(LANDINGS[realm - 12], _to, _duration, attack_damage)
 	_audio.play_at(position, Sound.APPEAR, -21, 1.22)
 
@@ -278,7 +320,7 @@ func _draw() -> void:
 		draw_texture_rect(HALO, Rect2(center - Vector2.ONE * 54, Vector2.ONE * 108), false, Color(tint, 0.83))
 		var size := roundf(40 - smoothstep(0.74, 1, u) * 32)
 		draw_texture_rect_region(RELICS, Rect2(center.round() - Vector2.ONE * (size * 0.5), Vector2.ONE * size),
-			Rect2((realm - 12) * 56, 0, 56, 56))
+			Rect2((realm % 3) * 56, 0, 56, 56))
 		if get_node("/root/CastleSave").settings.motion:
 			for j in 17:
 				var pos := Vector2(0, -72) + Vector2.from_angle(j * 2.4) * (22 + (54 + j % 4 * 13) * u)
@@ -292,6 +334,8 @@ func _draw() -> void:
 	draw_set_transform(Vector2.ZERO)
 	if not active:
 		return
+	if _stun > 0:
+		_draw_stars(-135)
 	if guard_up:
 		for j in 35:
 			var a := j * TAU / 35 + _animation_time
@@ -311,6 +355,9 @@ func _draw_marks() -> void:
 	var tint: Color = AURAS[realm - 12]
 	var t := minf(1.0, _elapsed / _duration)
 	var warning := move == Move.AIM
+	if duel.kind != Duel.Kind.NONE:
+		duel.paint(_marks, _player, warning, _elapsed, _duration, tint)
+		return
 	var y := floor_y - position.y
 	if realm == 13:
 		var at := Vector2(gear_x() - position.x, y - 43)

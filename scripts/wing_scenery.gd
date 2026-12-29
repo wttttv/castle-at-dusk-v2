@@ -1,11 +1,14 @@
 extends Node2D
 
+const Paths := preload("res://scripts/wing_paths.gd")
 const PINE := preload("res://assets/game/dusk/winter.png")
 const BOWER := preload("res://assets/game/dusk/bower.png")
 const ARCADE := preload("res://assets/game/dusk/arcade.png")
 const ROSES := preload("res://assets/game/dusk/roses.png")
 const Art := preload("res://scripts/attack_art.gd")
 const HALO := preload("res://assets/game/dusk/halo.png")
+const WALLS := [preload("res://assets/game/dusk/resonator.png"),
+		preload("res://assets/game/dusk/bookstacks.png"), preload("res://assets/game/dusk/hoarfrost.png")]
 const DIAL_WALL := preload("res://assets/game/dusk/triforium.png")
 const WHEEL := preload("res://assets/game/dusk/astrolabe.png")
 const COG := preload("res://assets/game/dusk/cogs.png")
@@ -26,7 +29,7 @@ var _bearings: Array[Vector2] = []
 
 func _ready() -> void:
 	_realm = _wing.chapter
-	if _realm in [3, 13]:
+	if _realm in Paths.PENDULUMS:
 		for root: Vector2 in _wing.obstacles:
 			var pivot := root + Vector2.UP * 180
 			var bearing := Vector2(pivot.x, 0)
@@ -61,6 +64,7 @@ func _draw() -> void:
 		12: _garden()
 		13: _observatory()
 		14: _roost()
+		15, 16, 17: _tower()
 	var screen := _view.grow(180)
 	for i in _wing.course.size():
 		var extent: Vector3 = _wing.course[i]
@@ -74,7 +78,7 @@ func _draw() -> void:
 				draw_texture_rect_region(ROSES, Rect2(at + Vector2(x, -21), Vector2(span, 25)),
 					Rect2(0, 0, span, 36), Color("87b8c2"))
 				x += 256
-		elif _realm == 13:
+		elif _realm in Paths.TOWERS:
 			_stairs(i, extent)
 		elif extent.z >= 280:
 			_battlement(at, int(extent.z))
@@ -164,6 +168,39 @@ func _chevrons(origin: Vector2, axis: Vector2, color: Color) -> void:
 			draw_line(tail, point, color, 2)
 
 
+func _tower() -> void:
+	var j := _realm - 15
+	var glow: Color = [Color("ff733c"), Color("5de6ba"), Color("72caff")][j]
+	draw_rect(_view.grow(4), Color("171225"))
+	var tile := Vector2(432, 480)
+	var start := _view.position
+	var offset := (_scroll * Vector2(0.66, 0.56)).round().posmodv(tile)
+	for row in ceili(_view.size.y / tile.y) + 1:
+		for col in ceili(_view.size.x / tile.x) + 1:
+			var corner := start - offset + Vector2(col, row) * tile
+			draw_texture_rect(WALLS[j], Rect2(corner, tile), false, Color("dddde5ba"))
+			var center := corner + Vector2(216, 233)
+			if _realm == 15:
+				center.y -= 119
+			elif _realm == 16:
+				center += Vector2(-105, -120)
+			var intensity := 0.22 + 0.04 * sin(_time * 1.8 + col * 2)
+			draw_texture_rect(HALO, Rect2(center - Vector2.ONE * 163, Vector2.ONE * 326), false, Color(glow, intensity))
+	if _realm == 15:
+		for i in 4:
+			var x := start.x - fposmod(roundf(_scroll.x * 0.82), 368) + i * 368
+			for dx in [-52, 52]:
+				draw_texture_rect(CHAIN, Rect2(x + dx - 10, start.y - 20, 20, _view.size.y + 46),
+					true, Color("d98b739c"))
+			var axle := Vector2(x, start.y + 240 - roundf(_scroll.y * 0.064))
+			_gear(self, axle, 130, 0.23, Color("d39277c4"))
+	elif _realm == 17:
+		for i in 48:
+			var point := start + Vector2(fposmod(i * i * 139 + _time * 13 - _scroll.x * 0.44, _view.size.x),
+					fposmod(181 * i + _time * (15 + i % 4 * 13) - _scroll.y * 0.36, _view.size.y))
+			draw_rect(Rect2(point.round(), Vector2(2, 2)), Color("b8f1ff9f"))
+
+
 func _roost() -> void:
 	var start := _view.position
 	draw_rect(_view.grow(4), Color("1d104336"))
@@ -246,7 +283,7 @@ func _draw_dangers() -> void:
 		return
 	for i in _wing.obstacles.size():
 		var root: Vector2 = _wing.obstacles[i]
-		if _realm in [3, 13]:
+		if _realm in Paths.PENDULUMS:
 			var head := _bearings[i]
 			if not _view.intersects(Rect2(head - Vector2(132, 0), Vector2(264, root.y - head.y + 28))):
 				continue

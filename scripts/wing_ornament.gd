@@ -15,6 +15,7 @@ const SPILLWAY := preload("res://assets/game/dusk/spillway.png")
 const FLUE := preload("res://assets/game/dusk/flue.png")
 const HEARTH := preload("res://assets/game/dusk/hearth.png")
 
+var ceiling := -40.0
 var _ticks := 0.0
 var _frame := 0
 var _pendulum := preload("res://scripts/swinging_fixture.gd").new()
@@ -91,7 +92,7 @@ func _kiln() -> void:
 
 
 func _bell() -> void:
-	Belfry.bell(self, Vector2.ZERO, 1.25, _pendulum.angle, Color("e6d3be"))
+	Belfry.bell(self, Vector2.ZERO, 1.25, _pendulum.angle, Color("e6d3be"), ceiling)
 
 
 func _sluice() -> void:

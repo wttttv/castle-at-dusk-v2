@@ -1,0 +1,46 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/props/blood_chalice.tscn" id="chalice"]
+[ext_resource type="Script" path="res://scripts/crown_wing.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/player/vampire.tscn" id="player"]
+[ext_resource type="PackedScene" path="res://scenes/hud.tscn" id="hud"]
+
+[sub_resource type="RectangleShape2D" id="exit"]
+size = Vector2(56, 76)
+
+[node name="IceSpire" type="Node2D"]
+script = ExtResource("1")
+chapter = 17
+level_title = "Ледяной шпиль"
+world_size = Vector2i(2156, 2016)
+next_level = "res://scenes/levels/10_storm_roofs.tscn"
+open_air = false
+
+[node name="Ambient" type="CanvasModulate" parent="."]
+color = Color(0.78, 0.85, 1, 1)
+
+[node name="Decor" type="Node2D" parent="."]
+z_index = -1
+
+[node name="Terrain" type="Node2D" parent="."]
+
+[node name="CheckpointAnchor" type="Node2D" parent="."]
+position = Vector2(1050, 1076)
+
+[node name="Vampire" parent="." instance=ExtResource("player")]
+position = Vector2(108, 1844)
+
+[node name="Enemies" type="Node2D" parent="."]
+
+[node name="Exit" type="Area2D" parent="."]
+position = Vector2(2066, 327)
+collision_layer = 0
+collision_mask = 2
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Exit"]
+shape = SubResource("exit")
+
+[node name="Chalice" parent="." instance=ExtResource("chalice")]
+position = Vector2(166, 1844)
+
+[node name="HUD" parent="." instance=ExtResource("hud")]

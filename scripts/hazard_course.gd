@@ -2,6 +2,7 @@ extends "res://scripts/castle_level.gd"
 
 ## The gallery and outer walk introduce the same traps and currents as the
 ## clock tower and eyrie. Drawing and collisions share one physics clock.
+const Paths := preload("res://scripts/wing_paths.gd")
 const Scenery := preload("res://scripts/wing_scenery.gd")
 @export var obstacles: Array[Vector2] = []
 @export var currents: Array[Vector2] = []
@@ -56,7 +57,7 @@ func _check_hazard(i: int) -> void:
 	if _last_hazard_hit.get(i, -1) == cycle:
 		return
 	var pos := player.global_position
-	if chapter in [3, 13]:
+	if chapter in Paths.PENDULUMS:
 		var center := pos + Vector2.UP * (12 if player.crouching else 26)
 		if center.distance_squared_to(pendulum(i)) < 22 * 22:
 			_last_hazard_hit[i] = cycle

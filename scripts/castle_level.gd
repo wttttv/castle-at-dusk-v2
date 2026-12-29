@@ -82,7 +82,7 @@ func _ready() -> void:
 	var exposed_to_daylight := has_windows or open_air
 	$HUD.configure(exposed_to_daylight)
 	$HUD.track_player(player)
-	$HUD.set_chapter(ROUTE.find(chapter) + 1, ROUTE.size(), level_title)
+	$HUD.set_chapter(Book.ordinal(chapter), ROUTE.size(), level_title)
 	if _checkpoint_blood >= 0:
 		$HUD.notify("Путь свободен   ·   идите направо" if _saved_point == Book.Point.CLEARED else "Возвращение к алтарю")
 	player.health_changed.connect(_on_player_health_changed)
@@ -109,7 +109,7 @@ func crown_count() -> int:
 	# All exits from a guardian's wing require its shard. No parallel save state.
 	var collected := 0
 	for id in ROUTE:
-		if id == chapter:
+		if id == Book.ALTERNATES.get(chapter, chapter):
 			break
 		if id in [12, 13, 14]:
 			collected += 1
@@ -228,7 +228,7 @@ func _clear_court() -> void:
 func _captain_slain() -> void:
 	_save_point(Book.Point.CLEARED)
 	player.refill_health()
-	$HUD.notify("Капитан повержен   ·   вход в сад открыт", 3)
+	$HUD.notify("Капитан повержен   ·   выберите путь за воротами", 3)
 	if exit_area.overlaps_body(player):
 		_reach_exit(player)
 

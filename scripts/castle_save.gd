@@ -4,18 +4,22 @@ extends Node
 ## world positions. Loading a gate uses the current level's own marker.
 const Blood := preload("res://scripts/blood_path.gd")
 const ROUTE := [1, 2, 12, 6, 7, 3, 13, 8, 9, 4, 14, 10, 11, 5]
+# Only one of each pair can be visited in a run. Their exits, shard and
+# chapter counter have the same meaning, while saves retain the real scene.
+const FORKS := {2: [12, 15], 3: [13, 16], 4: [14, 17]}
+const ALTERNATES := {15: 12, 16: 13, 17: 14}
 const LEVELS := [
 	"", "01_basement", "02_guard_wing", "03_grand_gallery", "04_outer_walk",
 	"05_throne_room", "06_iron_foundry", "07_bell_tower", "08_great_aqueduct",
 	"09_moon_chapel", "10_storm_roofs", "11_scarlet_keep", "12_thorn_garden",
-	"13_star_clock", "14_raven_eyrie",
+	"13_star_clock", "14_raven_eyrie", "15_copper_belfry", "16_lunar_archive", "17_ice_spire",
 ]
 const MENU := "res://scenes/intro.tscn"
 const VERSION := 1
 const SAVE_PATH := "user://dusk.json"
 const DEFAULTS := {"music": true, "effects": true, "motion": true, "hints": true}
 const LIMITS := {
-	"chapter": 14, "point": 3, "wave": 3, "phase": 3, "health": 100,
+	"chapter": 17, "point": 3, "wave": 3, "phase": 3, "health": 100,
 	"entry_blood": 10000, "blood": 10000, "elapsed": 864000, "deaths": 100000,
 	"parries": 1000000, "kills": 1000000,
 }
@@ -42,8 +46,12 @@ func _ready() -> void:
 		restore()
 
 
+static func ordinal(chapter: int) -> int:
+	return ROUTE.find(ALTERNATES.get(chapter, chapter)) + 1
+
+
 func level_path(chapter: int) -> String:
-	return "res://scenes/levels/%s.tscn" % LEVELS[chapter] if chapter in ROUTE else ""
+	return "res://scenes/levels/%s.tscn" % LEVELS[chapter] if ordinal(chapter) > 0 else ""
 
 
 func restore() -> void:
@@ -107,16 +115,16 @@ func _valid(state: Variant) -> bool:
 		if not _in_range(value, LIMITS[field]) or (field != "elapsed" and floorf(value) != value):
 			return false
 	var id := int(state.chapter)
-	if id not in ROUTE or state.phase == 0 or state.health == 0 or state.blood < state.entry_blood:
+	if ordinal(id) == 0 or state.phase == 0 or state.health == 0 or state.blood < state.entry_blood:
 		return false
 	if state.point == Point.ENTRANCE:
 		return state.phase == 1 and state.wave == 0 and state.blood == state.entry_blood
 	if id in [1, 3] or (state.wave > 0 and id not in range(6, 12)) or (state.phase > 1 and id != 5):
 		return false
 	if state.point == Point.GUARDIAN:
-		return id in [12, 13, 14]
+		return id in [12, 13, 14] or id in ALTERNATES
 	if state.point == Point.CLEARED:
-		return state.phase == 3 if id == 5 else id in [2, 12, 13, 14]
+		return state.phase == 3 if id == 5 else id in [2, 12, 13, 14] or id in ALTERNATES
 	return true
 
 

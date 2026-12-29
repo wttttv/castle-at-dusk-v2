@@ -14,7 +14,7 @@ func _initialize() -> void:
 func _run() -> void:
 	var book := root.get_node("CastleSave")
 	var props := load("res://scripts/castle_prop.gd")
-	for chapter in book.ROUTE:
+	for chapter in book.ROUTE + book.ALTERNATES.keys():
 		change_scene_to_file(book.level_path(chapter))
 		await scene_changed
 		await process_frame
@@ -79,7 +79,7 @@ func _run() -> void:
 				continue
 			if not _check(absf(light.support) > 24, "Missing lamp support " + str(light.name)):
 				return
-			if chapter in [3, 13] and not _check(_clears_pendulums(room, light), "Pendulum through " + str(light.name)):
+			if chapter in preload("res://scripts/wing_paths.gd").PENDULUMS and not _check(_clears_pendulums(room, light), "Pendulum through " + str(light.name)):
 				return
 			if light.support < 0:
 				var links := Rect2(light.position + Vector2(-4, light.support), Vector2(8, -light.support))
@@ -112,7 +112,7 @@ func _run() -> void:
 			_checked += 1
 	if not _check(_drains == 10 and _chains > 0 and _turrets > 0, "Aqueduct, tower and rooftop coverage"):
 		return
-	print("Scenery passed: 14 entrances, %d window bays, %d lamp posts, %d chains, %d spillways and %d turrets." %
+	print("Scenery passed: 17 entrances, %d window bays, %d lamp posts, %d chains, %d spillways and %d turrets." %
 		[_panes, _checked, _chains, _drains, _turrets])
 	quit()
 

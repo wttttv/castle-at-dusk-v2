@@ -1,6 +1,5 @@
 extends "res://scripts/hazard_course.gd"
 
-const Paths := preload("res://scripts/wing_paths.gd")
 const Stone := preload("res://scripts/stone_floor.gd")
 const Prop := preload("res://scripts/castle_prop.gd")
 const Lantern := preload("res://scenes/props/wall_lantern.tscn")
@@ -30,21 +29,23 @@ func _ready() -> void:
 			$Enemies.add_child(actor)
 		if i in Paths.DANGERS[chapter]:
 			obstacles.append(at + Vector2(roundf(extent.z * 0.35), 0))
-		if chapter == 14 and i in Paths.WINDS:
+		if i in Paths.LIFTS.get(chapter, []):
 			currents.append(at + Vector2(extent.z - 46, 0))
 		var hook := at + Vector2(70 if i > 0 else 212, -116)
-		if chapter == 13 and i in Paths.DANGERS[chapter]:
+		if chapter in Paths.TOWERS and i in Paths.DANGERS[chapter]:
 			hook.x = at.x + extent.z - 46
+		if chapter == 15 and i in [0, 4, 10, 14, 19]:
+			var bell := preload("res://scripts/wing_ornament.gd").new()
+			bell.kind = bell.Kind.BELL
+			bell.position = at + Vector2(158 if i == 0 else extent.z - 71, -157)
+			bell.ceiling = _ceiling(bell.position)
+			$Decor.add_child(bell)
 		var clear: bool = i != Paths.MIDPOINT[chapter] and i < course.size() - 1
-		if clear and not (chapter == 13 and extent.z <= 218) and extent.z >= 200 and not _under_balcony(hook.x, hook.y):
+		if clear and extent.z >= (219 if chapter in Paths.TOWERS else 200) and not _under_balcony(hook.x, hook.y):
 			var light := Lantern.instantiate() as Node2D
 			light.position = hook
-			if chapter == 13:
-				var top := 0.0
-				for beam: Vector3 in course:
-					if beam.x <= hook.x and beam.x + beam.z >= hook.x and beam.y < hook.y - 44:
-						top = maxf(top, beam.y + (14 if beam.z <= 218 else 36))
-				light.set("support", top - hook.y)
+			if chapter in Paths.TOWERS:
+				light.set("support", _ceiling(hook) - hook.y)
 			else:
 				light.set("support", at.y - hook.y)
 			$Decor.add_child(light)
@@ -68,6 +69,14 @@ func _ready() -> void:
 	super()
 
 
+func _ceiling(pin: Vector2) -> float:
+	var top := 0.0
+	for beam: Vector3 in course:
+		if beam.x <= pin.x and beam.x + beam.z >= pin.x and beam.y < pin.y - 44:
+			top = maxf(top, beam.y + (14 if beam.z <= 218 else 36))
+	return top
+
+
 func _under_balcony(x: float, y: float) -> bool:
 	for balcony: Vector3 in Paths.BRANCHES[chapter]:
 		if x > balcony.x - 18 and x < balcony.x + balcony.z + 18 and absf(y - balcony.y - 10) < 38:
@@ -79,17 +88,17 @@ func _prop(kind: int, pos: Vector2) -> void:
 	var prop := Prop.new()
 	prop.position = pos
 	prop.kind = kind
-	prop.accent = Color("416051") if chapter == 12 else Color("4a3971") if chapter == 13 else Color("8b2947")
+	prop.accent = Color("416051") if chapter == 12 else Color("4a3971") if chapter in Paths.TOWERS else Color("8b2947")
 	$Decor.add_child(prop)
 
 
 func _surface(extent: Vector3, upper: bool) -> void:
 	var slab := Stone.new()
 	slab.position = Vector2(extent.x, extent.y)
-	var bridge := upper or chapter == 13
-	var step := chapter == 13 and extent.z <= 218
+	var bridge := upper or chapter in Paths.TOWERS
+	var step := chapter in Paths.TOWERS and extent.z <= 218
 	slab.size = Vector2(extent.z, 16 if step else 22 if upper else 38 if bridge else world_size.y - extent.y)
-	slab.gothic = chapter == 13
+	slab.gothic = chapter in Paths.TOWERS
 	var box := CollisionShape2D.new()
 	box.shape = RectangleShape2D.new()
 	box.shape.size = slab.size
@@ -102,8 +111,9 @@ func _surface(extent: Vector3, upper: bool) -> void:
 
 func _reached_checkpoint() -> bool:
 	var point: Vector2 = $CheckpointAnchor.position
-	if chapter == 13:
-		return player.position.y <= point.y + 48 and player.position.x >= point.x - 42
+	if chapter in Paths.TOWERS:
+		var crossed := player.position.x <= point.x + 42 if chapter == 15 else player.position.x >= point.x - 42
+		return player.position.y < point.y - 85 or (player.position.y <= point.y + 32 and crossed)
 	return player.position.x >= point.x - 32
 
 

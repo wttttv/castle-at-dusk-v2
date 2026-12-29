@@ -21,7 +21,7 @@ func _ready() -> void:
 	$New.visible = _resume
 	if _resume:
 		var saved := CastleSave.run
-		var part := CastleSave.ROUTE.find(saved.chapter) + 1
+		var part := CastleSave.ordinal(saved.chapter)
 		$Story.text = "%02d / %02d    ·    %s\n%s    ·    %s" % [part, CastleSave.ROUTE.size(),
 			saved.title, UI.duration(saved.elapsed), _progress(saved)]
 		$Start.text = "Продолжить"

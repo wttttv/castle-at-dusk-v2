@@ -14,7 +14,7 @@ func _initialize() -> void:
 
 func _run() -> void:
 	root.get_node("CastleClock").process_mode = Node.PROCESS_MODE_DISABLED
-	for chapter in [2, 12, 13, 14, 5]:
+	for chapter in [2, 12, 13, 14, 15, 16, 17, 5]:
 		await _prepare(chapter)
 		hero.blood_drinks = 65
 		hero.buy_skill(Blood.BITE)
@@ -59,7 +59,7 @@ func _run() -> void:
 	_expect(not boss.is_being_drained() and boss._elapsed > 0.3 and boss.health == hp
 		and hero._feed_time < 0 and hero.feed_cooldown_remaining == 0, "Interrupt releases the boss without granting a reward")
 	if not failed:
-		print("Boss bite passed: all five bosses, weapon scaling, freeze, recovery, shield and interruption.")
+		print("Boss bite passed: all eight bosses, weapon scaling, freeze, recovery, shield and interruption.")
 	quit(1 if failed else 0)
 
 
@@ -71,7 +71,7 @@ func _prepare(chapter: int) -> void:
 	for foe in current_scene.get_node("Enemies").get_children():
 		if foe != boss:
 			foe.queue_free()
-	if chapter in [12, 13, 14]:
+	if chapter in [12, 13, 14, 15, 16, 17]:
 		hero.position = current_scene._gate
 		await _frames(6)
 	elif chapter == 5:

@@ -2,7 +2,8 @@ extends SceneTree
 
 const Pilot := preload("res://tests/support/wing_driver.gd")
 const Keeper := preload("res://scripts/crown_guardian.gd")
-const LOCATIONS := ["12_thorn_garden", "13_star_clock", "14_raven_eyrie"]
+const LOCATIONS := ["12_thorn_garden", "13_star_clock", "14_raven_eyrie",
+		"15_copper_belfry", "16_lunar_archive", "17_ice_spire"]
 
 
 func _initialize() -> void:
@@ -19,7 +20,8 @@ func _run() -> void:
 		await _frames(205)
 		var stage := current_scene
 		var hero: CharacterBody2D = stage.player
-		if not _expect(hero.health == hero.max_health and stage.crown_count() == i
+		print("  ", stage.level_title, " start HP ",hero.health, " / ",hero.max_health, " shards ",stage.crown_count(), " pos ",hero.position)
+		if not _expect(hero.health == hero.max_health and stage.crown_count() == i % 3
 				and not stage.guardian.active, "Entrance is safe and previous shards persist"):
 			return
 		var checkpoint: Vector2 = stage.get_node("CheckpointAnchor").position
@@ -72,22 +74,24 @@ func _run() -> void:
 		var hit := false
 		var echo := false
 		var moves := {}
-		for tick in 2800:
+		for tick in 3400:
 			await physics_frame
 			if stage != current_scene or not is_instance_valid(guard) or not guard.active:
 				break
 			var cell: Vector2i = guard.get_node("Sprite").frame_coords
-			if not _expect(cell.y == i + 3 * guard.move and cell.x in range(8), "Wind-up and release match the active stage"):
+			if not _expect(cell.y == i % 3 + 3 * guard.move and cell.x in range(8), "Wind-up and release match the active stage"):
 				return
 			moves[guard.move] = true
 			if guard.move == Keeper.Move.AIM and guard._echo:
 				echo = true
-			if hero.health < hero.max_health:
+			if hero.health < hero.max_health and not hit:
+				print("  Contact ", guard.realm, " move ", guard.move, " duel ", guard.duel.kind,
+					" time ", guard._elapsed, " pos ", hero.position, " boss ", guard.position, " wave ", guard.wave.time)
 				hit = true
 			pilot.drive(stage, hero)
 		pilot.release()
 		if not _expect(not hit and is_instance_valid(guard) and guard.health == 0
-				and stage.crown_count() == i + 1 and stage.kills == 1, "Each attack is avoidable and awards one shard"):
+				and stage.crown_count() == i % 3 + 1 and stage.kills == 1, "Each attack is avoidable and awards one shard"):
 			return
 		if not _expect(moves.size() == 4, "Distinct idle, charge, release and movement poses"):
 			return
@@ -96,7 +100,7 @@ func _run() -> void:
 		await _frames(57)
 		if not _expect(not is_instance_valid(guard) and not stage.exit_locked(), "Guardian departs and the exit opens"):
 			return
-	print("Crown wings passed: three safe entries, six checkpoints, warnings, shielding, no-hit duels and three shards.")
+	print("Crown wings passed: six safe entries, twelve checkpoints, warnings, shielding, no-hit duels and three shards.")
 	quit(0)
 
 

@@ -3,6 +3,7 @@ extends RefCounted
 ## Inputs for the switchbacks and updrafts. No changes to the game state.
 const Paths := preload("res://scripts/wing_paths.gd")
 const Keeper := preload("res://scripts/crown_guardian.gd")
+const Duel := preload("res://scripts/guardian_attack.gd")
 const Hero := preload("res://scripts/player.gd")
 const ACTIONS := [&"move_left", &"move_right", &"attack", &"crouch", &"jump", &"feed"]
 
@@ -81,7 +82,7 @@ func _follow(wing, hero: Hero) -> void:
 	var floor_id := _ground(path, pos)
 	if floor_id < 0:
 		# A balcony or a guard's head. Continue to the right on the optional routes.
-		_walk = -1 if wing.chapter == 13 and (step in range(6, 13) or step in range(20, 27)) else 1
+		_walk = -1 if wing.chapter in Paths.TOWERS and step + 1 < path.size() and path[step + 1].x < path[step].x else 1
 		var balconies: Array = Paths.BRANCHES[wing.chapter]
 		var balcony := _ground(balconies, pos)
 		if balcony >= 0 and pos.x > balconies[balcony].x + balconies[balcony].z - 35:
@@ -115,7 +116,7 @@ func _follow(wing, hero: Hero) -> void:
 		return
 	_walk = dx
 	var distance := current.x + current.z - pos.x if dx > 0 else pos.x - current.x
-	var boosted: bool = wing.chapter == 14 and step in Paths.WINDS
+	var boosted: bool = step in Paths.LIFTS.get(wing.chapter, [])
 	if distance < (28 if boosted else 34):
 		_jump(boosted)
 
@@ -127,7 +128,9 @@ func _engage(keeper: Keeper, hero: Hero) -> void:
 		Keeper.Move.REST:
 			_strike = absf(dx) <= 72
 		Keeper.Move.AIM, Keeper.Move.RELEASE:
-			if keeper.realm == 13:
+			if keeper.duel.kind != Duel.Kind.NONE:
+				_avoid(keeper, hero, dx)
+			elif keeper.realm == 13:
 				_walk = 0
 				_low = true
 			else:
@@ -140,10 +143,29 @@ func _engage(keeper: Keeper, hero: Hero) -> void:
 	if not wave.visible:
 		return
 	var distance := absf(wave.global_position.x - hero.global_position.x)
-	if keeper.realm == 14:
+	if keeper.realm in [14, 16]:
 		if distance <= wave._front() + 57 and distance >= wave._front() - 24 and wave.time > -0.16:
 			_low = true
 			_strike = false
 	elif hero.is_on_floor() and wave.time >= -0.15 and wave.time < wave.TRAVEL[wave.kind]:
 		if distance <= 188 and (keeper.realm == 12 or distance <= wave._front() + 130):
+			_jump()
+
+
+func _avoid(keeper: Keeper, hero: Hero, dx: float) -> void:
+	var duel := keeper.duel
+	var warm := keeper.move == Keeper.Move.AIM
+	var remaining := keeper._duration - keeper._elapsed if warm else -keeper._elapsed
+	_walk = 0
+	if not duel.low():
+		_low = true
+	elif duel.kind == Duel.Kind.QUILLS:
+		var side := 1 if keeper._aim_x < (keeper._right + keeper._left) * 0.5 else -1
+		_walk = _steer(keeper._aim_x + 78 * side - hero.position.x, hero)
+	elif hero.is_on_floor():
+		if duel.kind == Duel.Kind.LANCE:
+			remaining += maxf(0, absf(hero.position.x - duel.start) - 86) / duel.CHARGE_SPEED
+		elif duel.kind == Duel.Kind.PEAL:
+			remaining += maxf(0, absf(dx) - 21) / duel.PULSE_SPEED
+		if remaining <= 0.22 and remaining > 0.05:
 			_jump()

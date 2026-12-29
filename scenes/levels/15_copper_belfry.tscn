@@ -1,0 +1,46 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/props/blood_chalice.tscn" id="chalice"]
+[ext_resource type="Script" path="res://scripts/crown_wing.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/player/vampire.tscn" id="player"]
+[ext_resource type="PackedScene" path="res://scenes/hud.tscn" id="hud"]
+
+[sub_resource type="RectangleShape2D" id="exit"]
+size = Vector2(56, 76)
+
+[node name="CopperBelfry" type="Node2D"]
+script = ExtResource("1")
+chapter = 15
+level_title = "Медная звонница"
+world_size = Vector2i(2664, 1540)
+next_level = "res://scenes/levels/06_iron_foundry.tscn"
+open_air = false
+
+[node name="Ambient" type="CanvasModulate" parent="."]
+color = Color(0.98, 0.81, 0.79, 1)
+
+[node name="Decor" type="Node2D" parent="."]
+z_index = -1
+
+[node name="Terrain" type="Node2D" parent="."]
+
+[node name="CheckpointAnchor" type="Node2D" parent="."]
+position = Vector2(1690, 925)
+
+[node name="Vampire" parent="." instance=ExtResource("player")]
+position = Vector2(108, 1376)
+
+[node name="Enemies" type="Node2D" parent="."]
+
+[node name="Exit" type="Area2D" parent="."]
+position = Vector2(2574, 374)
+collision_layer = 0
+collision_mask = 2
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Exit"]
+shape = SubResource("exit")
+
+[node name="Chalice" parent="." instance=ExtResource("chalice")]
+position = Vector2(166, 1376)
+
+[node name="HUD" parent="." instance=ExtResource("hud")]
