@@ -1,6 +1,9 @@
 extends Node2D
 
 const Paths := preload("res://scripts/wing_paths.gd")
+const COURTS := preload("res://assets/game/dusk/courts.png")
+const COURT_TINT := [Color("c0bed2"), Color("9489a9"), Color("bbb6cb"),
+		Color("947f96"), Color("8c9daa"), Color("959cbb")]
 const PINE := preload("res://assets/game/dusk/winter.png")
 const BOWER := preload("res://assets/game/dusk/bower.png")
 const ARCADE := preload("res://assets/game/dusk/arcade.png")
@@ -65,6 +68,8 @@ func _draw() -> void:
 		13: _observatory()
 		14: _roost()
 		15, 16, 17: _tower()
+	if _realm >= 12:
+		_court()
 	var screen := _view.grow(180)
 	for i in _wing.course.size():
 		var extent: Vector3 = _wing.course[i]
@@ -85,6 +90,62 @@ func _draw() -> void:
 	for origin: Vector2 in _wing.currents:
 		if screen.has_point(origin):
 			_updraft(origin)
+
+
+# The last landing is the duelling floor. Keep the centrepiece fixed to it, even
+# when the adjacent layers scroll or the camera starts following the player.
+func _court() -> void:
+	var floor_piece: Vector3 = _wing.course.back()
+	var centre := Vector2(roundf(floor_piece.x + floor_piece.z * 0.5), floor_piece.y)
+	var bounds := Rect2(centre - Vector2(304, 320), Vector2(608, 320))
+	if not _view.intersects(bounds):
+		return
+	var row := _realm - 12
+	draw_texture_rect_region(COURTS, bounds, Rect2(0, row * 320, 608, 320), COURT_TINT[row])
+	match _realm:
+		12:
+			for i in 12:
+				var pos := centre + Vector2(cos(i * 5 + _time * 0.6) * 28 + (i % 6 - 2.5) * 74,
+						-95 - sin(i * 2 + _time * 0.74) * 29 - (i % 4) * 39).round()
+				_spark(pos, Color("f6dc93"), i * 0.71)
+		13:
+			for i in 2:
+				var speed := 0.19 if i else -0.33
+				var shade := Color("fbe1a2") if i else Color("92bde6")
+				for j in 5:
+					var a := i * 2.5 + (_time - j * 0.26) * speed
+					var pos := centre + Vector2(cos(a) * 85, -150 + sin(a) * 37 + cos(a) * (49 if i else -49)).round()
+					if j == 0:
+						draw_circle(pos, 6, INK)
+						draw_circle(pos, 4, shade)
+						draw_circle(pos + Vector2(1, 1), 3, shade.darkened(0.5))
+					else:
+						draw_rect(Rect2(pos, Vector2(2, 2)), Color(shade, 0.76 - j * 0.14))
+		14:
+			for side in [-1, 1]:
+				_spark(centre + Vector2(side * 189, -213), Color("ef9266"), 0.0)
+		15:
+			for i in 9:
+				_spark(centre + Vector2(60 * (i - 4), -282), Color("ffc682"), i * 0.75)
+		16:
+			for i in 13:
+				var t := fposmod(_time * 0.13 + i * 0.286, 1.0)
+				var pos := centre + Vector2(sin(i * 5 + t * 7) * (t * 54 + 20), -139 - t * 122).round()
+				var shade := Color("89e9c9", sin(t * PI) * 0.8)
+				draw_rect(Rect2(pos, Vector2(1, 5)), shade)
+				draw_rect(Rect2(pos + Vector2(1, i % 3), Vector2(2, 1)), shade)
+		17:
+			for i in 12:
+				var pos := centre + Vector2(0, -178) + (Vector2.from_angle(i * TAU / 12) * 104).round()
+				_spark(pos, Color("a6dbff"), i * 2.4)
+
+
+func _spark(at: Vector2, shade: Color, phase: float) -> void:
+	var flash := pow(maxf(0, cos(_time * 1.6 + phase)), 5)
+	if flash < 0.05:
+		return
+	draw_rect(Rect2(at - Vector2(2, 0), Vector2(5, 1)), Color(shade, flash * 0.85))
+	draw_rect(Rect2(at - Vector2(0, 3), Vector2(1, 7)), Color(shade, flash * 0.53))
 
 
 func _garden() -> void:
