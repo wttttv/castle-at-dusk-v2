@@ -1,0 +1,28 @@
+Web export / dev / bc27906
+Godot 4.7.2 / local HTTP / 768x432 keyboard and mouse / 390x844 touch emulation
+
+weapon
+bite
+dash
+parry
+armor
+{"mode":"chromium","test":"skills","chapter":2,"best":704,"rush":206,"errors":0}
+
+weapon
+bite
+dash
+parry
+armor
+{"mode":"webkit","test":"skillsphone","chapter":2,"best":704,"rush":206,"errors":0}
+
+bought
+garden
+Garden reached. Skills: 2,2,2,4,4,3
+resumed
+{"mode":"webkit","test":"cross","chapter":12,"best":704,"rush":206,"errors":0}
+
+bought
+garden
+Garden reached. Skills: 2,2,2,4,4,3
+resumed
+{"mode":"chromium","test":"cross","chapter":12,"best":704,"rush":206,"errors":0}

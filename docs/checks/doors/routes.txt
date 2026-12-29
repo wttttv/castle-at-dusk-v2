@@ -1,0 +1,68 @@
+Godot 4.7.2 / dev / bc27906
+godot --headless --fixed-fps 60 --quit-after 75000 --script res://tests/live_route.gd -- --forks=N
+One launch per bit mask. Times are seconds of simulated play at 60 physics ticks/s.
+Bits 1, 2 and 4 select Copper Belfry, Lunar Archive and Ice Spire.
+
+--forks=0    Терновый сад / Звёздные часы / Воронье гнездо
+Throne claimed in 718.4 s. Kills 79, parries 15, falls 0, deaths 0, blood 83
+Objects 2202, orphan nodes 0, static bytes 111036923
+Live route passed: all fourteen chapters and coronation.
+
+--forks=1    Медная звонница / Звёздные часы / Воронье гнездо
+Throne claimed in 712.8 s. Kills 80, parries 15, falls 0, deaths 0, blood 84
+Objects 2202, orphan nodes 0, static bytes 111036331
+Live route passed: all fourteen chapters and coronation.
+
+--forks=2    Терновый сад / Лунный архив / Воронье гнездо
+Throne claimed in 720.9 s. Kills 79, parries 15, falls 0, deaths 0, blood 84
+Objects 2202, orphan nodes 0, static bytes 111036507
+Live route passed: all fourteen chapters and coronation.
+
+--forks=3    Медная звонница / Лунный архив / Воронье гнездо
+Throne claimed in 715.3 s. Kills 80, parries 15, falls 0, deaths 0, blood 85
+Objects 2202, orphan nodes 0, static bytes 111035071
+Live route passed: all fourteen chapters and coronation.
+
+--forks=4    Терновый сад / Звёздные часы / Ледяной шпиль
+Throne claimed in 712.0 s. Kills 85, parries 17, falls 0, deaths 0, blood 85
+Objects 2202, orphan nodes 0, static bytes 111035859
+Live route passed: all fourteen chapters and coronation.
+
+--forks=5    Медная звонница / Звёздные часы / Ледяной шпиль
+Throne claimed in 705.7 s. Kills 86, parries 17, falls 0, deaths 0, blood 85
+Objects 2202, orphan nodes 0, static bytes 111034695
+Live route passed: all fourteen chapters and coronation.
+
+--forks=6    Терновый сад / Лунный архив / Ледяной шпиль
+Throne claimed in 713.8 s. Kills 85, parries 17, falls 0, deaths 0, blood 85
+Objects 2202, orphan nodes 0, static bytes 111035727
+Live route passed: all fourteen chapters and coronation.
+
+--forks=7    Медная звонница / Лунный архив / Ледяной шпиль
+Throne claimed in 708.2 s. Kills 86, parries 17, falls 0, deaths 0, blood 86
+Objects 2202, orphan nodes 0, static bytes 111034347
+Live route passed: all fourteen chapters and coronation.
+
+Godot 4.7.2 / dev / 069c5c2
+godot --headless --fixed-fps 60 --quit-after 490000 --script res://tests/live_route.gd -- --marathon --mixed --ferry
+Six runs in one process. Alternate towers, clock, cable car.
+
+  Sky ferry crossed with 85 HP
+Throne claimed in 704.1 s. Kills 85, parries 18, falls 0, deaths 0, blood 83
+Objects 2202, orphan nodes 0, static bytes 111020601
+  Sky ferry crossed with 85 HP
+Throne claimed in 704.2 s. Kills 85, parries 18, falls 0, deaths 0, blood 83
+Objects 2205, orphan nodes 0, static bytes 111320745
+  Sky ferry crossed with 85 HP
+Throne claimed in 704.2 s. Kills 85, parries 18, falls 0, deaths 0, blood 83
+Objects 2205, orphan nodes 0, static bytes 111382185
+  Sky ferry crossed with 85 HP
+Throne claimed in 704.2 s. Kills 85, parries 18, falls 0, deaths 0, blood 83
+Objects 2205, orphan nodes 0, static bytes 111382185
+  Sky ferry crossed with 85 HP
+Throne claimed in 704.2 s. Kills 85, parries 18, falls 0, deaths 0, blood 83
+Objects 2205, orphan nodes 0, static bytes 111505105
+  Sky ferry crossed with 85 HP
+Throne claimed in 704.2 s. Kills 85, parries 18, falls 0, deaths 0, blood 83
+Objects 2205, orphan nodes 0, static bytes 111505105
+Live route passed: all fourteen chapters and coronation.
