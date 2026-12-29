@@ -37,6 +37,7 @@ func _ready() -> void:
 		if chapter == 15 and i in [0, 4, 10, 14, 19]:
 			var bell := preload("res://scripts/wing_ornament.gd").new()
 			bell.kind = bell.Kind.BELL
+			bell.opens_walk = i == 4
 			bell.position = at + Vector2(158 if i == 0 else extent.z - 71, -157)
 			bell.ceiling = _ceiling(bell.position)
 			$Decor.add_child(bell)

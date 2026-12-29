@@ -78,7 +78,7 @@ light_size = Vector2(240, 222)
 bars = false
 
 [node name="Window5" type="Node2D" parent="Windows"]
-position = Vector2(1122, 1046)
+position = Vector2(1122, 937)
 script = ExtResource("window")
 opening = Vector2(94, 196)
 view_kind = 2
@@ -88,7 +88,7 @@ light_size = Vector2(240, 222)
 bars = false
 
 [node name="Window6" type="Node2D" parent="Windows"]
-position = Vector2(1300, 1002)
+position = Vector2(1300, 891)
 script = ExtResource("window")
 opening = Vector2(94, 196)
 view_kind = 2
@@ -98,7 +98,7 @@ light_size = Vector2(240, 222)
 bars = false
 
 [node name="Window7" type="Node2D" parent="Windows"]
-position = Vector2(1504, 964)
+position = Vector2(1504, 835)
 script = ExtResource("window")
 opening = Vector2(94, 196)
 view_kind = 2
@@ -108,7 +108,7 @@ light_size = Vector2(240, 222)
 bars = false
 
 [node name="Window8" type="Node2D" parent="Windows"]
-position = Vector2(1730, 964)
+position = Vector2(1730, 793)
 script = ExtResource("window")
 opening = Vector2(94, 196)
 view_kind = 2
@@ -118,7 +118,7 @@ light_size = Vector2(240, 222)
 bars = false
 
 [node name="Window9" type="Node2D" parent="Windows"]
-position = Vector2(1926, 919)
+position = Vector2(1926, 735)
 script = ExtResource("window")
 opening = Vector2(94, 196)
 view_kind = 2
@@ -313,13 +313,14 @@ support = -1016.0
 position = Vector2(1002, 930)
 script = ExtResource("wing_ornament")
 kind = 1
+opens_walk = true
 
 [node name="Lantern1146" parent="Decor" instance=ExtResource("lantern")]
-position = Vector2(1198, 1016)
+position = Vector2(1206, 1016)
 support = -1016.0
 
 [node name="Lantern1310" parent="Decor" instance=ExtResource("lantern")]
-position = Vector2(1376, 972)
+position = Vector2(1381, 972)
 support = -972.0
 
 [node name="Banner1620" type="Node2D" parent="Decor"]

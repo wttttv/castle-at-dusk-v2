@@ -2,6 +2,8 @@
 extends Node2D
 
 # Hand-pixelled scenery, anchored at the floor, bell yoke or spillway.
+signal rung
+
 enum Kind { KILN, BELL, SLUICE, RAIN }
 
 @export var kind: Kind:
@@ -15,6 +17,7 @@ const SPILLWAY := preload("res://assets/game/dusk/spillway.png")
 const FLUE := preload("res://assets/game/dusk/flue.png")
 const HEARTH := preload("res://assets/game/dusk/hearth.png")
 
+@export var opens_walk := false
 var ceiling := -40.0
 var _ticks := 0.0
 var _frame := 0
@@ -47,6 +50,7 @@ func on_sword(at: Vector2, facing: int, swing: int) -> void:
 		return
 	var audio = get_node("/root/CastleAudio")
 	audio.play_at(center, audio.BELL, -12, 0.84 + 0.12 * (int(position.x) % 4))
+	rung.emit()
 	if not is_processing():
 		_pendulum.reset()
 

@@ -3,16 +3,19 @@ extends Sprite2D
 ## A single heal at a fixed point in the chapter. It never advances blood
 ## abilities and never spends the charge when the hero is at full health.
 const Player := preload("res://scripts/player.gd")
+const Audio := preload("res://scripts/castle_audio.gd")
 const Flash := preload("res://scripts/combat_flash.gd")
 const HALO := preload("res://assets/game/dusk/halo.png")
 const HEAL := 30
 var _time := 0.0
+@onready var _save := get_node("/root/CastleSave")
+@onready var _sound: Audio = get_node("/root/CastleAudio")
 @onready var _hero := get_node("../Vampire") as Player
 
 
 func _physics_process(delta: float) -> void:
 	_time += delta
-	var cel := floori(_time * 9) % 8 if CastleSave.settings.motion else 0
+	var cel := floori(_time * 9) % 8 if _save.settings.motion else 0
 	if frame != cel:
 		frame = cel
 		queue_redraw()
@@ -25,7 +28,7 @@ func _physics_process(delta: float) -> void:
 	set_physics_process(false)
 	_hero.heal(HEAL)
 	Flash.burst(self, Vector2.UP * 30, Color("ffba7d"))
-	CastleAudio.play_at(global_position, CastleAudio.WARD, -17, 1.16)
+	_sound.play_at(global_position, Audio.WARD, -17, 1.16)
 	queue_redraw()
 
 

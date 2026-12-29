@@ -6,6 +6,7 @@ const ROUTE := Book.ROUTE
 const DoorProp := preload("res://scripts/castle_prop.gd")
 const Atmosphere := preload("res://scripts/atmosphere.gd")
 const Deflectable := preload("res://scripts/deflectable.gd")
+const Walk := preload("res://scripts/hidden_walk.gd")
 const Trial := preload("res://scripts/altar_trial.gd")
 const Beacon := preload("res://scripts/blood_beacon.gd")
 const Captain := preload("res://scripts/gate_captain.gd")
@@ -58,6 +59,10 @@ var _entry_attempt_source := "initial"
 func _ready() -> void:
 	CastleClock.sync(elapsed)
 	add_child(Atmosphere.new())
+	if chapter in Walk.ROUTES and (not session or session.kind == Special.Kind.CHAPTER):
+		var walk := Walk.new()
+		walk.name = "HiddenWalk"
+		add_child(walk)
 	player.health = _entry_health if _entry_health > 0 else starting_health
 	player.feed_cooldown_remaining = _entry_feed_cooldown
 	player.blood_drinks = _entry_blood_drinks

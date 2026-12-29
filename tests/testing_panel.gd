@@ -99,6 +99,7 @@ func _run() -> void:
 	for chapter in range(1, Book.LEVELS.size()):
 		await _launch(0, "Level%d" % chapter)
 		_expect(current_scene.chapter == chapter and current_scene.session.kind == Run.Kind.CHAPTER, "Test chapter")
+		_expect(current_scene.has_node("HiddenWalk") == (chapter in [6, 7, 8, 15]), "Same optional walks as the campaign")
 	var pause := current_scene.get_node("HUD/Pause")
 	pause._open()
 	pause._tests()
